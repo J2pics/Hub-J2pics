@@ -2785,11 +2785,17 @@ async function load() {
   }
   draw();
 }
+let mineRun = 0;
 async function renderMine() {
+  const run = ++mineRun;
   let L = [];
   try {
     L = await api.mine();
   } catch (e) {}
+  // on ne garde que le dernier rendu : évite les réservations affichées en double
+  const rib = L.length ? await api.rib() : null;
+  const livs = await Promise.all(L.map((r) => api.livraison(r.id).catch(() => null)));
+  if (run !== mineRun) return;
   MY = new Set(L.map((r) => r.id));
   L.sort((x, y) => x.date.localeCompare(y.date));
   const boxes = [$("minel"), $("minel2")];
@@ -2807,11 +2813,9 @@ async function renderMine() {
     });
     return;
   }
-  const rib = await api.rib();
-  for (const r of L) {
-    const liv = await api.livraison(r.id);
-    boxes.forEach((b) => b.appendChild(buildRow(r, liv, rib)));
-  }
+  L.forEach((r, k) => {
+    boxes.forEach((b) => b.appendChild(buildRow(r, livs[k] || null, rib)));
+  });
 }
 
 /* ===== Cartes de réservation (compte et admin) ===== */
@@ -3026,8 +3030,11 @@ function withTimeout(promise, ms) {
     new Promise((resolve) => setTimeout(() => resolve(undefined), ms)),
   ]);
 }
+let sending = false;
 async function send(e) {
   e.preventDefault();
+  if (sending) return;
+  sending = true;
   const btn = document.querySelector("#fm button[type=submit]");
   const setBusy = (busy) => {
     if (!btn) return;
@@ -3139,6 +3146,7 @@ async function send(e) {
     console.error(x);
     fail("Une erreur est survenue. Réessaie dans un instant ou écris-nous si ça continue.");
   } finally {
+    sending = false;
     setBusy(false);
   }
 }
