@@ -1294,6 +1294,16 @@ html.js .rv-show { opacity: 1; transform: none; }
 .resa-pay { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .resa-pay input[type="text"], .resa-pay input:not([type]) { width: 100%; }
 @media (max-width: 520px) { .resa-grid { grid-template-columns: 1fr; } }
+
+/* ===== Mobile : pas de débordement sur la réservation ===== */
+.page, .split > *, .glass-box, .card { min-width: 0; max-width: 100%; }
+.page { overflow-x: hidden; }
+.dow, .mx { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.d { min-width: 0; }
+@media (max-width: 820px) {
+  .split { grid-template-columns: minmax(0, 1fr) !important; }
+  #p-booking .card { padding: 16px; }
+}
 </style>
 </head>
 <body>
@@ -2036,7 +2046,9 @@ function mailClient(to, sub, body) {
   a.href = `mailto:${to || MAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
   a.click();
 }
+let adminRun = 0;
 async function renderAdmin() {
+  const run = ++adminRun;
   const o = live && api.isOwner();
   $("adm").hidden = !o;
   if (!o) return;
@@ -2045,7 +2057,6 @@ async function renderAdmin() {
     L = await api.allResas();
   } catch (e) {}
   const box = $("adm-l");
-  box.innerHTML = "";
   L.sort((a, b) => a.date.localeCompare(b.date));
   // Demande non acceptée à la veille du shooting : la date est libérée (vérifié à l’ouverture de cette page)
   const tom = new Date();
@@ -2067,13 +2078,16 @@ async function renderAdmin() {
       }
     }
   }
+  const livs = await Promise.all(L.map((r) => api.livraison(r.id).catch(() => null)));
+  if (run !== adminRun) return;
+  box.innerHTML = "";
   if (!L.length) {
     box.textContent = "Aucune réservation.";
     return;
   }
-  for (const r of L) {
+  for (const [idx, r] of L.entries()) {
     const st = r.statut || "attente",
-      liv = (await api.livraison(r.id)) || {};
+      liv = livs[idx] || {};
     const card = resaCard(r, true);
     const actions = document.createElement("div");
     actions.className = "resa-actions";
@@ -2812,6 +2826,11 @@ async function renderMine() {
       b.appendChild(p);
     });
     return;
+  }
+  const owner = !!(live && api.isOwner && api.isOwner());
+  if ($("minel2")) {
+    $("minel2").hidden = owner;
+    if ($("minel2").previousElementSibling) $("minel2").previousElementSibling.hidden = owner;
   }
   L.forEach((r, k) => {
     boxes.forEach((b) => b.appendChild(buildRow(r, livs[k] || null, rib)));
