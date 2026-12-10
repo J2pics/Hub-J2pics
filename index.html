@@ -1295,24 +1295,16 @@ html.js .rv-show { opacity: 1; transform: none; }
 .resa-pay input[type="text"], .resa-pay input:not([type]) { width: 100%; }
 @media (max-width: 520px) { .resa-grid { grid-template-columns: 1fr; } }
 
-/* ===== Mobile : pas de débordement sur la réservation ===== */
-.page, .split > *, .glass-box, .card { min-width: 0; max-width: 100%; }
-.page { overflow-x: hidden; }
-.dow, .mx { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.d { min-width: 0; }
+/* ===== Mobile : pas de débordement sur la réservation (téléphone uniquement) ===== */
 @media (max-width: 820px) {
+  .page, .split > *, .glass-box, .card { min-width: 0; max-width: 100%; }
+  .page { overflow-x: hidden; }
+  .dow, .mx { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .d { min-width: 0; }
   .split { grid-template-columns: minmax(0, 1fr) !important; }
   #p-booking .card { padding: 16px; }
 }
 
-/* ===== Menu horizontal sur ordinateur ===== */
-.dnav { display: none; }
-@media (min-width: 821px) {
-  .dnav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-  .dnav .dnb { background: none; border: 0; color: var(--dim); font: 700 0.9rem var(--font-body, inherit); padding: 8px 12px; border-radius: 99px; cursor: pointer; }
-  .dnav .dnb:hover, .dnav .dnb.on { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
-  .hdr .burger { display: none; }
-}
 </style>
 </head>
 <body>
@@ -1874,7 +1866,7 @@ function setPresta() {
   else if (type === "mer") { h.min = "15:30"; h.max = "20:00"; }
   else { h.removeAttribute("min"); h.removeAttribute("max"); }
   $("fhint").textContent =
-    type === "wk" ? "(Déjà géré dans setPresta)"
+    type === "wk" ? "Lundi, mardi, jeudi et vendredi, la réservation se fait de 17h à 21h."
     : type === "mer" ? "Le mercredi, la réservation se fait de 15h30 à 20h."
     : "Week-end : tu réserves la journée, indique l’heure de ton match.";
 }
@@ -2067,7 +2059,7 @@ function mailClient(to, sub, body) {
 async function adminRemove(r, sub, body) {
   if (!confirm("Retirer cette demande ? Elle disparaîtra de ton espace et de celui du client, et la date sera libérée.")) return;
   try {
-    await api.cancel(r.id);
+    await api.cancel(r.id, r);
   } catch (e) {
     alert("Suppression impossible, réessaie.");
     return;
@@ -2650,11 +2642,13 @@ async function initFB() {
           await S.getDocs(S.query(S.collection(db, "reservations"), S.where("uid", "==", uid())))
         ).docs.map((d) => ({ id: d.id, ...d.data() }));
       },
-      async cancel(id) {
-        await S.deleteDoc(S.doc(db, "slots", id));
-        try {
-          await S.deleteDoc(S.doc(db, "reservations", id));
-        } catch (e) {}
+      async cancel(id, r) {
+        // date, réservation et jeton supprimés ensemble
+        const b = S.writeBatch(db);
+        b.delete(S.doc(db, "slots", id));
+        b.delete(S.doc(db, "reservations", id));
+        if (r && r.jeton && r.uid) b.delete(S.doc(db, "jetons", r.uid + "_" + r.jeton));
+        await b.commit();
       },
       async avis() {
         return (
@@ -2684,7 +2678,7 @@ async function initFB() {
           await H.sendEmailVerification(c.user);
         } catch (e) {}
         try {
-          await S.setDoc(S.doc(db, "profils", c.user.uid), { nom, tel, t: Date.now() });
+          await S.setDoc(S.doc(db, "profils", c.user.uid), { nom, tel, t: S.serverTimestamp() });
         } catch (e) {}
       },
       async login(email, pw) {
@@ -2705,20 +2699,57 @@ async function initFB() {
       },
       async del() {
         try {
-          await S.deleteDoc(S.doc(db, "profils", uid()));
+          await S.setDoc(S.doc(db, "profils", uid()), { nom: "", tel: "" }, { merge: true });
         } catch (e) {}
         await H.deleteUser(au.currentUser);
       },
       async bookFull(d, i, m, pay, det) {
         const id = d + "_" + i,
-          b = S.writeBatch(db);
-        b.set(S.doc(db, "slots", id), { uid: uid(), date: d, slot: i, montant: m || 0, pay });
-        b.set(S.doc(db, "reservations", id), { ...det, uid: uid(), date: d, slot: i, montant: m || 0, pay });
+          me = uid();
+        // 2 jetons par compte = 2 réservations à venir. On libère ceux dont la date est annulée ou passée.
+        const td = new Date(),
+          today = key(td.getFullYear(), td.getMonth(), td.getDate());
+        const pris = new Set();
+        const js = (await S.getDocs(S.query(S.collection(db, "jetons"), S.where("uid", "==", me)))).docs;
+        for (const j of js) {
+          const x = j.data();
+          let libre = x.date < today;
+          if (!libre) {
+            const s = await S.getDoc(S.doc(db, "slots", x.slot));
+            libre = !s.exists() || s.data().uid !== me;
+          }
+          if (libre) {
+            try {
+              await S.deleteDoc(j.ref);
+              continue;
+            } catch (e) {}
+          }
+          pris.add(j.id);
+        }
+        const n = [1, 2].find((k) => !pris.has(me + "_" + k));
+        if (!n) return "limite";
+        const prem = await S.getDoc(S.doc(db, "premiere", me));
+        const b = S.writeBatch(db);
+        b.set(S.doc(db, "slots", id), { uid: me, date: d, slot: i, jeton: n });
+        b.set(S.doc(db, "reservations", id), { ...det, uid: me, date: d, slot: i, jeton: n, montant: m || 0, pay });
+        b.set(S.doc(db, "jetons", me + "_" + n), { uid: me, slot: id, date: d });
+        if (!prem.exists()) b.set(S.doc(db, "premiere", me), { resa: id });
         try {
           await b.commit();
           return true;
         } catch (e) {
-          return e.code === "permission-denied" ? false : null;
+          if (e.code !== "permission-denied") return null;
+          try {
+            if ((await S.getDoc(S.doc(db, "slots", id))).exists()) return false;
+          } catch (e2) {}
+          return "refus";
+        }
+      },
+      async premiere() {
+        try {
+          return (await S.getDoc(S.doc(db, "premiere", uid()))).exists();
+        } catch (e) {
+          return true;
         }
       },
       async setStatut(id, st) {
@@ -3067,7 +3098,7 @@ async function cancel(id, det) {
   }
   if (!confirm("Annuler cette réservation ? La date sera libérée.")) return;
   try {
-    await api.cancel(id);
+    await api.cancel(id, det);
   } catch (e) {
     alert("Annulation impossible, réessaie dans un instant.");
     return;
@@ -3139,7 +3170,10 @@ async function send(e) {
       const t = $("fh").value;
       if (!t || t < "15:30" || t > "20:00") return fail("Le mercredi, on peut réserver uniquement de 15h30 à 20h.");
     }
-    if (k === "equipe" && (+$("fnb").value || 0) < 3) return fail("Pour une équipe, il faut au moins 3 joueurs.");
+    if (k === "equipe") {
+      const nb = +$("fnb").value || 0;
+      if (!Number.isInteger(nb) || nb < 3 || nb > 60) return fail("Pour une équipe, indique un nombre de joueurs entre 3 et 60.");
+    }
     try {
       const td = new Date(), tk = key(td.getFullYear(), td.getMonth(), td.getDate());
       if ((await api.mine()).filter((r) => r.date >= tk).length >= 2)
@@ -3150,6 +3184,9 @@ async function send(e) {
     const pay = $("fpay").value, p = prixCalc();
     const det = {
       pack: PACKS[k] || "Séance d’entraînement",
+      packK: k,
+      zoneK: $("fz").value,
+      offre: false,
       categorie: $("fcat").value,
       joueurs: v("fj"),
       nombre: k === "equipe" ? (+$("fnb").value || 0) : 0,
@@ -3182,6 +3219,8 @@ async function send(e) {
       await load();
       return fail("Cette date vient d’être réservée. Choisis-en une autre.");
     }
+    if (ok === "limite") return fail("Tu as déjà 2 réservations à venir sur ton compte.");
+    if (ok === "refus") return fail("La réservation a été refusée. Vérifie la date, le pack et les infos, puis réessaie.");
     if (ok !== true) return fail("Connexion impossible, réessaie dans un instant.");
     try {
       localStorage.setItem("j2d_" + pd + "_0", JSON.stringify(det));
@@ -3360,11 +3399,15 @@ async function remiseOffre(prix) {
   if (!u || !u.verified) return 0;
   try {
     const p = (await api.profil()) || {};
-    const cree = p.t || 0;
+    // date de création mise par le serveur (Timestamp Firestore)
+    const cree = p.t && typeof p.t.toMillis === "function" ? p.t.toMillis() : 0;
     if (cree < _offreStart || cree > _offreEnd) return 0;
+    if (await api.premiere()) return 0;
     const deja = await api.mine();
     if (deja.length) return 0;
-    return Math.min(OFFRE.montant, prix);
+    // -5 € par pack, et -5 € par personne pour le Pack Équipe
+    const nb = $("fpk").value === "equipe" ? (+$("fnb").value || 0) : 1;
+    return Math.min(OFFRE.montant * Math.max(1, nb), prix);
   } catch (e) {
     return 0;
   }
@@ -3423,29 +3466,6 @@ go = function (n) {
 };
 document.body.dataset.page = "hub";
 
-/* ===== Menu horizontal PC : copie des liens du menu ===== */
-(function () {
-  const hdr = document.querySelector(".hdr");
-  if (!hdr) return;
-  const nav = document.createElement("nav");
-  nav.className = "dnav";
-  nav.setAttribute("aria-label", "Navigation");
-  document.querySelectorAll("#dr .nb").forEach((b) => {
-    if (b.id === "dr-out") return;
-    const x = document.createElement("button");
-    x.type = "button";
-    x.className = "dnb";
-    x.dataset.p = b.dataset.p || "";
-    x.textContent = b.textContent.replace(/^\S+\s/, "");
-    x.onclick = () => go(x.dataset.p);
-    nav.appendChild(x);
-  });
-  hdr.appendChild(nav);
-  const mark = () => nav.querySelectorAll(".dnb").forEach((x) => x.classList.toggle("on", x.dataset.p === document.body.dataset.page));
-  mark();
-  const _go2 = go;
-  go = function (n) { _go2(n); mark(); };
-})();
 
 /* ===== Page Compte : rafraîchissement automatique (annulations, nouvelles demandes) ===== */
 setInterval(() => {
