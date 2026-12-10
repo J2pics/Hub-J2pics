@@ -420,6 +420,17 @@ ul.l {
   color: var(--dim);
   border-color: var(--dim);
 }
+/* Admin : calendrier de blocage */
+.blmode { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 14px; }
+.blmode button { padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--elev); color: var(--ink); font: 700 0.85rem inherit; font-family: inherit; cursor: pointer; }
+.blmode button.on { background: var(--neon); border-color: var(--neon); color: #07090a; }
+#bl-g .d.full.nd { background: repeating-linear-gradient(135deg, var(--elev) 0 6px, rgba(148, 163, 184, 0.35) 6px 12px); cursor: pointer; }
+#bl-g .d.deb { outline: 3px solid var(--neon); outline-offset: 1px; }
+#bl-g.busy { opacity: 0.55; pointer-events: none; }
+.bl-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 0.76rem; color: var(--dim); }
+.bl-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -2px; border: 1px solid var(--line); background: var(--elev); }
+.bl-leg i.lg-n { border-color: var(--dim); background: repeating-linear-gradient(135deg, var(--elev) 0 3px, rgba(148, 163, 184, 0.35) 3px 6px); }
+.bl-leg i.lg-r { border-color: var(--red); }
 .d.full:disabled {
   opacity: 0.9;
   text-decoration: none;
@@ -1623,12 +1634,15 @@ html.js .rv-show { opacity: 1; transform: none; }
       </div>
       <div class="card" style="margin-top:16px">
         <h3>Bloquer des dates</h3>
-        <p class="dim" style="font-size:.84rem;margin:4px 0 10px">Les dates bloquées s’affichent « Non disponible » dans le calendrier. Ce n’est pas une réservation. Pour un seul jour, laisse « Jusqu’au » vide.</p>
-        <label for="bl-a">Du</label><input id="bl-a" type="date">
-        <label for="bl-b">Jusqu’au <em class="req opt">facultatif</em></label><input id="bl-b" type="date">
+        <p class="dim" style="font-size:.84rem;margin:4px 0 10px">Les dates bloquées s’affichent « Non dispo » pour les clients. Ce n’est pas une réservation.<br><b>Jour par jour</b> : clique sur un jour pour le bloquer, reclique pour le débloquer.<br><b>Période</b> : clique sur le premier jour puis sur le dernier (tu peux changer de mois entre les deux). Si le premier jour est déjà bloqué, la période est débloquée.</p>
+        <div class="blmode" role="group" aria-label="Mode de blocage"><button type="button" id="blm-jour" class="on" onclick="blMode('jour')">Jour par jour</button><button type="button" id="blm-periode" onclick="blMode('periode')">Période</button></div>
+        <div class="ct"><button class="ar" type="button" onclick="blMv(-1)" aria-label="Mois précédent">‹</button><strong id="bl-t" style="text-transform:capitalize"></strong><button class="ar" type="button" onclick="blMv(1)" aria-label="Mois suivant">›</button></div>
+        <div class="dow"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
+        <div id="bl-g" class="mx"></div>
+        <div class="bl-leg"><span><i class="lg-l"></i>Libre</span><span><i class="lg-n"></i>Non dispo (bloqué)</span><span><i class="lg-r"></i>Réservé par un client</span></div>
         <div id="bl-m" class="err" role="status"></div>
-        <button class="btn" style="width:100%;margin-top:6px" type="button" onclick="bloquerDates()">Bloquer</button>
-        <div id="bl-l" style="margin-top:12px"></div>
+        <h4 style="margin:16px 0 4px;font-size:.9rem">Dates bloquées à venir</h4>
+        <div id="bl-l"></div>
       </div>
       <div class="card" style="margin-top:16px">
         <h3>Réservations à traiter</h3>
@@ -2103,30 +2117,135 @@ function joursEntre(a, b) {
 }
 const jourFr = (k) =>
   new Date(k + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-async function bloquerDates() {
-  const m = $("bl-m"),
-    a = $("bl-a").value,
-    b = $("bl-b").value || a;
-  m.textContent = "";
-  if (!a) return (m.textContent = "Choisis au moins une date.");
-  if (b < a) return (m.textContent = "La date de fin doit être après la date de début.");
-  const td = new Date(),
-    today = key(td.getFullYear(), td.getMonth(), td.getDate());
-  if (b < today) return (m.textContent = "Ces dates sont déjà passées.");
-  const jours = joursEntre(a < today ? today : a, b);
-  if (jours.length >= 400) return (m.textContent = "Maximum 400 jours d’un coup.");
-  try {
-    const pris = new Set((await api.taken(jours[0], jours[jours.length - 1])).map((x) => x.date));
-    const libres = jours.filter((k) => !pris.has(k));
-    if (libres.length) await api.bloquer(libres);
-    const ignores = jours.length - libres.length;
-    m.textContent =
-      (libres.length ? libres.length + " date(s) bloquée(s)." : "Aucune date bloquée.") +
-      (ignores ? " " + ignores + " date(s) déjà réservée(s) ou bloquée(s) ignorée(s)." : "");
-    $("bl-a").value = $("bl-b").value = "";
-  } catch (e) {
-    m.textContent = "Erreur, réessaie (vérifie que les nouvelles règles Firestore sont publiées).";
+// Calendrier de blocage (admin)
+let blY = null,
+  blM = 0,
+  blModeV = "jour",
+  blDebut = null,
+  blOcc = false;
+const BL = { bloq: new Set(), resa: new Set() };
+const auj = () => {
+  const t = new Date();
+  return key(t.getFullYear(), t.getMonth(), t.getDate());
+};
+function blMode(m) {
+  blModeV = m;
+  blDebut = null;
+  $("blm-jour").classList.toggle("on", m === "jour");
+  $("blm-periode").classList.toggle("on", m === "periode");
+  $("bl-m").style.color = "var(--acc)";
+  $("bl-m").textContent = m === "periode" ? "Clique sur le premier jour de la période." : "";
+  blDraw();
+}
+function blMv(d) {
+  const n = new Date();
+  blM += d;
+  if (blM > 11) (blM = 0), blY++;
+  if (blM < 0) (blM = 11), blY--;
+  if (blY < n.getFullYear() || (blY === n.getFullYear() && blM < n.getMonth())) (blY = n.getFullYear()), (blM = n.getMonth());
+  blLoad();
+}
+async function blLoad() {
+  if (blY === null) {
+    const n = new Date();
+    blY = n.getFullYear();
+    blM = n.getMonth();
   }
+  try {
+    const t = await api.taken(key(blY, blM, 1), key(blY, blM, 31));
+    BL.bloq.clear();
+    BL.resa.clear();
+    t.forEach((x) => (x.bloque ? BL.bloq : BL.resa).add(x.date));
+  } catch (e) {}
+  blDraw();
+}
+function blDraw() {
+  const g = $("bl-g");
+  if (!g || blY === null) return;
+  const f = new Date(blY, blM, 1),
+    tot = new Date(blY, blM + 1, 0).getDate(),
+    off = (f.getDay() + 6) % 7,
+    today = auj();
+  $("bl-t").textContent = f.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  g.innerHTML = "";
+  for (let i = 0; i < off; i++) {
+    const s = document.createElement("button");
+    s.className = "d b";
+    s.disabled = true;
+    g.appendChild(s);
+  }
+  for (let d = 1; d <= tot; d++) {
+    const k = key(blY, blM, d),
+      b = document.createElement("button");
+    b.type = "button";
+    b.className = "d" + ([0, 6].includes(new Date(blY, blM, d).getDay()) ? " we" : "");
+    b.textContent = d;
+    if (k < today) b.disabled = true;
+    else if (BL.resa.has(k)) {
+      b.classList.add("full");
+      b.disabled = true;
+      b.title = "Réservé par un client";
+      b.innerHTML = d + "<small>Réservé</small>";
+    } else if (BL.bloq.has(k)) {
+      b.classList.add("full", "nd");
+      b.title = "Bloqué : clique pour débloquer";
+      b.innerHTML = d + "<small>Non dispo</small>";
+    } else b.title = "Libre : clique pour bloquer";
+    if (k === blDebut) b.classList.add("deb");
+    if (!b.disabled) b.onclick = () => blClic(k);
+    g.appendChild(b);
+  }
+}
+async function blClic(k) {
+  if (blOcc) return;
+  const m = $("bl-m");
+  if (blModeV === "periode" && !blDebut) {
+    blDebut = k;
+    m.style.color = "var(--acc)";
+    m.textContent = "Début : " + jourFr(k) + ". Clique maintenant sur le dernier jour.";
+    blDraw();
+    return;
+  }
+  blOcc = true;
+  $("bl-g").classList.add("busy");
+  m.style.color = "var(--acc)";
+  try {
+    if (blModeV === "jour") {
+      if (BL.bloq.has(k)) {
+        await api.debloquer([k]);
+        m.textContent = jourFr(k) + " débloqué.";
+      } else {
+        await api.bloquer([k]);
+        m.textContent = jourFr(k) + " bloqué.";
+      }
+    } else {
+      const [a, b] = blDebut <= k ? [blDebut, k] : [k, blDebut];
+      const debloque = BL.bloq.has(blDebut);
+      blDebut = null;
+      const jours = joursEntre(a, b);
+      const pris = await api.taken(a, b);
+      const bloq = new Set(pris.filter((x) => x.bloque).map((x) => x.date)),
+        tous = new Set(pris.map((x) => x.date));
+      const per = (a === b ? jourFr(a) : "du " + jourFr(a) + " au " + jourFr(b));
+      if (debloque) {
+        const L = jours.filter((d) => bloq.has(d));
+        if (L.length) await api.debloquer(L);
+        m.textContent = L.length + " jour(s) débloqué(s), " + per + ".";
+      } else {
+        const L = jours.filter((d) => !tous.has(d));
+        if (L.length) await api.bloquer(L);
+        const ign = jours.filter((d) => tous.has(d) && !bloq.has(d)).length;
+        m.textContent = L.length + " jour(s) bloqué(s), " + per + "." + (ign ? " " + ign + " jour(s) déjà réservé(s) laissé(s) tel(s) quel(s)." : "");
+      }
+    }
+  } catch (e) {
+    blDebut = null;
+    m.style.color = "";
+    m.textContent = "Erreur, réessaie (vérifie que les règles Firestore sont publiées).";
+  }
+  blOcc = false;
+  $("bl-g").classList.remove("busy");
+  await blLoad();
   renderBlocages();
   load();
 }
@@ -2181,6 +2300,7 @@ async function renderBlocages() {
         alert("Impossible de débloquer, réessaie.");
       }
       renderBlocages();
+      blLoad();
       load();
     };
     row.append(t, b);
@@ -2210,6 +2330,7 @@ async function renderAdmin() {
   $("adm").hidden = !o;
   if (!o) return;
   renderBlocages();
+  blLoad();
   await purgeVieilles();
   let L = [];
   try {
