@@ -2053,6 +2053,150 @@ html.pm-open{overflow:hidden}
 .mb-qui{font-weight:800;font-size:.9rem}
 .mb-der{grid-column:1/-1;font-size:.8rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
+<style>
+/* ===== Cours (presets, cours photo, réglages par appareil) ===== */
+.crs{max-width:1240px;margin:0 auto}
+.crs-h1{font:800 clamp(2.6rem,6.2vw,5.4rem)/.9 var(--f-head);letter-spacing:-.065em;margin:0 0 18px;max-width:15ch;color:var(--ink)}
+.crs-h2{font:800 clamp(1.8rem,3.2vw,2.7rem)/1 var(--f-head);letter-spacing:-.055em;margin:0 0 20px;color:var(--ink)}
+.crs-lead{font-size:1.05rem;line-height:1.5;color:var(--dim);max-width:560px;margin:0 0 34px}
+.crs-l{display:block;font:500 .78rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.crs-back{display:flex;width:fit-content;align-items:center;gap:8px;margin:0 0 30px;padding:10px 18px 10px 14px;border-radius:99px;background:#fff;color:var(--ink);font:500 .9rem var(--f-body);text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.05);transition:background .15s,color .15s}
+.crs-back:hover{background:var(--ink);color:#fff}
+.crs-soon{display:inline-block;padding:5px 11px;border-radius:99px;background:var(--gold);color:#101010;font:600 .7rem var(--f-body);letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px}
+/* --- les deux choix --- */
+.crs-choix{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.crs-c{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:min(66svh,600px);border-radius:34px;overflow:hidden;text-decoration:none;color:#fff;background:#101010;transition:transform .25s}
+.crs-c:hover{transform:translateY(-4px)}
+.crs-c .bgp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;z-index:-2;transition:transform .5s}
+.crs-c:hover .bgp{transform:scale(1.03)}
+.crs-pre::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.1) 55%,rgba(0,0,0,0))}
+.crs-c-t{padding:30px 30px 28px}
+.crs-c h2{font:800 clamp(2rem,3.4vw,3.1rem)/.95 var(--f-head);letter-spacing:-.055em;margin:0 0 12px;color:#fff}
+.crs-c p{font-size:.96rem;line-height:1.45;color:rgba(255,255,255,.78);max-width:380px;margin:0 0 22px}
+.crs-go{display:inline-flex;align-items:center;gap:14px;height:54px;padding:0 7px 0 24px;border-radius:99px;background:#fff;color:#101010;font:500 .96rem var(--f-body)}
+.crs-go::after{content:"→";display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#101010;color:#fff}
+.crs-cams{position:absolute;inset:0 0 36% 0;z-index:-1}
+.crs-cams img{position:absolute;height:auto;filter:drop-shadow(0 26px 28px rgba(0,0,0,.55));transition:transform .4s}
+.crs-cams .cc1{width:42%;left:2%;top:12%;transform:rotate(-8deg);opacity:.9}
+.crs-cams .cc2{width:44%;right:0;top:8%;transform:rotate(7deg);opacity:.9}
+.crs-cams .cc3{width:54%;left:23%;top:18%}
+.crs-cam:hover .cc1{transform:rotate(-11deg) translateX(-6px)}
+.crs-cam:hover .cc2{transform:rotate(10deg) translateX(6px)}
+.crs-cam:hover .cc3{transform:translateY(-6px)}
+/* --- ebook --- */
+.crs-eb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:30px;margin-top:14px;background:#fff;border-radius:34px;padding:22px 30px 22px 26px;box-shadow:0 6px 30px rgba(0,0,0,.04)}
+.crs-eb-img img,.crs-eb-ph{display:block;width:112px;aspect-ratio:600/852;height:auto;object-fit:cover;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.2);transform:rotate(-3deg)}
+.crs-eb-ph{display:grid;place-items:center;background:#101010;color:#fff;font:800 1rem var(--f-head)}
+.crs-eb-t .crs-l{display:inline-block;margin:0 0 0 10px}
+.crs-eb h3{font:800 clamp(1.4rem,2.2vw,1.9rem)/1.05 var(--f-head);letter-spacing:-.05em;margin:0 0 8px;color:var(--ink)}
+.crs-eb p{color:var(--dim);font-size:.93rem;line-height:1.5;max-width:620px}
+/* --- grille des appareils --- */
+.cam-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 80px}
+.cam-card{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:28px;padding:20px 20px 22px;text-decoration:none;color:var(--ink);box-shadow:0 6px 30px rgba(0,0,0,.04);transition:transform .2s,box-shadow .2s}
+.cam-card:hover{transform:translateY(-4px);box-shadow:0 16px 44px rgba(0,0,0,.09)}
+.cam-n{font:500 .78rem var(--f-body);letter-spacing:.06em}
+.cam-mien{position:absolute;z-index:1;top:16px;right:16px;padding:5px 11px;border-radius:99px;background:var(--gold);color:#101010;font:600 .68rem var(--f-body);font-style:normal;letter-spacing:.05em;text-transform:uppercase}
+.cam-img{position:relative;display:block;aspect-ratio:4/3;margin:10px 0 16px;border-radius:20px;background:radial-gradient(closest-side,#efede7,#fff)}
+.cam-img img{position:absolute;left:9%;top:9%;width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 18px 18px rgba(0,0,0,.2));transition:transform .35s}
+.cam-card:hover .cam-img img{transform:scale(1.05) rotate(-1.5deg)}
+.cam-t b{display:block;font:800 clamp(1.3rem,2vw,1.6rem)/1.05 var(--f-head);letter-spacing:-.045em;padding-right:52px}
+.cam-t small{display:block;margin-top:6px;color:var(--dim);font-size:.86rem}
+.cam-card::after{content:"→";position:absolute;right:18px;bottom:20px;width:44px;height:44px;border-radius:50%;background:var(--bg);color:var(--ink);display:grid;place-items:center;transition:background .2s,color .2s}
+.cam-card:hover::after{background:var(--ink);color:#fff}
+.crs-base{background:#fff;border-radius:34px;padding:30px 32px 14px;box-shadow:0 6px 30px rgba(0,0,0,.04)}
+.base-r{display:grid;grid-template-columns:180px minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:baseline;padding:18px 0;border-top:1px solid var(--line)}
+.base-r b{font:500 .78rem var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.base-r b::before{content:"[ "}.base-r b::after{content:" ]"}
+.base-r span{font:800 1.3rem/1.1 var(--f-head);letter-spacing:-.04em}
+.base-r small{color:var(--dim);font-size:.9rem;line-height:1.45}
+.crs-cred{margin:36px 0 0;font-size:.74rem;line-height:1.7;color:var(--dim);max-width:980px}
+.crs-cred a{color:var(--dim);text-decoration:underline;text-underline-offset:2px}
+/* --- page d'un appareil --- */
+.cam-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.cam-hero-img{position:relative;display:grid;place-items:center;min-height:440px;padding:40px;border-radius:34px;background:radial-gradient(closest-side,#efede7,#fff);box-shadow:0 6px 30px rgba(0,0,0,.04)}
+.cam-hero-img img{width:100%;max-width:560px;height:auto;filter:drop-shadow(0 28px 30px rgba(0,0,0,.22))}
+.cam-hero-t{display:flex;flex-direction:column;justify-content:flex-end;padding:32px;border-radius:34px;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.04)}
+.cam-hero-t .crs-h1{font-size:clamp(2.6rem,4.8vw,4.4rem)}
+.cam-hero-t p{color:var(--dim);line-height:1.55;margin:0 0 22px;max-width:520px}
+.cam-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cam-chips span{padding:8px 14px;border-radius:99px;background:var(--bg);font:500 .84rem var(--f-body)}
+.scn{display:inline-flex;gap:4px;padding:5px;margin:30px 0 14px;border-radius:99px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.scn button{min-height:44px;padding:0 22px;border:0;border-radius:99px;background:none;color:var(--ink);font:500 .95rem var(--f-body);cursor:pointer;transition:background .15s,color .15s}
+.scn button.on{background:var(--ink);color:#fff}
+.reg{background:#fff;border-radius:28px;padding:4px 30px;box-shadow:0 6px 30px rgba(0,0,0,.04)}
+.reg-r{display:grid;grid-template-columns:180px minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--line)}
+.reg-set .reg-r:last-child{border-bottom:0}
+.reg-r>span{font:500 .78rem var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.reg-r>span::before{content:"[ "}.reg-r>span::after{content:" ]"}
+.reg-r>b{font:800 1.3rem/1.1 var(--f-head);letter-spacing:-.04em}
+.reg-r>small{color:var(--dim);font-size:.9rem;line-height:1.45}
+html[data-scn="salle"] .reg-d,html:not([data-scn="salle"]) .reg-s{display:none}
+.stp-h{margin:80px 0 22px}
+.stp{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stp li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;padding:24px 26px 26px;border-radius:26px;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.04)}
+.stp em{font:italic 400 2.3rem/1 var(--f-serif);color:var(--ink)}
+.stp em::before{content:"("}.stp em::after{content:")"}
+.stp h3{font:700 1.1rem/1.2 var(--f-head);letter-spacing:-.03em;margin:4px 0 8px;color:var(--ink)}
+.stp p{font-size:.93rem;line-height:1.55;color:#45433e}
+.stp p i{font-style:normal;color:var(--dim);padding:0 1px}
+.cam-tip{margin-top:14px;padding:32px;border-radius:28px;background:var(--ink);color:#f5f4f0}
+.cam-tip .tag{color:#f5f4f0}
+.cam-tip p{font:italic 400 clamp(1.4rem,2.4vw,2rem)/1.3 var(--f-serif);max-width:900px}
+.cam-nav{display:flex;justify-content:space-between;gap:10px;margin-top:40px}
+.cam-nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:99px;background:#fff;color:var(--ink);font:500 .92rem var(--f-body);text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.05)}
+.cam-nav a:hover{background:var(--ink);color:#fff}
+/* --- presets --- */
+.pre-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pre-grid figure{margin:0;padding:10px 10px 0;border-radius:26px;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.04)}
+.pre-grid img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:18px}
+.pre-grid figcaption{padding:12px 6px 14px;font:500 .78rem var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.pre-buy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px;margin-top:14px;padding:30px 32px;border-radius:34px;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.04)}
+.pre-buy .crs-l{display:inline-block;margin:0 0 0 10px}
+.pre-buy p{color:var(--dim);line-height:1.5;max-width:600px}
+.pre-buy .crs-h2{margin-bottom:12px}
+.pre-act{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.pre-act .btn[disabled]{opacity:.45;cursor:not-allowed}
+@media (max-width:1000px){
+  .cam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cam-hero{grid-template-columns:1fr}
+  .stp{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .crs-lead{margin-bottom:24px}
+  .crs-choix{grid-template-columns:1fr;gap:10px}
+  .crs-c{min-height:440px;border-radius:26px}
+  .crs-c-t{padding:22px 20px 20px}
+  .crs-go{width:100%;justify-content:space-between}
+  .crs-cams{inset:0 0 40% 0}
+  .crs-eb{grid-template-columns:auto minmax(0,1fr);gap:18px;padding:20px;border-radius:26px}
+  .crs-eb-img img,.crs-eb-ph{width:84px}
+  .crs-eb .btn{grid-column:1/-1;width:100%}
+  .cam-grid{gap:10px;margin-bottom:56px}
+  .cam-card{padding:12px 12px 16px;border-radius:22px}
+  .cam-img{margin:6px 0 10px;border-radius:16px}
+  .cam-mien{top:10px;right:10px;font-size:.6rem;padding:4px 8px}
+  .cam-t b{font-size:1.12rem;padding-right:0}
+  .cam-t small{font-size:.76rem}
+  .cam-card::after{display:none}
+  .crs-base{padding:22px 20px 8px;border-radius:26px}
+  .base-r,.reg-r{grid-template-columns:1fr;gap:4px;padding:14px 0}
+  .cam-hero-img{min-height:0;padding:28px 20px;border-radius:26px}
+  .cam-hero-t{padding:24px 20px;border-radius:26px}
+  .scn{display:flex;margin:22px 0 10px}
+  .scn button{flex:1;padding:0 10px}
+  .reg{padding:2px 20px;border-radius:22px}
+  .stp-h{margin-top:56px}
+  .stp li{padding:20px;border-radius:22px;gap:14px}
+  .stp em{font-size:1.9rem}
+  .cam-tip{padding:24px 20px;border-radius:22px}
+  .cam-nav a{padding:0 14px;font-size:.84rem}
+  .pre-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .pre-grid figure:last-child{display:none}
+  .pre-buy{grid-template-columns:1fr;padding:22px 20px;border-radius:26px}
+  .pre-act{justify-content:stretch}.pre-act .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){.crs-c,.crs-c .bgp,.crs-cams img,.cam-card,.cam-img img{transition:none!important}}
+</style>
 </head>
 <body>
 <div id="bgw"><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div></div>
@@ -2411,11 +2555,153 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   </div>
 </div></section>
 
-<section id="p-courses" class="page"><div class="card info">
-  <span class="tag">Cours en ligne</span>
-  <h1 class="bt" style="font-size:1.9rem">Formation photo de sport &amp; workflow</h1>
-  <p class="dim" style="margin-bottom:20px">Réglages du boîtier, lecture du jeu, tri rapide de gros volumes, retouche et recherche de clients.</p>
-  <a class="btn js-mail" data-subject="Cours photo J2pics_" href="#contact">Être alerté du lancement →</a>
+<section id="p-courses" class="page"><div class="crs">
+  <span class="tag">Cours</span>
+  <h1 class="crs-h1">Apprendre la photo de sport</h1>
+  <p class="crs-lead">Deux façons d’avancer : mes presets pour retoucher en un clic, ou un cours pour bien régler ton appareil au bord du terrain.</p>
+  <div class="crs-choix">
+    <a class="crs-c crs-pre" href="#presets">
+      <img class="bgp" src="photos/web/p4_08.jpg" width="1400" height="1866" alt="" loading="lazy" decoding="async">
+      <div class="crs-c-t"><span class="crs-l">[ Presets Lightroom ]</span><h2>Acheter mes presets</h2><p>Le rendu de mes photos de foot et de futsal, à appliquer sur les tiennes.</p><b class="crs-go">Voir les presets</b></div>
+    </a>
+    <a class="crs-c crs-cam" href="#cours-photo">
+      <div class="crs-cams" aria-hidden="true"><img src="photos/cours/canon-r7-s.webp" width="520" height="368" alt="Canon EOS R7" decoding="async" class="cc1" loading="lazy"><img src="photos/cours/sony-a7iv-s.webp" width="520" height="378" alt="Sony A7 IV" decoding="async" class="cc2" loading="lazy"><img src="photos/cours/nikon-d7100.webp" width="960" height="869" alt="Nikon D7100" decoding="async" class="cc3" loading="lazy"></div>
+      <div class="crs-c-t"><span class="crs-l">[ Cours photo ]</span><h2>Régler ton appareil</h2><p>Choisis ton boîtier : je te montre les réglages pour le foot dehors et le futsal en salle.</p><b class="crs-go">Choisir mon appareil</b></div>
+    </a>
+  </div>
+  <div class="crs-eb">
+    <div class="crs-eb-img"><img src="photos/cours/ebook-couverture.webp" width="600" height="852" alt="Couverture de l’ebook J2pics_" loading="lazy" decoding="async"></div>
+    <div class="crs-eb-t"><span class="crs-soon">Bientôt</span><span class="crs-l">[ Ebook ]</span><h3>Le guide des réglages photo de sport</h3><p>Tout le cours en PDF : réglages, autofocus, placement au bord du terrain, futsal en gymnase et la checklist du jour de match.</p></div>
+    <a class="btn js-mail" data-subject="Ebook J2pics_" href="#contact">Être prévenu</a>
+  </div>
+</div></section>
+<section id="p-cours-photo" class="page"><div class="crs">
+  <a class="crs-back" href="#courses">← Cours</a>
+  <span class="tag">Cours photo</span>
+  <h1 class="crs-h1">Choisis ton appareil</h1>
+  <p class="crs-lead">Clique sur ton boîtier : tu as les réglages pour le foot dehors et le futsal en salle, et où les trouver dans les menus.</p>
+  <div class="cam-grid">
+    <a class="cam-card" href="#reglages-nikon-d7100"><span class="cam-n">[ 01 ]</span><i class="cam-mien">Mon boîtier</i>
+      <span class="cam-img"><img src="photos/cours/nikon-d7100-s.webp" width="520" height="471" alt="Nikon D7100" decoding="async" loading="lazy"></span>
+      <span class="cam-t"><b>Nikon D7100</b><small>Reflex · APS-C · 6 images/s</small></span></a>
+    <a class="cam-card" href="#reglages-canon-2000d"><span class="cam-n">[ 02 ]</span>
+      <span class="cam-img"><img src="photos/cours/canon-2000d-s.webp" width="520" height="416" alt="Canon EOS 2000D" decoding="async" loading="lazy"></span>
+      <span class="cam-t"><b>Canon EOS 2000D</b><small>Reflex · APS-C · 3 images/s</small></span></a>
+    <a class="cam-card" href="#reglages-nikon-z50"><span class="cam-n">[ 03 ]</span>
+      <span class="cam-img"><img src="photos/cours/nikon-z50-s.webp" width="520" height="474" alt="Nikon Z50" decoding="async" loading="lazy"></span>
+      <span class="cam-t"><b>Nikon Z50</b><small>Hybride · APS-C · 11 images/s</small></span></a>
+    <a class="cam-card" href="#reglages-sony-a6700"><span class="cam-n">[ 04 ]</span>
+      <span class="cam-img"><img src="photos/cours/sony-a6700-s.webp" width="482" height="520" alt="Sony A6700" decoding="async" loading="lazy"></span>
+      <span class="cam-t"><b>Sony A6700</b><small>Hybride · APS-C · 11 images/s</small></span></a>
+    <a class="cam-card" href="#reglages-canon-r7"><span class="cam-n">[ 05 ]</span>
+      <span class="cam-img"><img src="photos/cours/canon-r7-s.webp" width="520" height="368" alt="Canon EOS R7" decoding="async" loading="lazy"></span>
+      <span class="cam-t"><b>Canon EOS R7</b><small>Hybride · APS-C · 15 images/s</small></span></a>
+    <a class="cam-card" href="#reglages-sony-a7iv"><span class="cam-n">[ 06 ]</span>
+      <span class="cam-img"><img src="photos/cours/sony-a7iv-s.webp" width="520" height="378" alt="Sony A7 IV" decoding="async" loading="lazy"></span>
+      <span class="cam-t"><b>Sony A7 IV</b><small>Hybride · plein format · 10 images/s</small></span></a>
+  </div>
+  <div class="crs-base">
+    <span class="tag">Pour tous les appareils</span>
+    <h2 class="crs-h2">Les 4 réglages qui comptent</h2>
+    <div class="base-r"><b>Vitesse</b><span>1/1000 s dehors, 1/640 s en salle</span><small>C’est elle qui fige l’action. Jamais en dessous de 1/500 s.</small></div>
+    <div class="base-r"><b>Ouverture</b><span>La plus ouverte</span><small>Le plus petit chiffre f/ de ton objectif : plus de lumière, fond flou.</small></div>
+    <div class="base-r"><b>ISO auto</b><span>Avec un plafond</span><small>Mode M + ISO auto : tu choisis vitesse et ouverture, l’appareil gère la lumière.</small></div>
+    <div class="base-r"><b>Autofocus</b><span>Continu + rafale</span><small>AF-C (Nikon, Sony), AI Servo ou AF Servo (Canon) : il suit le joueur.</small></div>
+  </div>
+  <p class="crs-cred">Photos des appareils : Wikimedia Commons — Nikon D7100 : <a href="https://commons.wikimedia.org/wiki/File:2017_Nikon_D7100.jpg" target="_blank" rel="noopener">Jacek Halicki</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>) · Canon EOS 2000D : <a href="https://commons.wikimedia.org/wiki/File:2000D_front_with_lense.jpg" target="_blank" rel="noopener">Aciarium</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>) · Nikon Z50 : <a href="https://commons.wikimedia.org/wiki/File:Nikon_Z_50_0.jpg" target="_blank" rel="noopener">Thilo Parg</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>) · Sony A6700 : <a href="https://commons.wikimedia.org/wiki/File:Sony_Alpha_6700_(DSC_7818).jpg" target="_blank" rel="noopener">Tsungam</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>) · Canon EOS R7 : <a href="https://commons.wikimedia.org/wiki/File:Canon_EOS_R7_(4-3_cropped).jpg" target="_blank" rel="noopener">Henry Söderlund</a> (<a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a>) · Sony A7 IV : <a href="https://commons.wikimedia.org/wiki/File:Sony.alpha.7IV.G-Master.24-105mm.DSC00141.jpg" target="_blank" rel="noopener">Bautsch</a> (<a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en" target="_blank" rel="noopener">CC0</a>). Fond retiré par J2pics_ ; les images modifiées gardent la licence d’origine.</p>
+</div></section>
+<section id="p-reglages-nikon-d7100" class="page cam-page"><div class="crs">
+  <a class="crs-back" href="#cours-photo">← Tous les appareils</a>
+  <div class="cam-hero">
+    <div class="cam-hero-img"><i class="cam-mien">Mon boîtier</i><img src="photos/cours/nikon-d7100.webp" width="960" height="869" alt="Nikon D7100" decoding="async" loading="lazy"></div>
+    <div class="cam-hero-t"><span class="tag">Nikon · Reflex · APS-C</span><h1 class="crs-h1">Nikon D7100</h1><p>Le boîtier avec lequel je shoote. Un reflex de 2013 qui reste très bon pour le foot amateur, à condition de bien le régler. Sa vraie limite : la mémoire tampon, qui se remplit vite en RAW.</p><div class="cam-chips"><span>6 images/s</span><span>51 collimateurs AF</span><span>ISO conseillé ≤ 6400</span></div></div>
+  </div>
+  <div class="scn" role="group" aria-label="Situation"><button type="button" data-scn="dehors" aria-pressed="true" class="on">Foot dehors</button><button type="button" data-scn="salle" aria-pressed="false">Futsal en salle</button></div>
+  <div class="reg"><div class="reg-set reg-d"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Tu fixes la vitesse et l’ouverture, l’appareil gère la lumière avec les ISO.</small></div><div class="reg-r"><span>Vitesse</span><b>1/1000 s</b><small>Fige la frappe, le ballon et les cheveux. Jamais en dessous de 1/500 s.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Le plus petit chiffre f/ de ton objectif (souvent f/4 à f/5,6 sur un zoom).</small></div><div class="reg-r"><span>ISO auto</span><b>Max 3200</b><small>Dehors en journée, il restera presque toujours bas.</small></div><div class="reg-r"><span>Autofocus</span><b>AF-C</b><small>Continu : il suit le joueur tant que tu gardes le doigt à mi-course.</small></div><div class="reg-r"><span>Zone AF</span><b>Dynamique 21 points</b><small>C’est le mode que Nikon conseille pour le football.</small></div><div class="reg-r"><span>Rafale</span><b>CH · 6 images/s</b><small>Par petites rafales de 3 ou 4 images.</small></div><div class="reg-r"><span>Balance des blancs</span><b>Auto</b><small>Tu corriges si besoin sur le RAW.</small></div><div class="reg-r"><span>Format</span><b>RAW 12 bits</b><small>En 14 bits, la rafale tombe à 5 images/s.</small></div></div><div class="reg-set reg-s"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Même méthode qu’en extérieur : seule la lumière change.</small></div><div class="reg-r"><span>Vitesse</span><b>1/640 s</b><small>En gymnase, 1/500 s minimum. En dessous, les jambes et le ballon sont flous.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Idéal : un objectif f/1,8 à f/2,8. Avec un zoom f/5,6, monte les ISO.</small></div><div class="reg-r"><span>ISO auto</span><b>Max 6400</b><small>Au-delà, le grain devient trop fort sur ce capteur.</small></div><div class="reg-r"><span>Autofocus</span><b>AF-C</b><small>Continu, comme dehors.</small></div><div class="reg-r"><span>Zone AF</span><b>Dynamique 21 points</b><small>Garde le point AF sur le porteur du ballon.</small></div><div class="reg-r"><span>Rafale</span><b>CH · 6 images/s</b><small>Sous les néons, fais 3 ou 4 images : certaines sortiront plus jaunes, garde les bonnes.</small></div><div class="reg-r"><span>Balance des blancs</span><b>Auto</b><small>Ou fixe-la en K (vers 4500 K) si les couleurs changent d’une photo à l’autre.</small></div><div class="reg-r"><span>Format</span><b>RAW 12 bits</b><small>Le RAW sauve les photos sombres des gymnases.</small></div></div></div>
+  <h2 class="crs-h2 stp-h">Où le régler sur le Nikon D7100</h2>
+  <ol class="stp"><li><em>01</em><div><h3>Autofocus continu</h3><p>Maintiens la commande de mode AF (le bouton au centre du sélecteur AF/M, à gauche de l’objectif) et tourne la molette principale jusqu’à AF-C.</p></div></li><li><em>02</em><div><h3>Zone AF dynamique 21 points</h3><p>Toujours en maintenant ce bouton, tourne la molette secondaire jusqu’à la zone dynamique 21 points (« d21 » sur l’écran de contrôle).</p></div></li><li><em>03</em><div><h3>Rafale</h3><p>Appuie sur le déverrouillage du sélecteur du mode de déclenchement (sous le sélecteur de mode) et tourne-le sur CH.</p></div></li><li><em>04</em><div><h3>ISO auto avec un plafond</h3><p>MENU <i>›</i> Prise de vue <i>›</i> Réglage de la sensibilité <i>›</i> Contrôle sensibilité auto. : Activé, puis Sensibilité maximale : 3200 (6400 en salle).</p></div></li><li><em>05</em><div><h3>RAW 12 bits</h3><p>MENU <i>›</i> Prise de vue <i>›</i> Enregistrement NEF (RAW) <i>›</i> Échantillonnage NEF (RAW) : 12 bits.</p></div></li><li><em>06</em><div><h3>Mise au point avec le pouce (option)</h3><p>MENU <i>›</i> Réglages personnalisés <i>›</i> f4 Régler commande AE-L/AF-L <i>›</i> Sollicitation : AF-ON. Le déclencheur ne fait plus la mise au point : tu la fais avec le bouton AE-L/AF-L.</p></div></li></ol>
+  <div class="cam-tip"><span class="tag">Le conseil terrain</span><p>Déclenche par rafales courtes, juste avant le contact avec le ballon. Si tu restes appuyé, la mémoire tampon se remplit et l’appareil ralentit pile au moment du but.</p></div>
+  <nav class="cam-nav" aria-label="Autres appareils"><a href="#reglages-sony-a7iv">← Sony A7 IV</a><a href="#reglages-canon-2000d">Canon EOS 2000D →</a></nav>
+</div></section>
+<section id="p-reglages-canon-2000d" class="page cam-page"><div class="crs">
+  <a class="crs-back" href="#cours-photo">← Tous les appareils</a>
+  <div class="cam-hero">
+    <div class="cam-hero-img"><img src="photos/cours/canon-2000d.webp" width="960" height="768" alt="Canon EOS 2000D" decoding="async" loading="lazy"></div>
+    <div class="cam-hero-t"><span class="tag">Canon · Reflex · APS-C</span><h1 class="crs-h1">Canon EOS 2000D</h1><p>Le reflex le plus courant pour débuter. Il n’est pas fait pour le sport (3 images/s, 9 collimateurs), mais bien réglé, il sort de vraies photos de match. Le secret : le collimateur central et le bon timing.</p><div class="cam-chips"><span>3 images/s</span><span>9 collimateurs AF</span><span>ISO conseillé ≤ 6400</span></div></div>
+  </div>
+  <div class="scn" role="group" aria-label="Situation"><button type="button" data-scn="dehors" aria-pressed="true" class="on">Foot dehors</button><button type="button" data-scn="salle" aria-pressed="false">Futsal en salle</button></div>
+  <div class="reg"><div class="reg-set reg-d"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Tu fixes la vitesse et l’ouverture, l’appareil gère la lumière avec les ISO.</small></div><div class="reg-r"><span>Vitesse</span><b>1/1000 s</b><small>Fige la frappe, le ballon et les cheveux. Jamais en dessous de 1/500 s.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Le plus petit chiffre f/ de ton objectif (souvent f/4 à f/5,6 sur un zoom).</small></div><div class="reg-r"><span>ISO auto</span><b>Max 3200</b><small>Largement assez en journée.</small></div><div class="reg-r"><span>Autofocus</span><b>AI Servo</b><small>Le mode continu de Canon : il suit le joueur.</small></div><div class="reg-r"><span>Zone AF</span><b>Collimateur central</b><small>Le seul collimateur en croix : le plus précis. Garde le joueur dessus.</small></div><div class="reg-r"><span>Rafale</span><b>Continu · 3 images/s</b><small>Ne compte pas sur la rafale : anticipe le geste.</small></div><div class="reg-r"><span>Balance des blancs</span><b>Auto</b><small>Tu corriges si besoin sur le RAW.</small></div><div class="reg-r"><span>Format</span><b>RAW</b><small>Ou RAW + JPEG si tu veux partager vite depuis le téléphone.</small></div></div><div class="reg-set reg-s"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Même méthode qu’en extérieur : seule la lumière change.</small></div><div class="reg-r"><span>Vitesse</span><b>1/640 s</b><small>En gymnase, 1/500 s minimum. En dessous, les jambes et le ballon sont flous.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Idéal : un objectif f/1,8 à f/2,8. Avec un zoom f/5,6, monte les ISO.</small></div><div class="reg-r"><span>ISO auto</span><b>Max 6400</b><small>C’est le maximum de l’ISO auto sur ce boîtier.</small></div><div class="reg-r"><span>Autofocus</span><b>AI Servo</b><small>Continu, comme dehors.</small></div><div class="reg-r"><span>Zone AF</span><b>Collimateur central</b><small>En salle, le central accroche mieux quand la lumière baisse.</small></div><div class="reg-r"><span>Rafale</span><b>Continu · 3 images/s</b><small>Déclenche une demi-seconde avant l’action.</small></div><div class="reg-r"><span>Balance des blancs</span><b>Auto</b><small>Le RAW permettra de corriger le jaune des néons.</small></div><div class="reg-r"><span>Format</span><b>RAW</b><small>Indispensable pour récupérer les photos sombres.</small></div></div></div>
+  <h2 class="crs-h2 stp-h">Où le régler sur le Canon EOS 2000D</h2>
+  <ol class="stp"><li><em>01</em><div><h3>Autofocus AI Servo</h3><p>Mets l’objectif sur AF, appuie sur la touche ▶ (AF) du pavé et choisis AF AI Servo.</p></div></li><li><em>02</em><div><h3>Collimateur central</h3><p>Appuie sur la touche de sélection du collimateur AF (en haut à droite, au dos), puis sur SET pour passer au collimateur central.</p></div></li><li><em>03</em><div><h3>Rafale</h3><p>Touche ◀ du pavé (mode d’acquisition) <i>›</i> Prise de vue en continu.</p></div></li><li><em>04</em><div><h3>ISO auto avec un plafond</h3><p>Touche ▲ (ISO) <i>›</i> AUTO. Puis MENU <i>›</i> onglet Prise de vue 3 <i>›</i> ISO auto : Max. 3200 (6400 en salle).</p></div></li><li><em>05</em><div><h3>Mise au point avec le pouce (option)</h3><p>MENU <i>›</i> Fonctions personnalisées (C.Fn) <i>›</i> C.Fn-8 Déclencheur/Touche verr. AE <i>›</i> 3 : AE/AF, pas de verr. AE. Le déclencheur ne fait plus que la mesure : tu fais le point avec la touche ✱.</p></div></li></ol>
+  <div class="cam-tip"><span class="tag">Le conseil terrain</span><p>Avec 3 images/s, la rafale ne fera pas le travail à ta place : regarde le jeu, repère qui va frapper et déclenche une demi-seconde avant. Place-toi près du but, l’action vient vers toi.</p></div>
+  <nav class="cam-nav" aria-label="Autres appareils"><a href="#reglages-nikon-d7100">← Nikon D7100</a><a href="#reglages-nikon-z50">Nikon Z50 →</a></nav>
+</div></section>
+<section id="p-reglages-nikon-z50" class="page cam-page"><div class="crs">
+  <a class="crs-back" href="#cours-photo">← Tous les appareils</a>
+  <div class="cam-hero">
+    <div class="cam-hero-img"><img src="photos/cours/nikon-z50.webp" width="960" height="875" alt="Nikon Z50" decoding="async" loading="lazy"></div>
+    <div class="cam-hero-t"><span class="tag">Nikon · Hybride · APS-C</span><h1 class="crs-h1">Nikon Z50</h1><p>Petit hybride Nikon, très bon pour commencer le sport : 11 images/s, un autofocus qui suit les visages, et un viseur électronique qui montre l’exposition avant même de déclencher.</p><div class="cam-chips"><span>11 images/s</span><span>209 points AF</span><span>ISO conseillé ≤ 12800</span></div></div>
+  </div>
+  <div class="scn" role="group" aria-label="Situation"><button type="button" data-scn="dehors" aria-pressed="true" class="on">Foot dehors</button><button type="button" data-scn="salle" aria-pressed="false">Futsal en salle</button></div>
+  <div class="reg"><div class="reg-set reg-d"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Tu fixes la vitesse et l’ouverture, l’appareil gère la lumière avec les ISO.</small></div><div class="reg-r"><span>Vitesse</span><b>1/1000 s</b><small>Fige la frappe, le ballon et les cheveux. Jamais en dessous de 1/500 s.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Le plus petit chiffre f/ de ton objectif (souvent f/4 à f/5,6 sur un zoom).</small></div><div class="reg-r"><span>ISO auto</span><b>Max 3200</b><small>Dehors, il restera bas.</small></div><div class="reg-r"><span>Autofocus</span><b>AF-C</b><small>Continu : il suit le joueur.</small></div><div class="reg-r"><span>Zone AF</span><b>Dynamique</b><small>Si le joueur sort souvent du point, passe en AF zone large (L).</small></div><div class="reg-r"><span>Rafale</span><b>Continu H (étendu) · 11 images/s</b><small>Le mode le plus rapide du Z50.</small></div><div class="reg-r"><span>Balance des blancs</span><b>Auto</b><small>Tu corriges si besoin sur le RAW.</small></div><div class="reg-r"><span>Format</span><b>RAW</b><small>Ou RAW + JPEG pour partager vite.</small></div></div><div class="reg-set reg-s"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Même méthode qu’en extérieur : seule la lumière change.</small></div><div class="reg-r"><span>Vitesse</span><b>1/640 s</b><small>En gymnase, 1/500 s minimum. En dessous, les jambes et le ballon sont flous.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Idéal : un objectif f/1,8 à f/2,8. Avec un zoom f/5,6, monte les ISO.</small></div><div class="reg-r"><span>ISO auto</span><b>Max 12800</b><small>Le capteur tient bien jusque-là, le RAW se nettoie ensuite.</small></div><div class="reg-r"><span>Autofocus</span><b>AF-C</b><small>Continu, comme dehors.</small></div><div class="reg-r"><span>Zone AF</span><b>Dynamique</b><small>Ou AF zone large (L) si les joueurs sont nombreux devant le but.</small></div><div class="reg-r"><span>Rafale</span><b>Continu H (étendu) · 11 images/s</b><small>Sous les néons, garde les images où la couleur est bonne.</small></div><div class="reg-r"><span>Balance des blancs</span><b>Auto</b><small>Ou fixe-la en K (vers 4500 K) si les couleurs varient.</small></div><div class="reg-r"><span>Format</span><b>RAW</b><small>Indispensable en gymnase.</small></div></div></div>
+  <h2 class="crs-h2 stp-h">Où le régler sur le Nikon Z50</h2>
+  <ol class="stp"><li><em>01</em><div><h3>Autofocus continu</h3><p>Bouton i <i>›</i> Mode de mise au point : AF-C.</p></div></li><li><em>02</em><div><h3>Zone AF</h3><p>Bouton i <i>›</i> Mode de zone AF : AF zone dynamique. Raccourci : maintiens Fn2 et tourne la molette secondaire.</p></div></li><li><em>03</em><div><h3>Rafale</h3><p>Bouton i <i>›</i> Mode de déclenchement : Continu H (étendu).</p></div></li><li><em>04</em><div><h3>ISO auto avec un plafond</h3><p>Maintiens la commande ISO et tourne la molette secondaire pour passer en ISO-AUTO. Plafond : MENU <i>›</i> Prise de vue photo <i>›</i> Réglage de la sensibilité <i>›</i> Sensibilité maximale.</p></div></li><li><em>05</em><div><h3>Mise au point avec le pouce (option)</h3><p>MENU <i>›</i> Réglages personnalisés <i>›</i> f2 Commandes perso (prise de vue) <i>›</i> commande AE-L/AF-L : AF-ON. Puis a4 Activation AF : AF-ON seulement.</p></div></li></ol>
+  <div class="cam-tip"><span class="tag">Le conseil terrain</span><p>Prends une deuxième batterie : un hybride consomme plus qu’un reflex, et un match entier en rafale vide celle du Z50 avant la fin.</p></div>
+  <nav class="cam-nav" aria-label="Autres appareils"><a href="#reglages-canon-2000d">← Canon EOS 2000D</a><a href="#reglages-sony-a6700">Sony A6700 →</a></nav>
+</div></section>
+<section id="p-reglages-sony-a6700" class="page cam-page"><div class="crs">
+  <a class="crs-back" href="#cours-photo">← Tous les appareils</a>
+  <div class="cam-hero">
+    <div class="cam-hero-img"><img src="photos/cours/sony-a6700.webp" width="889" height="960" alt="Sony A6700" decoding="async" loading="lazy"></div>
+    <div class="cam-hero-t"><span class="tag">Sony · Hybride · APS-C</span><h1 class="crs-h1">Sony A6700</h1><p>L’hybride APS-C de Sony pensé pour l’action : il reconnaît les joueurs et les suit tout seul dans le cadre. Le bon choix pour passer un cap après un premier boîtier.</p><div class="cam-chips"><span>11 images/s</span><span>Reconnaissance du sujet</span><span>ISO conseillé ≤ 12800</span></div></div>
+  </div>
+  <div class="scn" role="group" aria-label="Situation"><button type="button" data-scn="dehors" aria-pressed="true" class="on">Foot dehors</button><button type="button" data-scn="salle" aria-pressed="false">Futsal en salle</button></div>
+  <div class="reg"><div class="reg-set reg-d"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Tu fixes la vitesse et l’ouverture, l’appareil gère la lumière avec les ISO.</small></div><div class="reg-r"><span>Vitesse</span><b>1/1000 s</b><small>Fige la frappe, le ballon et les cheveux. Jamais en dessous de 1/500 s.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Le plus petit chiffre f/ de ton objectif (souvent f/4 à f/5,6 sur un zoom).</small></div><div class="reg-r"><span>ISO auto</span><b>Max 3200</b><small>Dehors, il restera bas.</small></div><div class="reg-r"><span>Autofocus</span><b>AF continu</b><small>AF-C : il suit le joueur.</small></div><div class="reg-r"><span>Zone AF</span><b>Suivi : Zone</b><small>Avec la reconnaissance du sujet réglée sur Humain.</small></div><div class="reg-r"><span>Rafale</span><b>Hi+ · 11 images/s</b><small>Le mode le plus rapide.</small></div><div class="reg-r"><span>Balance des blancs</span><b>Auto</b><small>Tu corriges si besoin sur le RAW.</small></div><div class="reg-r"><span>Format</span><b>RAW</b><small>Ou RAW + JPEG pour partager vite.</small></div></div><div class="reg-set reg-s"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Même méthode qu’en extérieur : seule la lumière change.</small></div><div class="reg-r"><span>Vitesse</span><b>1/640 s</b><small>En gymnase, 1/500 s minimum. En dessous, les jambes et le ballon sont flous.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Idéal : un objectif f/1,8 à f/2,8. Avec un zoom f/5,6, monte les ISO.</small></div><div class="reg-r"><span>ISO auto</span><b>Max 12800</b><small>Le capteur reste propre assez haut.</small></div><div class="reg-r"><span>Autofocus</span><b>AF continu</b><small>Continu, comme dehors.</small></div><div class="reg-r"><span>Zone AF</span><b>Suivi : Zone</b><small>Reconnaissance Humain activée : il accroche les visages.</small></div><div class="reg-r"><span>Rafale</span><b>Hi+ · 11 images/s</b><small>Avec l’anti-scintillement, la rafale peut ralentir un peu.</small></div><div class="reg-r"><span>Anti-scintillement</span><b>ON</b><small>Évite les photos jaunes ou sombres sous les néons.</small></div><div class="reg-r"><span>Format</span><b>RAW</b><small>Indispensable en gymnase.</small></div></div></div>
+  <h2 class="crs-h2 stp-h">Où le régler sur le Sony A6700</h2>
+  <ol class="stp"><li><em>01</em><div><h3>Autofocus continu</h3><p>MENU <i>›</i> Mise au point <i>›</i> AF/MF <i>›</i> Mode mise au pt : AF continu.</p></div></li><li><em>02</em><div><h3>Zone de suivi</h3><p>MENU <i>›</i> Mise au point <i>›</i> Zone mise au pt <i>›</i> Zone mise au pt : Suivi : Zone.</p></div></li><li><em>03</em><div><h3>Reconnaître les joueurs</h3><p>MENU <i>›</i> Mise au point <i>›</i> Reconnaiss. sujet <i>›</i> Reconn. suj. ds AF : ON, et Cible reconnaiss. : Humain.</p></div></li><li><em>04</em><div><h3>Rafale</h3><p>MENU <i>›</i> Prise de vue <i>›</i> Entraînement <i>›</i> Entraînement : Pr. d. v. en cont. <i>›</i> Hi+.</p></div></li><li><em>05</em><div><h3>ISO auto avec un plafond</h3><p>MENU <i>›</i> Exposition/couleur <i>›</i> Exposition <i>›</i> ISO : ISO AUTO, puis côté droit de la molette pour régler ISO AUTO Maximum.</p></div></li><li><em>06</em><div><h3>Anti-scintillement (en salle)</h3><p>MENU <i>›</i> Prise de vue <i>›</i> Obturat./silenc. <i>›</i> Régl. anti-scintillem. <i>›</i> Pdv anti-scintill. : ON.</p></div></li><li><em>07</em><div><h3>Mise au point avec le pouce (option)</h3><p>MENU <i>›</i> Mise au point <i>›</i> AF/MF <i>›</i> AF par déclenc. : OFF. Tu fais ensuite le point avec le bouton AF-ON.</p></div></li></ol>
+  <div class="cam-tip"><span class="tag">Le conseil terrain</span><p>En salle, active l’anti-scintillement : sous les néons, sans lui, une photo sur deux sort plus jaune ou plus sombre que la précédente.</p></div>
+  <nav class="cam-nav" aria-label="Autres appareils"><a href="#reglages-nikon-z50">← Nikon Z50</a><a href="#reglages-canon-r7">Canon EOS R7 →</a></nav>
+</div></section>
+<section id="p-reglages-canon-r7" class="page cam-page"><div class="crs">
+  <a class="crs-back" href="#cours-photo">← Tous les appareils</a>
+  <div class="cam-hero">
+    <div class="cam-hero-img"><img src="photos/cours/canon-r7.webp" width="960" height="679" alt="Canon EOS R7" decoding="async" loading="lazy"></div>
+    <div class="cam-hero-t"><span class="tag">Canon · Hybride · APS-C</span><h1 class="crs-h1">Canon EOS R7</h1><p>Le boîtier APS-C de Canon fait pour le sport : rafale très rapide et autofocus qui accroche les joueurs. Avec un téléobjectif, c’est une vraie arme pour le foot.</p><div class="cam-chips"><span>15 images/s</span><span>Détection des personnes</span><span>ISO conseillé ≤ 12800</span></div></div>
+  </div>
+  <div class="scn" role="group" aria-label="Situation"><button type="button" data-scn="dehors" aria-pressed="true" class="on">Foot dehors</button><button type="button" data-scn="salle" aria-pressed="false">Futsal en salle</button></div>
+  <div class="reg"><div class="reg-set reg-d"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Tu fixes la vitesse et l’ouverture, l’appareil gère la lumière avec les ISO.</small></div><div class="reg-r"><span>Vitesse</span><b>1/1000 s</b><small>Fige la frappe, le ballon et les cheveux. Jamais en dessous de 1/500 s.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Le plus petit chiffre f/ de ton objectif (souvent f/4 à f/5,6 sur un zoom).</small></div><div class="reg-r"><span>ISO auto</span><b>Max 3200</b><small>Dehors, il restera bas.</small></div><div class="reg-r"><span>Autofocus</span><b>AF Servo</b><small>Le mode continu : il suit le joueur.</small></div><div class="reg-r"><span>Zone AF</span><b>AF zone flexible 1</b><small>Avec Suivi du sujet : Act. et Sujet à détecter : Personnes.</small></div><div class="reg-r"><span>Rafale</span><b>Vitesse élevée + · 15 images/s</b><small>Avec l’obturateur mécanique.</small></div><div class="reg-r"><span>Balance des blancs</span><b>Auto</b><small>Tu corriges si besoin sur le RAW.</small></div><div class="reg-r"><span>Format</span><b>RAW</b><small>Ou RAW + JPEG pour partager vite.</small></div></div><div class="reg-set reg-s"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Même méthode qu’en extérieur : seule la lumière change.</small></div><div class="reg-r"><span>Vitesse</span><b>1/640 s</b><small>En gymnase, 1/500 s minimum. En dessous, les jambes et le ballon sont flous.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Idéal : un objectif f/1,8 à f/2,8. Avec un zoom f/5,6, monte les ISO.</small></div><div class="reg-r"><span>ISO auto</span><b>Max 12800</b><small>Le capteur tient bien jusque-là.</small></div><div class="reg-r"><span>Autofocus</span><b>AF Servo</b><small>Continu, comme dehors.</small></div><div class="reg-r"><span>Zone AF</span><b>AF zone flexible 1</b><small>La détection des personnes accroche les visages.</small></div><div class="reg-r"><span>Rafale</span><b>Vitesse élevée + · 15 images/s</b><small>En mécanique : pas d’obturateur électronique sous les néons.</small></div><div class="reg-r"><span>Anti-scintillement</span><b>Act.</b><small>Évite les photos jaunes ou sombres sous les néons.</small></div><div class="reg-r"><span>Format</span><b>RAW</b><small>Indispensable en gymnase.</small></div></div></div>
+  <h2 class="crs-h2 stp-h">Où le régler sur le Canon EOS R7</h2>
+  <ol class="stp"><li><em>01</em><div><h3>Autofocus continu</h3><p>MENU <i>›</i> Autofocus <i>›</i> Opération AF : AF Servo.</p></div></li><li><em>02</em><div><h3>Zone AF et détection</h3><p>MENU <i>›</i> Autofocus <i>›</i> Zone autofocus : AF zone flexible 1, puis Suivi du sujet : Act. et Sujet à détecter : Personnes.</p></div></li><li><em>03</em><div><h3>Rafale</h3><p>Touche M-Fn <i>›</i> choisis le mode d’acquisition avec la molette de contrôle rapide <i>›</i> Vitesse élevée + avec la molette principale.</p></div></li><li><em>04</em><div><h3>Obturateur mécanique</h3><p>MENU <i>›</i> Prise de vue <i>›</i> Mode d’obturation : Mécanique.</p></div></li><li><em>05</em><div><h3>ISO auto avec un plafond</h3><p>Touche ISO <i>›</i> AUTO. Plafond : MENU <i>›</i> Prise de vue <i>›</i> Réglages de sensibilité ISO <i>›</i> plage ISO auto.</p></div></li><li><em>06</em><div><h3>Anti-scintillement (en salle)</h3><p>MENU <i>›</i> Prise de vue <i>›</i> PdV anti-scintill. : Act.</p></div></li><li><em>07</em><div><h3>Mise au point avec le pouce (option)</h3><p>MENU <i>›</i> Fonctions personnalisées <i>›</i> Personnaliser les touches : déclencheur = Activation mesure, AF-ON = Activation mesure et AF.</p></div></li></ol>
+  <div class="cam-tip"><span class="tag">Le conseil terrain</span><p>N’utilise pas l’obturateur électronique (30 images/s) en gymnase : sous les néons, tu auras des bandes et des joueurs déformés. Reste en mécanique à 15 images/s, c’est déjà énorme.</p></div>
+  <nav class="cam-nav" aria-label="Autres appareils"><a href="#reglages-sony-a6700">← Sony A6700</a><a href="#reglages-sony-a7iv">Sony A7 IV →</a></nav>
+</div></section>
+<section id="p-reglages-sony-a7iv" class="page cam-page"><div class="crs">
+  <a class="crs-back" href="#cours-photo">← Tous les appareils</a>
+  <div class="cam-hero">
+    <div class="cam-hero-img"><img src="photos/cours/sony-a7iv.webp" width="960" height="698" alt="Sony A7 IV" decoding="async" loading="lazy"></div>
+    <div class="cam-hero-t"><span class="tag">Sony · Hybride · plein format</span><h1 class="crs-h1">Sony A7 IV</h1><p>Le plein format polyvalent : un capteur plus grand, donc beaucoup moins de grain en salle. Pour aller plus loin, quand le futsal en gymnase devient ton terrain de jeu.</p><div class="cam-chips"><span>10 images/s</span><span>AF sur les yeux</span><span>ISO conseillé ≤ 12800</span></div></div>
+  </div>
+  <div class="scn" role="group" aria-label="Situation"><button type="button" data-scn="dehors" aria-pressed="true" class="on">Foot dehors</button><button type="button" data-scn="salle" aria-pressed="false">Futsal en salle</button></div>
+  <div class="reg"><div class="reg-set reg-d"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Tu fixes la vitesse et l’ouverture, l’appareil gère la lumière avec les ISO.</small></div><div class="reg-r"><span>Vitesse</span><b>1/1000 s</b><small>Fige la frappe, le ballon et les cheveux. Jamais en dessous de 1/500 s.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Le plus petit chiffre f/ de ton objectif (souvent f/4 à f/5,6 sur un zoom).</small></div><div class="reg-r"><span>ISO auto</span><b>Max 6400</b><small>Dehors, il restera bas.</small></div><div class="reg-r"><span>Autofocus</span><b>AF continu</b><small>AF-C : il suit le joueur.</small></div><div class="reg-r"><span>Zone AF</span><b>Suivi : Zone</b><small>Avec la priorité visage/yeux et la détection Humain.</small></div><div class="reg-r"><span>Rafale</span><b>Hi+ · 10 images/s</b><small>Les 10 images/s demandent le RAW compressé (ou le JPEG).</small></div><div class="reg-r"><span>Balance des blancs</span><b>Auto</b><small>Tu corriges si besoin sur le RAW.</small></div><div class="reg-r"><span>Format</span><b>RAW compressé</b><small>En RAW non compressé, la rafale ralentit.</small></div></div><div class="reg-set reg-s"><div class="reg-r"><span>Mode</span><b>M + ISO auto</b><small>Même méthode qu’en extérieur : seule la lumière change.</small></div><div class="reg-r"><span>Vitesse</span><b>1/640 s</b><small>En gymnase, 1/500 s minimum. En dessous, les jambes et le ballon sont flous.</small></div><div class="reg-r"><span>Ouverture</span><b>La plus ouverte</b><small>Idéal : un objectif f/1,8 à f/2,8. Avec un zoom f/5,6, monte les ISO.</small></div><div class="reg-r"><span>ISO auto</span><b>Max 12800</b><small>Le plein format reste exploitable là où un APS-C devient granuleux.</small></div><div class="reg-r"><span>Autofocus</span><b>AF continu</b><small>Continu, comme dehors.</small></div><div class="reg-r"><span>Zone AF</span><b>Suivi : Zone</b><small>Priorité visage/yeux : ON.</small></div><div class="reg-r"><span>Rafale</span><b>Hi+ · 10 images/s</b><small>Avec l’anti-scintillement, la rafale peut ralentir un peu.</small></div><div class="reg-r"><span>Anti-scintillement</span><b>ON</b><small>Évite les photos jaunes ou sombres sous les néons.</small></div><div class="reg-r"><span>Format</span><b>RAW compressé</b><small>Garde la rafale rapide.</small></div></div></div>
+  <h2 class="crs-h2 stp-h">Où le régler sur le Sony A7 IV</h2>
+  <ol class="stp"><li><em>01</em><div><h3>Autofocus continu</h3><p>MENU <i>›</i> Mise au point <i>›</i> AF/MF <i>›</i> Mode mise au pt : AF continu.</p></div></li><li><em>02</em><div><h3>Zone de suivi</h3><p>MENU <i>›</i> Mise au point <i>›</i> Zone mise au pt <i>›</i> Zone mise au pt : Suivi : Zone.</p></div></li><li><em>03</em><div><h3>Visages et yeux</h3><p>MENU <i>›</i> Mise au point <i>›</i> AF visage/yeux <i>›</i> Prior. visag/yx AF : ON, et Dtct suj. vis./yeux : Humain.</p></div></li><li><em>04</em><div><h3>Rafale</h3><p>MENU <i>›</i> Prise de vue <i>›</i> Entraînement <i>›</i> Entraînement : Pr. d. v. en cont. <i>›</i> Hi+.</p></div></li><li><em>05</em><div><h3>RAW compressé</h3><p>MENU <i>›</i> Prise de vue <i>›</i> Qualité d’image <i>›</i> Régl. qualité image <i>›</i> Type fichier RAW : Compressé.</p></div></li><li><em>06</em><div><h3>ISO auto avec un plafond</h3><p>MENU <i>›</i> Exposition/couleur <i>›</i> Exposition <i>›</i> ISO : ISO AUTO, puis côté droit de la molette pour régler ISO AUTO Maximum.</p></div></li><li><em>07</em><div><h3>Anti-scintillement (en salle)</h3><p>MENU <i>›</i> Prise de vue <i>›</i> Obturat./silenc. <i>›</i> Régl. anti-scintillem. <i>›</i> Pdv anti-scintill. : ON.</p></div></li><li><em>08</em><div><h3>Mise au point avec le pouce (option)</h3><p>MENU <i>›</i> Mise au point <i>›</i> AF/MF <i>›</i> AF par déclenc. : OFF. Tu fais ensuite le point avec le bouton AF-ON.</p></div></li></ol>
+  <div class="cam-tip"><span class="tag">Le conseil terrain</span><p>En gymnase, n’aie pas peur de monter à 12800 ISO : une photo nette avec du grain vaut toujours mieux qu’une photo propre mais floue.</p></div>
+  <nav class="cam-nav" aria-label="Autres appareils"><a href="#reglages-canon-r7">← Canon EOS R7</a><a href="#reglages-nikon-d7100">Nikon D7100 →</a></nav>
+</div></section>
+<section id="p-presets" class="page"><div class="crs">
+  <a class="crs-back" href="#courses">← Cours</a>
+  <span class="tag">Presets Lightroom</span>
+  <h1 class="crs-h1">Mes presets</h1>
+  <p class="crs-lead">Le rendu de mes photos de foot et de futsal, à appliquer en un clic sur les tiennes. Pour Lightroom sur ordinateur et sur l’appli mobile.</p>
+  <div class="pre-grid">
+    <figure><img src="photos/web/p6_06.jpg" width="1400" height="1866" alt="Football en journée" loading="lazy" decoding="async"><figcaption>[ Terrain ]</figcaption></figure>
+    <figure><img src="photos/web/p5_04.jpg" width="1400" height="1866" alt="Futsal en gymnase" loading="lazy" decoding="async"><figcaption>[ Gymnase ]</figcaption></figure>
+    <figure><img src="photos/web/p6_09.jpg" width="1400" height="1866" alt="Portrait de joueur" loading="lazy" decoding="async"><figcaption>[ Portrait ]</figcaption></figure>
+  </div>
+  <div class="pre-buy">
+    <div><span class="crs-soon">Bientôt</span><span class="crs-l">[ Pack J2pics_ ]</span><h2 class="crs-h2">Le pack arrive bientôt</h2><p>Je prépare des presets pour chaque situation : match en journée, soir sous les projecteurs, futsal en gymnase, portraits.</p></div>
+    <div class="pre-act"><button type="button" class="btn" disabled>Acheter · bientôt</button><a class="btn ghost js-mail" data-subject="Presets Lightroom J2pics_" href="#contact">Être prévenu de la sortie</a></div>
+  </div>
 </div></section>
 
 <footer class="ft"><div class="ftw">
@@ -6035,6 +6321,44 @@ async function activerNotifs() {
       renderMine();
     } catch (e) {}
   }, 500);
+})();
+</script>
+<script>
+/* ===== Cours ===== */
+(function () {
+  const K = "j2scn";
+  function setScn(v) {
+    document.documentElement.dataset.scn = v;
+    document.querySelectorAll(".scn button").forEach((b) => {
+      const on = b.dataset.scn === v;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    try {
+      localStorage.setItem(K, v);
+    } catch (e) {}
+  }
+  let v = "dehors";
+  try {
+    v = localStorage.getItem(K) === "salle" ? "salle" : "dehors";
+  } catch (e) {}
+  setScn(v);
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".scn button");
+    if (b) setScn(b.dataset.scn);
+  });
+  const sous = (n) => /^(cours-photo|presets|reglages-)/.test(n || "") && document.getElementById("p-" + n);
+  const marquer = (n) => {
+    if (sous(n)) document.querySelectorAll('[data-p="courses"]').forEach((b) => b.classList.add("on"));
+  };
+  if (typeof go === "function") {
+    const go0 = go;
+    window.go = function (n) {
+      go0(n);
+      marquer(n);
+    };
+  }
+  marquer(location.hash.slice(1));
 })();
 </script>
 </body>
