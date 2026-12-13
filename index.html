@@ -2485,7 +2485,7 @@ const PAYL = {
   lien: "Lien de paiement (après le shooting)",
 };
 /* Paiement par carte : lien Stripe (Payment Link à montant libre). Vide = pas de Stripe. */
-const STRIPE = { lien: "" };
+const STRIPE = { lien: "https://buy.stripe.com/28E3cobLi0y7edQcd61RC00" };
 if (STRIPE.lien) {
   PAYL.lien = "Carte bancaire – Stripe (après le shooting)";
   const o = document.querySelector('#fpay option[value="lien"]');
