@@ -1975,6 +1975,20 @@ html.pm-open{overflow:hidden}
 @keyframes drUp{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.drp{animation:none!important}}
 </style>
+<style>
+/* ===== v22 : confirmation Oui/Non, e-mail au client, carte pas payée ===== */
+.cf-box{padding:24px 22px 18px}
+.cf-t{margin:4px 0 10px;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.cf-d p{margin:0 0 8px;font-size:.93rem;line-height:1.45;color:var(--ink)}
+.cf-d p:last-child{font-weight:700}
+.cf-b{display:flex;gap:10px;margin-top:16px}
+.cf-b .btn{flex:1;padding:13px 10px}
+.mc-a{margin:2px 0 12px;font-size:.86rem;color:var(--dim)}
+.mc-l{display:block;font-size:.82rem;font-weight:600;color:var(--dim);margin:0 0 10px}
+.mc-l input,.mc-l textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:.95rem;color:var(--ink)}
+.carte-att{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#fff4d6;color:#7a5200;font-weight:600;font-size:.84rem}
+.paye-toast a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+</style>
 </head>
 <body>
 <div id="bgw"><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div></div>
@@ -2019,7 +2033,7 @@ html.pm-open{overflow:hidden}
   <div class="steps">
     <div class="card"><b class="sn">1</b><h3>Crée ton compte</h3><p class="dim">Tu renseignes tes infos une seule fois.</p></div>
     <div class="card"><b class="sn">2</b><h3>Réserve ta date</h3><p class="dim">Tu choisis le jour, l’heure et le lieu.</p></div>
-    <div class="card"><b class="sn">3</b><h3>Reçois tes photos</h3><p class="dim">Tu paies après le shooting, et tes photos arrivent dans ton compte dès que l’argent est reçu.</p></div>
+    <div class="card"><b class="sn">3</b><h3>Reçois tes photos</h3><p class="dim">Tu paies par carte en réservant (ou en espèces après le shooting), et tes photos arrivent dans ton compte dès que le paiement est reçu.</p></div>
   </div>
 </div></section>
 
@@ -2061,11 +2075,11 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   <div class="grid">
     <div class="card"><h3>Pack Solo</h3><div class="price" style="margin-bottom:6px"><span class="px" data-base="15" data-promo="10" data-pre="dès " data-suf=" €">dès 15 €</span></div>
       <div class="zp"><span>Paris (75)</span><b class="px" data-base="15" data-promo="10" data-pre="" data-suf=" €">15 €</b></div><div class="zp"><span>Banlieue (92, 93, 94, 95)</span><b class="px" data-base="20" data-promo="15" data-pre="" data-suf=" €">20 €</b></div>
-      <ul class="l" style="margin-top:12px"><li>• 20 à 30 photos</li><li>• Un joueur</li><li>• Livraison sous 72 h maximum</li><li>• Paiement après le shooting (carte bancaire ou espèces)</li></ul>
+      <ul class="l" style="margin-top:12px"><li>• 20 à 30 photos</li><li>• Un joueur</li><li>• Livraison sous 72 h maximum</li><li>• Paiement par carte en réservant, ou en espèces</li></ul>
       <button type="button" class="btn" style="width:100%" onclick="go('booking')">Réserver ce pack</button></div>
     <div class="card"><h3>Pack Duo</h3><div class="price" style="margin-bottom:6px"><span class="px" data-base="20" data-promo="15" data-pre="dès " data-suf=" €">dès 20 €</span></div>
       <div class="zp"><span>Paris (75)</span><b class="px" data-base="20" data-promo="15" data-pre="" data-suf=" €">20 €</b></div><div class="zp"><span>Banlieue (92, 93, 94, 95)</span><b class="px" data-base="30" data-promo="25" data-pre="" data-suf=" €">30 €</b></div>
-      <ul class="l" style="margin-top:12px"><li>• 40 à 50 photos</li><li>• Deux joueurs</li><li>• Livraison sous 72 h maximum</li><li>• Paiement après le shooting (carte bancaire ou espèces)</li></ul>
+      <ul class="l" style="margin-top:12px"><li>• 40 à 50 photos</li><li>• Deux joueurs</li><li>• Livraison sous 72 h maximum</li><li>• Paiement par carte en réservant, ou en espèces</li></ul>
       <button type="button" class="btn" style="width:100%" onclick="go('booking')">Réserver ce pack</button></div>
     <div class="card" style="border-color:var(--neon)"><h3>Pack Équipe</h3><div class="price" style="margin-bottom:6px">Sur devis</div>
       <div class="zp"><span>À partir de</span><b class="px" data-base="10" data-promo="5" data-pre="" data-suf=" € / personne">10 € / personne</b></div><div class="zp"><span>Banlieue (92, 93, 94, 95)</span><b>+5 € / personne</b></div><div class="zp eqnote" hidden><span>Offre spéciale</span><b>-5 € par personne</b></div>
@@ -2115,7 +2129,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
         <label for="fj"><span id="jl">Nom du joueur</span> <em class="req">obligatoire</em></label><textarea id="fj" rows="2" maxlength="300" required placeholder="Prénom Nom"></textarea>
         <label for="feq">Équipe / club <em class="req">obligatoire</em></label><input type="text" id="feq" maxlength="80" required>
         <label for="fl">Lieu du match <em class="req">obligatoire</em></label><input type="text" id="fl" placeholder="Gymnase / stade" maxlength="120" required>
-        <p class="dim" style="font-size:.84rem;margin:10px 0 4px">Tout paiement se passe après le shooting. L’envoi des photos se fait lorsque l’argent a été reçu.</p>
+        <p class="dim" style="font-size:.84rem;margin:10px 0 4px">Par carte : tu paies tout de suite en réservant, ici sur le site. En espèces : tu paies après le shooting. L’envoi des photos se fait lorsque le paiement a été reçu.</p>
         <label for="fpay">Paiement <em class="req">obligatoire</em></label>
         <select id="fpay" required onchange="payHint()"><option value="" disabled selected>Choisis un mode de paiement</option><option value="lien">Par carte bancaire (en ligne)</option><option value="especes">En espèces</option></select>
         <div id="payhint" class="dim" style="font-size:.78rem;margin-top:4px"></div>
@@ -2176,12 +2190,12 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   <span class="tag">FAQ</span>
   <h1 class="bt" style="font-size:1.9rem;margin-bottom:20px">Questions fréquentes</h1>
   <details><summary>Comment réserver ?</summary><p>Crée ton compte avec tes infos personnelles et vérifie ton e-mail. Ensuite, choisis une date, ton pack, l’heure, la catégorie, les joueurs, l’équipe et le lieu. Il faut réserver au moins 2 jours à l’avance.</p></details>
-  <details><summary>Ma réservation est-elle confirmée tout de suite ?</summary><p>La date est bloquée tout de suite, mais je dois accepter ta réservation selon ma disponibilité. Si elle n’est pas acceptée au plus tard la veille du shooting, elle est annulée et tu reçois un message d’excuse par e-mail.</p></details>
+  <details><summary>Ma réservation est-elle confirmée tout de suite ?</summary><p>La date est bloquée tout de suite, mais je dois accepter ta réservation selon ma disponibilité. Si elle n’est pas acceptée au plus tard la veille du shooting, elle est annulée et tu reçois un message d’excuse par e-mail. Si tu l’avais payée par carte, tu es remboursé en totalité.</p></details>
   <details><summary>Combien coûte un shooting ?</summary><p>Pack Solo : 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo : 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe, à partir de 3 joueurs : sur devis, dès 10 € par personne et 5 € de plus par personne en banlieue. Pack Shooting &amp; vidéo et autres sports : sur devis.</p></details>
   <details><summary>Quels jours et à quelle heure puis-je réserver ?</summary><p>Le week-end, tu réserves la journée pour ton match. Lundi, mardi, jeudi et vendredi, la réservation se fait de 17h à 21h, pour des séances d’entraînement ou des shootings vidéo, sur devis. Le mercredi, elle se fait de 15h30 à 20h, pour les packs Solo, Duo et Équipe.</p></details>
-  <details><summary>Comment se passe le paiement ?</summary><p>Tout paiement se passe après le shooting, au choix : par carte bancaire en ligne (page sécurisée Stripe, depuis ton compte) ou en espèces (en main propre). L’envoi des photos se fait lorsque l’argent a été reçu : le lien de tes photos apparaît alors dans ton compte.</p></details>
+  <details><summary>Comment se passe le paiement ?</summary><p>Au choix : par carte bancaire, en ligne sur le site au moment de la réservation (paiement sécurisé par Stripe), ou en espèces, en main propre après le shooting. L’envoi des photos se fait lorsque le paiement a été reçu : le lien de tes photos apparaît alors dans ton compte.</p></details>
   <details><summary>En combien de temps je reçois mes photos ?</summary><p>Au maximum sous 72 h après le match, une fois le paiement effectué.</p></details>
-  <details><summary>Comment annuler une réservation ?</summary><p>Dans ton compte, depuis n’importe quel appareil : la date se libère aussitôt. Tu peux annuler jusqu’à 2 jours avant le shooting. À partir de la veille, il n’y a plus d’annulation.</p></details>
+  <details><summary>Comment annuler une réservation ?</summary><p>Dans ton compte, depuis n’importe quel appareil : la date se libère aussitôt. Tu peux annuler jusqu’à 2 jours avant le shooting. À partir de la veille, il n’y a plus d’annulation. Si tu as payé par carte, tu es remboursé automatiquement sur ta carte, moins 0,50 € de frais d’annulation (par exemple : 15 € payés, 14,50 € remboursés).</p></details>
   <details><summary>Je veux qu’une photo soit retirée du site, c’est possible ?</summary><p>Oui, écris-moi par e-mail et je la retire.</p></details>
   <p class="dim" style="margin-top:20px">Une autre question ? <a href="#contact" style="color:var(--acc);font-weight:800">Contacte-moi</a>.</p>
 </div></section>
@@ -2219,6 +2233,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
     <li><strong>Directeur de la publication :</strong> J2pics_</li>
     <li><strong>Contact :</strong> <a class="js-mail js-show" href="#contact">via la page Contact</a></li>
     <li><strong>Hébergeur :</strong> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</li>
+    <li><strong>Paiement et remboursement :</strong> paiements par carte traités par Stripe. En cas d’annulation par le client d’une réservation payée par carte, remboursement automatique moins 0,50 € de frais (voir les conditions ci-dessous).</li>
   </ul>
   <h2>Propriété intellectuelle et droit à l’image</h2>
   <p>Les photos, vidéos et textes de ce site appartiennent à J2pics_. Toute reproduction sans accord écrit est interdite.</p>
@@ -2228,19 +2243,20 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   <p><strong>Compte.</strong> Pour réserver, tu crées un compte avec ton nom ou équipe, ton âge, ton téléphone, ton e-mail et un mot de passe. Le mot de passe est géré par Firebase Authentication et je ne peux pas le voir. Les e-mails de vérification et de réinitialisation sont envoyés par Firebase. Tu peux supprimer ton compte depuis la page Compte. Le paiement par carte se fait sur la page sécurisée de Stripe : je ne vois jamais les numéros de ta carte.</p>
   <p><strong>Pourquoi.</strong> Gérer les réservations, répondre aux messages et afficher les avis.</p>
   <p><strong>Cookies et stockage.</strong> Le site n’utilise ni cookies publicitaires ni outil de suivi. Il garde dans ton navigateur ta session de connexion et de quoi afficher tes réservations.</p>
-  <p><strong>Services tiers.</strong> GitHub Pages (hébergement), Google Firebase (comptes, dates réservées et avis), Formspree (e-mails), Google Fonts (polices) et YouTube (vidéos, quand elles sont affichées). Ces services peuvent recevoir ton adresse IP.</p>
+  <p><strong>Services tiers.</strong> GitHub Pages (hébergement), Google Firebase (comptes, dates réservées et avis), Stripe (paiements par carte et remboursements), Google Apps Script et Gmail (vérification des paiements et e-mails automatiques), Formspree (e-mails), Google Fonts (polices) et YouTube (vidéos, quand elles sont affichées). Ces services peuvent recevoir ton adresse IP.</p>
   <p><strong>Conservation.</strong> Les données sont gardées le temps nécessaire à la prestation et au respect des obligations légales.</p>
   <p><strong>Tes droits.</strong> Tu peux demander l’accès, la correction ou la suppression de tes données, ou t’opposer à leur usage, en écrivant à <a class="js-mail js-show" href="#contact">J2pics_ (page Contact)</a>. Tu peux aussi saisir la CNIL (cnil.fr).</p>
   <ul>
     <li><strong>Tarifs :</strong> Pack Solo 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe à partir de 3 joueurs : sur devis, dès 10 € par personne, 5 € de plus par personne en banlieue. Pack Shooting &amp; vidéo, autres sports, séances d’entraînement en semaine et autres lieux : sur devis.</li>
     <li><strong>Réservation :</strong> un seul rendez-vous par jour. Le week-end, la réservation se fait à la journée ; du lundi au vendredi (sauf mercredi) uniquement de 17h à 21h, le mercredi de 15h30 à 20h. Il faut un compte avec une adresse e-mail vérifiée. La réservation demande le pack, l’heure, la catégorie, les joueurs, l’équipe, le lieu et le mode de paiement.</li>
     <li><strong>Délai :</strong> les réservations se font au moins 2 jours avant la date du shooting.</li>
-    <li><strong>Acceptation :</strong> la date est bloquée dès la réservation, mais elle doit être acceptée par J2pics_ selon sa disponibilité. Une réservation non acceptée au plus tard la veille du shooting est annulée, et un message d’excuse est envoyé par e-mail.</li>
+    <li><strong>Acceptation :</strong> la date est bloquée dès la réservation, mais elle doit être acceptée par J2pics_ selon sa disponibilité. Une réservation non acceptée au plus tard la veille du shooting est annulée, et un message d’excuse est envoyé par e-mail. Si elle a été payée par carte, elle est remboursée en totalité.</li>
     <li><strong>Limite :</strong> 2 réservations à venir par compte. Pour en ajouter, écris-moi.</li>
     <li><strong>Annulation :</strong> possible depuis ton compte jusqu’à 2 jours avant le shooting, la date est alors libérée. À partir de la veille, il n’y a plus d’annulation.</li>
+    <li><strong>Remboursement :</strong> si tu annules une réservation payée par carte, tu es remboursé automatiquement sur la carte utilisée, moins 0,50 € de frais d’annulation (par exemple : 15 € payés, 14,50 € remboursés). Une confirmation t’est demandée avant l’annulation. Si c’est J2pics_ qui refuse ou annule la réservation, le remboursement est total. Le remboursement arrive en général sous 5 à 10 jours ouvrés, selon ta banque.</li>
     <li><strong>Photos :</strong> elles peuvent être publiées sur le site et sur les réseaux de J2pics_, sauf opposition précisée lors de la réservation.</li>
     <li><strong>Livraison :</strong> au plus tard 72 h après le match ou le shooting, une fois le paiement effectué.</li>
-    <li><strong>Paiement :</strong> tout paiement se passe après le shooting, au choix : carte bancaire en ligne (Stripe) ou espèces (en main propre). L’envoi des photos se fait lorsque l’argent a été reçu : le lien de tes photos apparaît alors dans ton compte.</li>
+    <li><strong>Paiement :</strong> au choix, par carte bancaire en ligne au moment de la réservation (paiement sécurisé par Stripe, J2pics_ ne voit jamais les numéros de carte), ou en espèces, en main propre après le shooting. L’envoi des photos se fait lorsque le paiement a été reçu : le lien de tes photos apparaît alors dans ton compte.</li>
   </ul>
 </div></section>
 
@@ -2313,8 +2329,8 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
       </div>
       <div class="card" style="margin-top:16px">
         <h3>Réservations à traiter</h3>
-        <div class="adm-pay-tools"><button type="button" id="notif-btn" class="btn ghost notif-btn" onclick="activerNotifs()" hidden>🔔 Être prévenu des paiements sur cet appareil</button><button type="button" class="btn ghost notif-btn" onclick="testerPaiement()">🧪 Tester le paiement par carte</button></div>
-        <p class="dim" style="font-size:.84rem;margin:4px 0 10px">Accepte ou refuse selon ta disponibilité. Une réservation non acceptée est annulée dès la veille du shooting. Quand le paiement est reçu, coche « Payé », colle le lien des photos (https://…) et enregistre : le client le voit dans son compte.</p>
+        <div class="adm-pay-tools"><button type="button" id="notif-btn" class="btn ghost notif-btn" onclick="activerNotifs()" hidden>🔔 Être prévenu des paiements sur cet appareil</button></div>
+        <p class="dim" style="font-size:.84rem;margin:4px 0 10px">Accepte ou refuse selon ta disponibilité. Si tu refuses ou annules une réservation payée par carte, le client est remboursé en totalité automatiquement. Une réservation non acceptée est annulée dès la veille du shooting. Quand le paiement est reçu, coche « Payé », colle le lien des photos (https://…) et enregistre : le client le voit dans son compte.</p>
         <div id="adm-l"></div>
       </div>
     </div>
@@ -2541,7 +2557,7 @@ const PAYL = {
 /* Paiement par carte : lien Stripe (Payment Link à montant libre). Vide = pas de Stripe. */
 const STRIPE = { lien: "https://buy.stripe.com/28E3cobLi0y7edQcd61RC00" };
 if (STRIPE.lien) {
-  PAYL.lien = "Carte bancaire (après le shooting)";
+  PAYL.lien = "Carte bancaire (payée en ligne en réservant)";
 
 }
 const STAT = {
@@ -2647,7 +2663,8 @@ function afficherPrix(t, p) {
     }
     box.append(g, d);
   };
-  const note = "À payer après le shooting, par carte bancaire ou en espèces.";
+  const fp = $("fpay") ? $("fpay").value : "";
+  const note = fp === "lien" ? "À payer par carte en réservant (paiement sécurisé sur le site)." : fp === "especes" ? "À payer en espèces après le shooting." : "Par carte en réservant, ou en espèces après le shooting.";
   if (p === null || p === undefined) {
     PRIXF = { base: null, rem: 0 };
     const x = t.replace(/^Tarif( estimé)? : /, "");
@@ -2806,6 +2823,7 @@ async function addPhotos() {
 }
 function mailClient(to, sub, body) {
   const dest = to || MAIL;
+  if (typeof envoyerMailAuto === "function" && typeof PAY !== "undefined" && PAY.api && live && api.isOwner && api.isOwner()) return envoyerMailAuto(dest, sub, body);
   if (window.matchMedia && window.matchMedia("(max-width: 820px)").matches) {
     const a = document.createElement("a");
     a.href = "mailto:" + dest + "?subject=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(body);
@@ -2818,8 +2836,9 @@ function mailClient(to, sub, body) {
 }
 
 /* Retire une demande (refus ou annulation par l'admin) : elle disparaît des deux comptes */
-async function adminRemove(r, sub, body) {
-  if (!confirm("Retirer cette demande ? Elle disparaîtra de ton espace et de celui du client, et la date sera libérée.")) return;
+async function adminRemove(r, sub, body, dejaConfirme) {
+  if (!dejaConfirme && r.pay === "lien" && typeof adminRetirerCarte === "function" && typeof PAY !== "undefined" && PAY.api) return adminRetirerCarte(r, sub, body);
+  if (!dejaConfirme && !confirm("Retirer cette demande ? Elle disparaîtra de ton espace et de celui du client, et la date sera libérée.")) return;
   try {
     await api.cancel(r.id, r);
   } catch (e) {
@@ -3087,7 +3106,7 @@ async function renderAdmin() {
   }
   const livs = await Promise.all(L.map((r) => api.livraison(r.id).catch(() => null)));
   const PS = window.payesServeur ? await payesServeur().catch(() => null) : null;
-  const cartes = await Promise.all(L.map((r) => (PS && PS[r.id] ? PS[r.id] : api.paiement ? api.paiement(r.id).catch(() => null) : null)));
+  const cartes = await Promise.all(L.map((r) => (PS && PS[r.id] ? PS[r.id] : null)));
   L.forEach((r, k) => (r._carte = cartes[k]));
   if (run !== adminRun) return;
   box.innerHTML = "";
@@ -3157,8 +3176,14 @@ async function renderAdmin() {
       } else
         actions.append(
           btn(
-            "📩 Prévenir le client",
+            r.pay === "lien" && r._carte ? "📩 Prévenir et rembourser" : "📩 Prévenir le client",
             async () => {
+              if (r.pay === "lien" && r._carte)
+                return adminRemove(
+                  r,
+                  "Réservation non acceptée – " + r.date,
+                  `Salut ${r.nom || ""}, désolé, je n’ai pas pu accepter ta demande du ${r.date} à temps, elle est donc annulée. Je m’excuse pour le désagrément, n’hésite pas à me recontacter pour une autre date.`,
+                );
               mailClient(
                 r.email,
                 "Réservation non acceptée – " + r.date,
@@ -3231,9 +3256,14 @@ async function renderAdmin() {
         quand = dd ? dd.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "";
       c.textContent =
         "💳 Payé par carte" + (r._carte.montant ? " · " + r._carte.montant + " €" : "") + (quand ? " · " + quand : "") +
-        (r._carte.ref ? " — vérifié par Stripe ✓ Colle le lien des photos et enregistre." : " — vérifie dans Stripe, puis colle le lien des photos.");
+        (r._carte.ref ? " — vérifié par Stripe ✓" : " — vérifie dans Stripe.") + (st === "attente" ? " Accepte-la si tu es dispo (si tu refuses, le client est remboursé)." : " Après le shooting, colle le lien des photos et enregistre.");
       pay.appendChild(c);
       if (!liv.paye && !liv.lien) cb.checked = true;
+    } else if (r.pay === "lien" && r.montant > 0) {
+      const c = document.createElement("div");
+      c.className = "carte-att";
+      c.textContent = "💳 Carte : pas encore payé (" + r.montant + " €)";
+      pay.appendChild(c);
     }
     li.hidden = !cb.checked;
     cb.addEventListener("change", () => {
@@ -3992,7 +4022,7 @@ async function renderMine() {
   const rib = L.length ? await api.rib() : null;
   const livs = await Promise.all(L.map((r) => api.livraison(r.id).catch(() => null)));
   const PS = window.payesServeur ? await payesServeur().catch(() => null) : null;
-  const cartes = await Promise.all(L.map((r) => (PS && PS[r.id] ? PS[r.id] : api.paiement ? api.paiement(r.id).catch(() => null) : null)));
+  const cartes = await Promise.all(L.map((r) => (PS && PS[r.id] ? PS[r.id] : null)));
   L.forEach((r, k) => (r._carte = cartes[k]));
   if (run !== mineRun) return;
   MY = new Set(L.map((r) => r.id));
@@ -4105,7 +4135,7 @@ function buildRow(r, liv, rib) {
   }
   actions.append(x);
   wrap.append(actions);
-  if (st === "acceptee") wrap.append(payPanel(r, dt <= now, liv, rib));
+  if (st === "acceptee" || (st === "attente" && r.pay === "lien" && !r._carte)) wrap.append(payPanel(r, dt <= now, liv, rib));
   return wrap;
 }
 /* ===== Compte client : réservations simples + « Mes photos » ===== */
@@ -4135,13 +4165,14 @@ function simpleRow(r, liv, rib) {
   h.textContent = "Réservation du " + dateFR(r.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const s = document.createElement("span");
   s.className = "rs-st " + (done ? "ok" : RESA_BADGE[st] || "attente");
-  s.textContent = done ? "📸 Photos livrées" : r._carte ? "💳 Payée" : ST_COURT[st] || st;
+  const aPayer = !done && !r._carte && r.pay === "lien" && r.montant > 0 && (st === "attente" || st === "acceptee");
+  s.textContent = done ? "📸 Photos livrées" : r._carte ? "💳 Payée" : aPayer ? "💳 À payer" : ST_COURT[st] || st;
   if (!done && r._carte) s.className = "rs-st acceptee";
   t.append(h, s);
   const a = document.createElement("div");
   a.className = "rs-a";
   if (done) {
-  } else if (st !== "expiree" && st !== "refusee" && !r._carte && canCancel(r.date)) {
+  } else if (st !== "expiree" && st !== "refusee" && canCancel(r.date)) {
     const x = document.createElement("button");
     x.type = "button";
     x.className = "btn ghost";
@@ -4167,16 +4198,16 @@ function simpleRow(r, liv, rib) {
   } else if (r._carte) {
     const mg = document.createElement("p");
     mg.className = "rs-info";
-    mg.textContent = "💳 Paiement reçu, merci ! Je prépare tes photos : le lien arrivera ici.";
+    mg.textContent = st === "attente" ? "💳 Payée, merci ! Je confirme ta réservation très vite." : "💳 Payée, merci ! Le lien de tes photos arrivera ici après le shooting.";
     row.append(mg);
   }
-  if (st === "acceptee" && !done && !r._carte) {
+  if ((st === "acceptee" || (st === "attente" && r.pay === "lien")) && !done && !r._carte) {
     const [y, m, d] = r.date.split("-").map(Number),
       now = new Date();
     now.setHours(0, 0, 0, 0);
     const det = document.createElement("details");
     det.className = "rs-pay";
-    det.open = PAYOPEN.has(r.id) || (r.pay === "lien" && r.montant > 0 && new Date(y, m - 1, d) <= now);
+    det.open = PAYOPEN.has(r.id) || (r.pay === "lien" && r.montant > 0);
     det.ontoggle = () => (det.open ? PAYOPEN.add(r.id) : PAYOPEN.delete(r.id));
     const sm = document.createElement("summary");
     sm.textContent = "Paiement" + (r.montant > 0 ? " · " + r.montant + " €" : "");
@@ -4246,16 +4277,12 @@ function payPanel(r, past, liv, rib) {
     return p;
   }
   if (r.pay === "lien" && STRIPE.lien) {
-    if (!r._carte && !past) {
-      add(
-        r.montant > 0
-          ? "Après le shooting, tu pourras payer ici " + r.montant + " € par carte bancaire (paiement sécurisé)."
-          : "Après le shooting, je t’indique le prix et tu pourras payer ici par carte bancaire.",
-      );
+    if (!r._carte && !(r.montant > 0)) {
+      add("Je t’indique le prix, puis tu pourras payer ici par carte bancaire.");
       return p;
     }
     if (r._carte) {
-      add("💳 Paiement par carte reçu, merci ! Je prépare tes photos : le lien arrivera dans ta réservation.");
+      add("💳 Payée par carte, merci ! Le lien de tes photos arrivera dans ta réservation après le shooting.");
       return p;
     }
     let envoye = false;
@@ -4268,7 +4295,7 @@ function payPanel(r, past, liv, rib) {
     }
     add(
       r.montant > 0
-        ? "Carte bancaire : clique sur le bouton pour payer " + r.montant + " € (le prix de ta formule)."
+        ? "Ta réservation n’est pas encore payée : clique sur le bouton pour payer " + r.montant + " € (le prix de ta formule)."
         : "Carte bancaire : je t’indique le prix après le shooting, puis tu paies avec ce bouton (page sécurisée Stripe).",
     );
     const u = api.user && api.user();
@@ -4283,7 +4310,7 @@ function payPanel(r, past, liv, rib) {
       (u && u.email ? "&prefilled_email=" + encodeURIComponent(u.email) : "") +
       "&locale=fr";
     a.onclick = async (e) => {
-      if (!(r.montant > 0) || !window.PAY || !PAY.api) return memoPaiement(r);
+      if (!(r.montant > 0) || typeof PAY === "undefined" || !PAY.api) return memoPaiement(r);
       e.preventDefault();
       if (PAYREADY === null) {
         a.classList.add("wait");
@@ -4299,7 +4326,7 @@ function payPanel(r, past, liv, rib) {
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
     a.append(r.montant > 0 ? "Payer " + r.montant + " € par carte" : "Payer par carte");
     p.appendChild(a);
-    add("🔒 Paiement sécurisé et chiffré par Stripe : je ne vois jamais ta carte.", "dim");
+    add("🔒 Paiement sécurisé et chiffré par Stripe : je ne vois jamais ta carte. Annulation possible jusqu’à 2 jours avant : remboursement automatique, moins 0,50 € de frais.", "dim");
     return p;
   }
   if (r.pay === "lien") {
@@ -4361,12 +4388,13 @@ function mailto(sub, body) {
   a.href = `mailto:${MAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
   a.click();
 }
-async function cancel(id, det) {
+async function cancel(id, det, dejaConfirme) {
+  if (!dejaConfirme && det && det.pay === "lien" && typeof annulerCarte === "function" && typeof PAY !== "undefined" && PAY.api) return annulerCarte(id, det);
   if (!canCancel(id.split("_")[0])) {
     alert("Il n’est plus possible d’annuler à partir de la veille du shooting.");
     return;
   }
-  if (!confirm("Annuler cette réservation ? La date sera libérée.")) return;
+  if (!dejaConfirme && !confirm("Annuler cette réservation ? La date sera libérée.")) return;
   try {
     await api.cancel(id, det);
   } catch (e) {
@@ -4396,10 +4424,13 @@ function payHint() {
     especes: "Tu paies en main propre juste après le shooting. Tes photos sont envoyées lorsque l’argent a été reçu.",
     virement: "Tu paies par virement après le shooting (coordonnées dans ton compte). Tes photos sont envoyées lorsque le virement a été reçu.",
     lien: STRIPE.lien
-      ? "Tu paies par carte après le shooting, en ligne et sécurisé (Stripe) : dans ton compte, le bouton « Payer » a déjà le prix de ta formule. Tes photos arrivent dès que le paiement est reçu."
+      ? "Tu paies par carte tout de suite : la fenêtre de paiement sécurisée s’ouvre juste après « Réserver cette date ». Si tu annules (jusqu’à 2 jours avant), tu es remboursé automatiquement, moins 0,50 € de frais."
       : "Tu paies avec le lien de paiement que je t’envoie après le shooting. Tes photos sont envoyées lorsque le paiement a été reçu.",
   };
   $("payhint").textContent = t[$("fpay").value] || "";
+  try {
+    upPrix();
+  } catch (e) {}
 }
 function withTimeout(promise, ms) {
   return Promise.race([
@@ -4523,6 +4554,11 @@ async function send(e) {
       : "Réservation prise ✅ La date est bloquée à ton nom. J2pics_ a bien enregistré ta demande et la confirmera.";
     $("done").hidden = false;
     $("done").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (pay === "lien" && montant > 0 && typeof ouvrirPaiement === "function") {
+      $("dt").textContent = "Réservation prise ✅ La date est bloquée à ton nom. Il reste à payer " + montant + " € par carte : la fenêtre de paiement s’ouvre.";
+      const rp = { id: pd + "_0", date: pd, montant: montant, statut: "attente", pay: "lien" };
+      setTimeout(() => ouvrirPaiement(rp, { apresResa: true }), 300);
+    }
     pd = null;
     $("lab").textContent = "Aucune date sélectionnée";
     upPrix();
@@ -4792,19 +4828,8 @@ p.forEach(function(x){var s=document.createElement('span');s.textContent=x.trim(
 </script>
 
 <script>
-/* ===== Paiement par carte : sur le site (Stripe Elements) + suivi en direct pour l'admin ===== */
+/* ===== Paiement par carte sur le site (Stripe) + annulation remboursée + e-mails automatiques ===== */
 const PAY = { api: "https://script.google.com/macros/s/AKfycbyIlRb_9UKcxPy2tnni2jcL5QN6ART9psWwJEhS20arhRJ0-LooEsf6X-PLcVrR9xC7/exec" };
-if (/[?&]stripe=test\b/.test(location.search))
-  try {
-    sessionStorage.setItem("j2stripeTest", "1");
-  } catch (e) {}
-let payTest = (() => {
-  try {
-    return sessionStorage.getItem("j2stripeTest") === "1";
-  } catch (e) {
-    return false;
-  }
-})();
 let PAYREADY = null,
   payPing = null;
 function payOnSite() {
@@ -4820,14 +4845,25 @@ function verifierPaiementSite() {
       .finally(() => (payPing = null));
   return payPing;
 }
-function toastJ2(t) {
+function eur(x) {
+  return Number(x || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+}
+function toastJ2(t, lien) {
   const d = document.createElement("div");
   d.className = "paye-toast";
   d.setAttribute("role", "status");
   d.textContent = t;
+  if (lien) {
+    const a = document.createElement("a");
+    a.href = lien.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = lien.texte;
+    d.append(" ", a);
+  }
   document.body.appendChild(d);
-  setTimeout(() => d.classList.add("out"), 7000);
-  setTimeout(() => d.remove(), 7600);
+  setTimeout(() => d.classList.add("out"), lien ? 12000 : 7000);
+  setTimeout(() => d.remove(), lien ? 12600 : 7600);
 }
 let stripeJs = null;
 function loadStripe() {
@@ -4849,9 +4885,16 @@ async function payApi(action, data) {
   const r = await fetch(PAY.api, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(Object.assign({ action: action, test: payTest }, data || {})),
+    body: JSON.stringify(Object.assign({ action: action }, data || {})),
   });
   return r.json();
+}
+async function jetonOuRien() {
+  try {
+    return await api.jeton();
+  } catch (e) {
+    return undefined;
+  }
 }
 function lienStripe(r) {
   const u = api.user && api.user();
@@ -4869,29 +4912,20 @@ function memoPaiement(r) {
     localStorage.setItem("j2stripe", JSON.stringify({ id: r.id, montant: r.montant || 0, t: Date.now() }));
   } catch (e) {}
 }
-/* après un paiement : le serveur vérifie chez Stripe et prévient J2pics_ par e-mail, puis on l'inscrit sur la réservation */
+/* après un paiement : le serveur vérifie chez Stripe, enregistre et prévient J2pics_ par e-mail */
 async function enregistrerCarte(r, ref, montant) {
-  const essai = /^TEST-/.test(r.id);
   let v = null;
   if (PAY.api)
     try {
-      let token;
-      try {
-        token = await api.jeton();
-      } catch (e) {}
-      v = await payApi("check", { resa: r.id, ref: ref, token: token, mail: payTest || essai ? true : undefined, test: payTest || essai });
+      v = await payApi("check", { resa: r.id, ref: ref, token: await jetonOuRien() });
       PAYES.t = 0;
     } catch (e) {}
   if (v && v.ok === false) return v;
-  if (essai) return v;
-  try {
-    await api.declarerCarte(r.id, ref, montant || (v && v.montant) || 0);
-  } catch (e) {}
   if (!v || !v.ok) {
     const u = api.user ? api.user() : null;
     await notify(
       "💳 Paiement par carte reçu – " + r.date,
-      `Réservation du ${r.date}\nMontant : ${montant ? montant + " €" : "?"}\nCompte : ${u ? u.email : "?"}\nRéférence Stripe : ${ref}\n\nVérifie le paiement dans Stripe, puis dans ton espace admin (page Compte) : colle le lien des photos et enregistre.`,
+      `Réservation du ${r.date}\nMontant : ${montant ? montant + " €" : "?"}\nCompte : ${u ? u.email : "?"}\nRéférence Stripe : ${ref}\n\nVérifie le paiement dans Stripe.`,
     );
   }
   try {
@@ -4900,49 +4934,99 @@ async function enregistrerCarte(r, ref, montant) {
   } catch (e) {}
   return v || { ok: true };
 }
-async function ouvrirPaiement(r) {
-  const essai = /^TEST-/.test(r.id),
-    test = payTest || essai;
+/* fenêtre « Oui / Non » */
+function confirmJ2(titre, lignes, oui, non) {
+  return new Promise((fin) => {
+    const m = document.createElement("div");
+    m.className = "pm";
+    m.setAttribute("role", "alertdialog");
+    m.setAttribute("aria-modal", "true");
+    m.innerHTML =
+      '<div class="pm-box cf-box"><p class="pm-k">Confirmation</p><p class="cf-t"></p><div class="cf-d"></div><div class="cf-b"><button type="button" class="btn ghost cf-non"></button><button type="button" class="btn cf-oui"></button></div></div>';
+    const q = (c) => m.querySelector(c);
+    q(".cf-t").textContent = titre;
+    m.setAttribute("aria-label", titre);
+    [].concat(lignes).forEach((l) => {
+      const p = document.createElement("p");
+      p.textContent = l;
+      q(".cf-d").appendChild(p);
+    });
+    q(".cf-oui").textContent = oui || "Oui";
+    q(".cf-non").textContent = non || "Non";
+    document.body.appendChild(m);
+    document.documentElement.classList.add("pm-open");
+    const esc = (e) => {
+      if (e.key === "Escape") fermer(false);
+    };
+    const fermer = (v) => {
+      m.remove();
+      document.documentElement.classList.remove("pm-open");
+      document.removeEventListener("keydown", esc);
+      fin(v);
+    };
+    q(".cf-oui").onclick = () => fermer(true);
+    q(".cf-non").onclick = () => fermer(false);
+    m.addEventListener("click", (e) => {
+      if (e.target === m) fermer(false);
+    });
+    document.addEventListener("keydown", esc);
+    q(".cf-non").focus();
+  });
+}
+/* fenêtre de paiement sur le site */
+async function ouvrirPaiement(r, opts) {
+  opts = opts || {};
+  let paye = false;
   const m = document.createElement("div");
   m.className = "pm";
   m.setAttribute("role", "dialog");
   m.setAttribute("aria-modal", "true");
   m.setAttribute("aria-label", "Paiement par carte");
   m.innerHTML =
-    '<div class="pm-box"><button type="button" class="pm-x" aria-label="Fermer">×</button><p class="pm-k">Paiement sécurisé</p><p class="pm-t"></p><p class="pm-d"></p><p class="pm-test" hidden></p><div class="pm-el"><p class="pm-load">Chargement du paiement…</p></div><p class="pm-err" role="alert"></p><button type="button" class="btn pm-go" disabled></button><p class="pm-s">🔒 Paiement chiffré par Stripe. Je ne vois jamais ta carte.</p></div>';
+    '<div class="pm-box"><button type="button" class="pm-x" aria-label="Fermer">×</button><p class="pm-k">Paiement sécurisé</p><p class="pm-t"></p><p class="pm-d"></p><div class="pm-el"><p class="pm-load">Chargement du paiement…</p></div><p class="pm-err" role="alert"></p><button type="button" class="btn pm-go" disabled></button><p class="pm-s">🔒 Paiement chiffré par Stripe. Je ne vois jamais ta carte.<br>Annulation possible jusqu’à 2 jours avant : remboursement automatique, moins 0,50 € de frais.</p></div>';
   document.body.appendChild(m);
   document.documentElement.classList.add("pm-open");
   const q = (c) => m.querySelector(c);
   const fermer = () => {
     m.remove();
     document.documentElement.classList.remove("pm-open");
+    if (opts.apresResa && !paye) {
+      const dt = $("dt");
+      if (dt) dt.textContent = "Réservation prise ✅ La date est bloquée à ton nom, mais elle n’est pas encore payée : paie-la depuis « Mon compte » (bouton « Payer " + r.montant + " € par carte »).";
+      toastJ2("Ta réservation est enregistrée. Il reste à la payer depuis « Mon compte ».");
+    }
   };
   q(".pm-x").onclick = fermer;
   m.addEventListener("click", (e) => {
     if (e.target === m) fermer();
   });
-  q(".pm-t").textContent = r.montant + " €";
-  q(".pm-d").textContent = (essai ? "Essai du paiement" : "Réservation du " + dateFR(r.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
-  if (test) {
-    const t = q(".pm-test");
-    t.hidden = false;
-    t.textContent = "MODE TEST : aucun vrai paiement. Carte 4242 4242 4242 4242, date future, CVC 123.";
-  }
-  const go = q(".pm-go");
-  go.textContent = "Payer " + r.montant + " €";
+  q(".pm-t").textContent = eur(r.montant);
+  q(".pm-d").textContent =
+    (opts.apresResa ? "Paie maintenant pour valider ta réservation du " : "Réservation du ") +
+    dateFR(r.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const bouton = q(".pm-go");
+  bouton.textContent = "Payer " + eur(r.montant);
   const succes = () => {
+    paye = true;
     q(".pm-box").innerHTML =
       '<p class="pm-ok">✅</p><p class="pm-t">Paiement reçu, merci&nbsp;!</p><p class="pm-d"></p><button type="button" class="btn pm-fin">Fermer</button>';
-    q(".pm-d").textContent = essai ? "Le test a marché : tu vas recevoir l’e-mail « [TEST] Paiement reçu »." : "Je prépare tes photos : le lien arrivera dans ta réservation.";
+    q(".pm-d").textContent = opts.apresResa
+      ? "Ta réservation est payée. Je la confirme très vite, et le lien de tes photos arrivera dans ton compte après le shooting."
+      : "C’est payé. Le lien de tes photos arrivera dans ta réservation après le shooting.";
     q(".pm-fin").onclick = fermer;
+    if (opts.apresResa) {
+      const dt = $("dt");
+      if (dt) dt.textContent = "Réservation prise et payée ✅ La date est bloquée à ton nom. Je confirme ta réservation très vite. Tu la retrouves dans « Mes réservations ».";
+    }
     try {
-      if (!essai) renderMine();
+      renderMine();
     } catch (e) {}
   };
   try {
-    const token = essai ? undefined : await api.jeton();
-    const [Stripe, d] = await Promise.all([loadStripe(), payApi("intent", { resa: r.id, montant: r.montant, token: token, test: test })]);
-    if (d.error === "non-configure" && !essai) {
+    const token = await api.jeton();
+    const [Stripe, d] = await Promise.all([loadStripe(), payApi("intent", { resa: r.id, token: token })]);
+    if (d.error === "non-configure") {
+      paye = true;
       fermer();
       memoPaiement(r);
       location.href = lienStripe(r);
@@ -4965,10 +5049,10 @@ async function ouvrirPaiement(r) {
     const el = elements.create("payment", { layout: "tabs" });
     q(".pm-el").innerHTML = "";
     el.mount(q(".pm-el"));
-    el.on("ready", () => (go.disabled = false));
-    go.onclick = async () => {
-      go.disabled = true;
-      go.textContent = "Paiement en cours…";
+    el.on("ready", () => (bouton.disabled = false));
+    bouton.onclick = async () => {
+      bouton.disabled = true;
+      bouton.textContent = "Paiement en cours…";
       q(".pm-err").textContent = "";
       memoPaiement(r);
       const res = await stripe.confirmPayment({
@@ -4978,13 +5062,13 @@ async function ouvrirPaiement(r) {
       });
       if (res.error) {
         q(".pm-err").textContent = res.error.message || "Le paiement n’a pas abouti.";
-        go.disabled = false;
-        go.textContent = "Payer " + r.montant + " €";
+        bouton.disabled = false;
+        bouton.textContent = "Payer " + eur(r.montant);
         return;
       }
       const pi = res.paymentIntent;
       if (pi && (pi.status === "succeeded" || pi.status === "processing")) {
-        go.textContent = "Vérification…";
+        bouton.textContent = "Vérification…";
         await enregistrerCarte(r, pi.id, r.montant);
         succes();
       }
@@ -4992,22 +5076,22 @@ async function ouvrirPaiement(r) {
   } catch (e) {
     q(".pm-el").innerHTML = "";
     q(".pm-err").textContent =
-      e && e.message === "pas-acceptee"
-        ? "Ta réservation doit d’abord être acceptée."
-        : "Le paiement par carte n’est pas disponible pour le moment. Réessaie un peu plus tard ou paie en espèces.";
+      e && e.message === "statut"
+        ? "Cette réservation ne peut plus être payée."
+        : "Le paiement par carte n’est pas disponible pour le moment. Réessaie un peu plus tard depuis « Mon compte ».";
   }
 }
-/* « payé par carte » : statut vérifié par le serveur auprès de Stripe (Firestore en secours) */
+/* « payé par carte » : statut vérifié par le serveur auprès de Stripe */
 let PAYES = { t: 0, data: null, cle: "", req: null };
 async function payesServeur() {
   if (!PAY.api || !api.user || !api.user()) return null;
   const admin = !!(api.isOwner && api.isOwner()),
-    cle = (admin ? "admin:" : "mes:") + (api.user().email || "") + (payTest ? ":test" : "");
+    cle = (admin ? "admin:" : "mes:") + (api.user().email || "");
   if (PAYES.data && PAYES.cle === cle && Date.now() - PAYES.t < 30000) return PAYES.data;
   if (!PAYES.req) {
     PAYES.req = (async () => {
       try {
-        const d = await payApi(admin ? "admin" : "mes", { token: await api.jeton(), test: payTest });
+        const d = await payApi(admin ? "admin" : "mes", { token: await api.jeton() });
         if (d && d.ok) PAYES = { t: Date.now(), data: d.payes || {}, cle: cle, req: null };
       } catch (e) {}
       PAYES.req = null;
@@ -5028,7 +5112,7 @@ function surveillerPaiementsServeur() {
     if (!d) return;
     const ids = Object.keys(d);
     if (payesVus) {
-      const nv = ids.filter((id) => !payesVus.has(id) && !/^TEST-/.test(id));
+      const nv = ids.filter((id) => !payesVus.has(id));
       nv.forEach((id) => {
         const txt = "💳 Paiement reçu : " + (d[id].montant ? d[id].montant + " € • " : "") + "réservation du " + dateFR(id.slice(0, 10), { day: "numeric", month: "long" });
         toastJ2(txt);
@@ -5044,12 +5128,147 @@ function surveillerPaiementsServeur() {
   tour();
   setInterval(tour, 45000);
 }
-/* admin : tester tout le parcours en mode test (1 €, aucun vrai paiement) */
-function testerPaiement() {
-  payTest = true;
-  const d = new Date(),
-    iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  ouvrirPaiement({ id: "TEST-" + Date.now().toString(36), date: iso, montant: 1 });
+/* annulation par le client d'une réservation payée par carte : confirmation + remboursement automatique */
+async function annulerCarte(id, r) {
+  if (!canCancel(id.split("_")[0])) {
+    alert("Il n’est plus possible d’annuler à partir de la veille du shooting.");
+    return;
+  }
+  const paye = !!r._carte,
+    m = (r._carte && r._carte.montant) || r.montant || 0,
+    rb = Math.max(0, Math.round(m * 100) - 50) / 100;
+  const ok = paye
+    ? await confirmJ2(
+        "Annuler ta réservation ?",
+        [
+          "Tu as payé " + eur(m) + " par carte.",
+          "Si tu annules, tu seras remboursé automatiquement de " + eur(rb) + " (" + eur(m) + " − 0,50 € de frais d’annulation). Le remboursement arrive sur ta carte sous 5 à 10 jours.",
+          "Es-tu sûr de vouloir annuler ?",
+        ],
+        "Oui, annuler",
+        "Non",
+      )
+    : confirm("Annuler cette réservation ? La date sera libérée.");
+  if (!ok) return;
+  let d = null;
+  try {
+    d = await payApi("annuler", { resa: id, token: await api.jeton() });
+  } catch (e) {}
+  if (d && d.error === "delai") {
+    alert("Il n’est plus possible d’annuler à partir de la veille du shooting.");
+    return;
+  }
+  if (!d || d.error) {
+    if (!paye) return cancel(id, r, true);
+    alert("Annulation impossible pour le moment, réessaie dans un instant.");
+    return;
+  }
+  if (d.paye === false) return cancel(id, r, true);
+  try {
+    localStorage.removeItem("j2d_" + id);
+    localStorage.removeItem("j2pay_" + id);
+  } catch (e) {}
+  PAYES.t = 0;
+  toastJ2(
+    d.rembourse
+      ? "Réservation annulée ✅ " + eur(d.montant) + " vont être remboursés sur ta carte (sous 5 à 10 jours). Un e-mail de confirmation t’a été envoyé."
+      : "Réservation annulée ✅ Ton remboursement est en cours de traitement.",
+  );
+  await load();
+  await renderMine();
+  await renderAdmin();
+}
+/* refus / annulation par J2pics_ d'une réservation payée : remboursement total + e-mail au client */
+async function adminRetirerCarte(r, sub, body) {
+  const paye = !!r._carte,
+    m = (r._carte && r._carte.montant) || r.montant || 0;
+  const ok = paye
+    ? await confirmJ2(
+        "Retirer cette réservation ?",
+        [
+          (r.nom || "Le client") + " a payé " + eur(m) + " par carte.",
+          "Il sera remboursé en totalité (" + eur(m) + ") automatiquement et prévenu par e-mail. La date sera libérée.",
+        ],
+        "Oui, retirer et rembourser",
+        "Non",
+      )
+    : confirm("Retirer cette demande ? Elle disparaîtra de ton espace et de celui du client, et la date sera libérée.");
+  if (!ok) return;
+  let d = null;
+  try {
+    d = await payApi("annuler", { resa: r.id, token: await api.jeton(), message: { sujet: sub, texte: body } });
+  } catch (e) {}
+  if (!d || d.error) {
+    if (!paye) return adminRemove(r, sub, body, true);
+    alert("Impossible pour le moment, réessaie dans un instant.");
+    return;
+  }
+  if (d.paye === false) return adminRemove(r, sub, body, true);
+  PAYES.t = 0;
+  toastJ2(
+    d.rembourse
+      ? "Réservation retirée ✅ " + eur(d.montant) + " remboursés au client, e-mail envoyé."
+      : "Réservation retirée. ⚠️ Le remboursement automatique n’a pas marché : fais-le dans Stripe (un e-mail t’a été envoyé).",
+  );
+  await renderAdmin();
+  await renderMine();
+  await load();
+}
+/* e-mails aux clients : envoyés automatiquement depuis l’adresse de J2pics_ (7urpixs@gmail.com) */
+function gmailUrl(dest, sub, body) {
+  return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(dest) + "&su=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(body || "");
+}
+async function envoyerMailAuto(dest, sub, body) {
+  if (!body) return composerMail(dest, sub);
+  let d = null;
+  try {
+    d = await payApi("mail", { token: await api.jeton(), to: dest, sujet: sub, texte: body });
+  } catch (e) {}
+  if (d && d.ok) {
+    toastJ2("✉️ E-mail envoyé automatiquement à " + dest);
+    return true;
+  }
+  toastJ2("L’e-mail à " + dest + " n’a pas pu partir.", { href: gmailUrl(dest, sub, body), texte: "L’écrire dans Gmail" });
+  return false;
+}
+function composerMail(dest, sub) {
+  const m = document.createElement("div");
+  m.className = "pm";
+  m.setAttribute("role", "dialog");
+  m.setAttribute("aria-modal", "true");
+  m.setAttribute("aria-label", "Écrire au client");
+  m.innerHTML =
+    '<form class="pm-box cf-box mc-box"><button type="button" class="pm-x" aria-label="Fermer">×</button><p class="pm-k">E-mail au client</p><p class="mc-a"></p><label class="mc-l">Objet<input class="mc-s" maxlength="200" required></label><label class="mc-l">Message<textarea class="mc-t" rows="7" maxlength="8000" required></textarea></label><p class="pm-err" role="alert"></p><div class="cf-b"><button type="button" class="btn ghost cf-non">Annuler</button><button type="submit" class="btn cf-oui">Envoyer</button></div><p class="pm-s">Envoyé automatiquement depuis l’adresse de J2pics_.</p></form>';
+  const q = (c) => m.querySelector(c);
+  q(".mc-a").textContent = "À : " + dest;
+  q(".mc-s").value = sub || "";
+  document.body.appendChild(m);
+  document.documentElement.classList.add("pm-open");
+  const fermer = () => {
+    m.remove();
+    document.documentElement.classList.remove("pm-open");
+  };
+  q(".pm-x").onclick = fermer;
+  q(".cf-non").onclick = fermer;
+  q("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const b = q(".cf-oui");
+    b.disabled = true;
+    b.textContent = "Envoi…";
+    let d = null;
+    try {
+      d = await payApi("mail", { token: await api.jeton(), to: dest, sujet: q(".mc-s").value.trim(), texte: q(".mc-t").value });
+    } catch (x) {}
+    if (d && d.ok) {
+      fermer();
+      toastJ2("✉️ E-mail envoyé à " + dest);
+      return;
+    }
+    b.disabled = false;
+    b.textContent = "Envoyer";
+    q(".pm-err").textContent = "L’envoi n’a pas marché. Réessaie dans un instant.";
+  };
+  setTimeout(() => q(".mc-t").focus(), 50);
 }
 /* admin : nouveaux paiements en direct */
 let paieEcoute = null;
@@ -5119,7 +5338,7 @@ async function activerNotifs() {
       toast("Le paiement n’a pas été validé. Tu peux réessayer depuis ta réservation.");
       return;
     }
-    toast(/^TEST-/.test(p.id) ? "Test réussi ✅ Regarde tes e-mails." : "Merci ! Ton paiement par carte est bien reçu ✅ Le lien de tes photos arrivera dans ta réservation.");
+    toast("Merci ! Ton paiement par carte est bien reçu ✅ Ta réservation est payée.");
     try {
       go("compte");
       renderMine();
