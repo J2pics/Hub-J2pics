@@ -1904,6 +1904,12 @@ details{border-color:var(--line)}
   .mph-go{display:none}
 }
 </style>
+<style>
+/* ===== v17 : bouton Stripe ===== */
+.stripe-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:8px 8px 0 0;padding:12px 20px;background:#635bff;border-color:#635bff;color:#fff!important;text-decoration:none}
+.stripe-btn:hover{background:#5249e8;border-color:#5249e8}
+@media (max-width:520px){.stripe-btn{width:100%;margin-right:0}}
+</style>
 </head>
 <body>
 <div id="bgw"><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div></div>
@@ -2478,6 +2484,13 @@ const PAYL = {
   virement: "Virement (après le shooting)",
   lien: "Lien de paiement (après le shooting)",
 };
+/* Paiement par carte : lien Stripe (Payment Link à montant libre). Vide = pas de Stripe. */
+const STRIPE = { lien: "" };
+if (STRIPE.lien) {
+  PAYL.lien = "Carte bancaire – Stripe (après le shooting)";
+  const o = document.querySelector('#fpay option[value="lien"]');
+  if (o) o.textContent = "Par carte bancaire (Stripe)";
+}
 const STAT = {
   attente: "⏳ En attente d’acceptation",
   acceptee: "✅ Acceptée",
@@ -4067,6 +4080,43 @@ function payPanel(r, past, liv, rib) {
     );
     return p;
   }
+  if (r.pay === "lien" && STRIPE.lien) {
+    add(
+      r.montant > 0
+        ? "Carte bancaire : clique sur le bouton et indique " + r.montant + " € sur la page Stripe (paiement sécurisé). Dès que le paiement a été reçu, le lien de tes photos apparaît ici."
+        : "Carte bancaire : je t’indique le montant après le shooting, puis tu paies avec ce bouton (paiement sécurisé Stripe).",
+    );
+    const u = api.user && api.user();
+    const a = document.createElement("a");
+    a.className = "btn stripe-btn";
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.href =
+      STRIPE.lien +
+      (STRIPE.lien.includes("?") ? "&" : "?") +
+      "client_reference_id=" + encodeURIComponent(String(r.id).replace(/[^A-Za-z0-9_-]/g, "_")) +
+      (u && u.email ? "&prefilled_email=" + encodeURIComponent(u.email) : "");
+    a.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+    a.append(r.montant > 0 ? "Payer " + r.montant + " € par carte" : "Payer par carte");
+    p.appendChild(a);
+    add("🔒 Paiement par Stripe : je ne vois jamais ta carte.", "dim");
+    let done = false;
+    try {
+      done = !!localStorage.getItem("j2pay_" + r.id);
+    } catch (e) {}
+    if (done) add("Paiement déclaré ✅ Je vérifie, et le lien de tes photos apparaît ici dès que c’est bon.");
+    else {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn ghost";
+      b.style.marginTop = "8px";
+      b.textContent = "J’ai payé";
+      b.onclick = () => declarePay(r, b);
+      p.appendChild(b);
+    }
+    return p;
+  }
   if (r.pay === "lien") {
     add("Lien de paiement : je t’envoie un lien après le shooting. Dès que le paiement a été reçu, le lien de tes photos apparaît ici.");
     return p;
@@ -4114,7 +4164,7 @@ async function declarePay(r, btn) {
   btn.disabled = true;
   const u = api.user(),
     sub = "Paiement déclaré – " + r.date;
-  const msg = `Réservation du ${r.date}\nMontant : ${r.montant > 0 ? r.montant + " €" : "sur devis"}\nCompte : ${u ? u.email : "?"}\n\nÀ vérifier sur ton compte bancaire, puis dans ton espace admin (page Compte) : coche « Payé » et colle le lien des photos.`;
+  const msg = `Réservation du ${r.date}\nMontant : ${r.montant > 0 ? r.montant + " €" : "sur devis"}\nCompte : ${u ? u.email : "?"}\n\nÀ vérifier ${r.pay === "lien" && STRIPE.lien ? "dans ton tableau de bord Stripe" : "sur ton compte bancaire"}, puis dans ton espace admin (page Compte) : coche « Payé » et colle le lien des photos.`;
   if (!(await notify(sub, msg))) mailto(sub, msg);
   try {
     localStorage.setItem("j2pay_" + r.id, "1");
@@ -4160,7 +4210,9 @@ function payHint() {
   const t = {
     especes: "Tu paies en main propre juste après le shooting. Tes photos sont envoyées lorsque l’argent a été reçu.",
     virement: "Tu paies par virement après le shooting (coordonnées dans ton compte). Tes photos sont envoyées lorsque le virement a été reçu.",
-    lien: "Tu paies avec le lien de paiement que je t’envoie après le shooting. Tes photos sont envoyées lorsque le paiement a été reçu.",
+    lien: STRIPE.lien
+      ? "Tu paies par carte bancaire après le shooting, en ligne et sécurisé avec Stripe : le bouton de paiement apparaît dans ton compte. Tes photos sont envoyées lorsque le paiement a été reçu."
+      : "Tu paies avec le lien de paiement que je t’envoie après le shooting. Tes photos sont envoyées lorsque le paiement a été reçu.",
   };
   $("payhint").textContent = t[$("fpay").value] || "";
 }
