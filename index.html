@@ -4238,6 +4238,14 @@ function payPanel(r, past, liv, rib) {
       add("💳 Paiement par carte reçu, merci ! Je prépare tes photos : le lien arrivera dans ta réservation.");
       return p;
     }
+    let envoye = false;
+    try {
+      envoye = localStorage.getItem("j2pay_" + r.id) === "1";
+    } catch (e) {}
+    if (envoye) {
+      add("💳 Paiement envoyé, merci ! Je vérifie la réception et le lien de tes photos arrivera ici.");
+      return p;
+    }
     add(
       r.montant > 0
         ? "Carte bancaire : clique sur le bouton pour payer " + r.montant + " € (le prix de ta formule)."
