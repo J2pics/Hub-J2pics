@@ -1997,6 +1997,32 @@ html.pm-open{overflow:hidden}
 .fjs input{margin:0}
 #fsp2{margin-top:8px}
 </style>
+<style>
+/* ===== v25 : moyens de paiement en liste qui défile ===== */
+.pmc-k{margin:2px 0 8px;font-size:.78rem;font-weight:700;color:var(--dim)}
+.pmc-wrap{position:relative;margin:0 -22px 12px}
+.pmc-row{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 22px;padding:2px 22px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pmc-row::-webkit-scrollbar{display:none}
+.pmc-wrap.fd .pmc-row{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+.pmc-wrap.fg .pmc-row{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
+.pmc-wrap.fg.fd .pmc-row{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
+.pmc{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:46px;padding:9px 14px 9px 11px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:.88rem;white-space:nowrap;cursor:pointer;scroll-snap-align:start;transition:border-color .15s,background .15s,color .15s,transform .15s}
+.pmc:hover{border-color:var(--ink)}
+.pmc:active{transform:scale(.97)}
+.pmc.on{background:var(--ink);border-color:var(--ink);color:var(--surf)}
+.pmc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pmc-i{display:flex;width:22px;height:22px;align-items:center;justify-content:center;flex:none}
+.pmc-i svg{width:22px;height:22px}
+.pmc.on .pmc-i svg[fill=none]{stroke:currentColor}
+.pmc-b{display:flex;width:22px;height:22px;border-radius:6px;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;letter-spacing:-.02em}
+.pmc-ar{position:absolute;top:50%;z-index:2;width:32px;height:32px;margin-top:-19px;border:1px solid var(--line);border-radius:50%;background:var(--surf);color:var(--ink);font-size:1.25rem;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.pmc-ar.g{left:8px}.pmc-ar.d{right:8px}
+.pmc-ar[hidden]{display:none}
+@media (hover:none){.pmc-ar{display:none}}
+.pm-info{margin:0 0 10px;font-size:.84rem;color:var(--dim);min-height:0}
+.pm-info:empty{display:none}
+.pm-go[hidden]{display:none}
+</style>
 </head>
 <body>
 <div id="bgw"><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div></div>
@@ -2143,7 +2169,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
         <label for="fl"><span id="fll">Lieu du match</span> <em class="req">obligatoire</em></label><input type="text" id="fl" placeholder="Gymnase / stade" maxlength="120" required>
         <p class="dim" style="font-size:.84rem;margin:10px 0 4px">Par carte : tu paies tout de suite en réservant, ici sur le site. En espèces : tu paies après le shooting. L’envoi des photos se fait lorsque le paiement a été reçu.</p>
         <label for="fpay">Paiement <em class="req">obligatoire</em></label>
-        <select id="fpay" required onchange="payHint()"><option value="" disabled selected>Choisis un mode de paiement</option><option value="lien">Par carte bancaire (en ligne)</option><option value="especes">En espèces</option></select>
+        <select id="fpay" required onchange="payHint()"><option value="" disabled selected>Choisis un mode de paiement</option><option value="lien">En ligne : carte, Apple Pay, Google Pay…</option><option value="especes">En espèces</option></select>
         <div id="payhint" class="dim" style="font-size:.78rem;margin-top:4px"></div>
         <label for="fx">Autre demande <em class="req opt">facultatif</em></label><textarea id="fx" rows="3" maxlength="500" placeholder="Une précision, une demande particulière…"></textarea>
         <label class="ck"><input type="checkbox" id="fnp"> Je ne souhaite pas que mes photos soient publiées (site et réseaux) <em class="req opt">facultatif</em></label>
@@ -2207,7 +2233,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   <details><summary>Quels jours et à quelle heure puis-je réserver ?</summary><p>Le week-end, tu réserves la journée pour ton match. Lundi, mardi, jeudi et vendredi, la réservation se fait de 17h à 21h, pour des séances d’entraînement, à Paris uniquement (20 €). Le mercredi, elle se fait de 15h30 à 20h, pour les packs Solo, Duo et Équipe.</p></details>
   <details><summary>Comment se passe le paiement ?</summary><p>Au choix : par carte bancaire, en ligne sur le site au moment de la réservation (paiement sécurisé par Stripe), ou en espèces, en main propre après le shooting. L’envoi des photos se fait lorsque le paiement a été reçu : le lien de tes photos apparaît alors dans ton compte.</p></details>
   <details><summary>En combien de temps je reçois mes photos ?</summary><p>Au maximum sous 72 h après le match, une fois le paiement effectué.</p></details>
-  <details><summary>Comment annuler une réservation ?</summary><p>Dans ton compte, depuis n’importe quel appareil : la date se libère aussitôt. Tu peux annuler jusqu’à 2 jours avant le shooting. À partir de la veille, il n’y a plus d’annulation. Si tu as payé par carte, tu es remboursé automatiquement sur ta carte, moins 0,50 € de frais d’annulation (par exemple : 15 € payés, 14,50 € remboursés).</p></details>
+  <details><summary>Comment annuler une réservation ?</summary><p>Dans ton compte, depuis n’importe quel appareil : la date se libère aussitôt. Tu peux annuler jusqu’à 2 jours avant le shooting. À partir de la veille, il n’y a plus d’annulation. Si tu as payé en ligne (carte, Apple Pay, Google Pay, Klarna…), tu es remboursé automatiquement sur le moyen de paiement utilisé, moins 0,50 € de frais d’annulation (par exemple : 15 € payés, 14,50 € remboursés).</p></details>
   <details><summary>Je veux qu’une photo soit retirée du site, c’est possible ?</summary><p>Oui, écris-moi par e-mail et je la retire.</p></details>
   <p class="dim" style="margin-top:20px">Une autre question ? <a href="#contact" style="color:var(--acc);font-weight:800">Contacte-moi</a>.</p>
 </div></section>
@@ -2642,7 +2668,7 @@ const PAYL = {
 /* Paiement par carte : lien Stripe (Payment Link à montant libre). Vide = pas de Stripe. */
 const STRIPE = { lien: "https://buy.stripe.com/28E3cobLi0y7edQcd61RC00" };
 if (STRIPE.lien) {
-  PAYL.lien = "Carte bancaire (payée en ligne en réservant)";
+  PAYL.lien = "En ligne (carte, Apple Pay, Google Pay…), payé en réservant";
 
 }
 const STAT = {
@@ -2751,7 +2777,7 @@ function afficherPrix(t, p) {
     box.append(g, d);
   };
   const fp = $("fpay") ? $("fpay").value : "";
-  const note = fp === "lien" ? "À payer par carte en réservant (paiement sécurisé sur le site)." : fp === "especes" ? "À payer en espèces après le shooting." : "Par carte en réservant, ou en espèces après le shooting.";
+  const note = fp === "lien" ? "À payer en ligne en réservant : carte, Apple Pay, Google Pay… (paiement sécurisé sur le site)." : fp === "especes" ? "À payer en espèces après le shooting." : "Par carte en réservant, ou en espèces après le shooting.";
   if (p === null || p === undefined) {
     PRIXF = { base: null, rem: 0 };
     const x = t.replace(/^Tarif( estimé)? : /, "");
@@ -4435,7 +4461,7 @@ function payPanel(r, past, liv, rib) {
     if (window.verifierPaiementSite) verifierPaiementSite();
     a.innerHTML =
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-    a.append(r.montant > 0 ? "Payer " + r.montant + " € par carte" : "Payer par carte");
+    a.append(r.montant > 0 ? "Payer " + r.montant + " € en ligne" : "Payer en ligne");
     p.appendChild(a);
     add("🔒 Paiement sécurisé et chiffré par Stripe : je ne vois jamais ta carte. Annulation possible jusqu’à 2 jours avant : remboursement automatique, moins 0,50 € de frais.", "dim");
     return p;
@@ -4675,7 +4701,7 @@ async function send(e) {
     $("done").hidden = false;
     $("done").scrollIntoView({ behavior: "smooth", block: "center" });
     if (pay === "lien" && montant > 0 && typeof ouvrirPaiement === "function") {
-      $("dt").textContent = "Réservation prise ✅ La date est bloquée à ton nom. Il reste à payer " + montant + " € par carte : la fenêtre de paiement s’ouvre.";
+      $("dt").textContent = "Réservation prise ✅ La date est bloquée à ton nom. Il reste à payer " + montant + " € en ligne : la fenêtre de paiement s’ouvre.";
       const rp = { id: pd + "_0", date: pd, montant: montant, statut: "attente", pay: "lien" };
       setTimeout(() => ouvrirPaiement(rp, { apresResa: true }), 300);
     }
@@ -5095,7 +5121,57 @@ function confirmJ2(titre, lignes, oui, non) {
     q(".cf-non").focus();
   });
 }
-/* fenêtre de paiement sur le site */
+/* fenêtre de paiement sur le site : moyens de paiement en liste qui défile (carte, Apple Pay, Google Pay, Klarna…) */
+const ICO = {
+  card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',
+  apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>',
+  google: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z"/></svg>',
+};
+const badgeIco = (t, bg, fg) => '<span class="pmc-b" style="background:' + bg + ";color:" + fg + '">' + t + "</span>";
+const MOYENS_PAY = [
+  { k: "card", conf: "card", nom: "Carte bancaire", ic: ICO.card },
+  { k: "apple_pay", conf: "wallet", nom: "Apple Pay", ece: "applePay", ic: ICO.apple },
+  { k: "google_pay", conf: "wallet", nom: "Google Pay", ece: "googlePay", ic: ICO.google },
+  { k: "klarna", conf: "klarna", nom: "Klarna", ic: badgeIco("K.", "#ffb3c7", "#17120f"), info: "Paie en plusieurs fois avec Klarna : tu valides sur la page Klarna, puis tu reviens ici." },
+  { k: "revolut_pay", conf: "revolut_pay", nom: "Revolut Pay", ic: badgeIco("R", "#191c1f", "#fff"), info: "Tu valides le paiement dans ton appli Revolut." },
+  { k: "amazon_pay", conf: "amazon_pay", nom: "Amazon Pay", ic: badgeIco("a", "#ff9900", "#111"), info: "Tu valides le paiement avec ton compte Amazon." },
+];
+const PAY_APPARENCE = {
+  theme: "stripe",
+  variables: { colorPrimary: "#101010", colorText: "#101010", borderRadius: "12px", fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", spacingUnit: "4px" },
+};
+/* Apple Pay / Google Pay : disponibles sur cet appareil ? */
+function sonderWallets(stripe, conf, cents) {
+  return new Promise((ok) => {
+    let fini = false,
+      ece = null;
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;left:-10000px;top:0;width:320px;pointer-events:none";
+    document.body.appendChild(box);
+    const done = (v) => {
+      if (fini) return;
+      fini = true;
+      try {
+        ece && ece.destroy();
+      } catch (e) {}
+      box.remove();
+      ok(v);
+    };
+    try {
+      const els = stripe.elements({ mode: "payment", amount: cents, currency: "eur", paymentMethodConfiguration: conf });
+      ece = els.create("expressCheckout", { paymentMethods: { applePay: "always", googlePay: "always", link: "never", paypal: "never", amazonPay: "never", klarna: "never" } });
+      ece.on("ready", (e) => {
+        const a = (e && e.availablePaymentMethods) || {};
+        done({ applePay: !!a.applePay, googlePay: !!a.googlePay });
+      });
+      ece.on("loaderror", () => done({}));
+      ece.mount(box);
+    } catch (e) {
+      done({});
+    }
+    setTimeout(() => done({}), 6000);
+  });
+}
 async function ouvrirPaiement(r, opts) {
   opts = opts || {};
   let paye = false;
@@ -5103,9 +5179,11 @@ async function ouvrirPaiement(r, opts) {
   m.className = "pm";
   m.setAttribute("role", "dialog");
   m.setAttribute("aria-modal", "true");
-  m.setAttribute("aria-label", "Paiement par carte");
+  m.setAttribute("aria-label", "Paiement en ligne");
   m.innerHTML =
-    '<div class="pm-box"><button type="button" class="pm-x" aria-label="Fermer">×</button><p class="pm-k">Paiement sécurisé</p><p class="pm-t"></p><p class="pm-d"></p><div class="pm-el"><p class="pm-load">Chargement du paiement…</p></div><p class="pm-err" role="alert"></p><button type="button" class="btn pm-go" disabled></button><p class="pm-s">🔒 Paiement chiffré par Stripe. Je ne vois jamais ta carte.<br>Annulation possible jusqu’à 2 jours avant : remboursement automatique, moins 0,50 € de frais.</p></div>';
+    '<div class="pm-box"><button type="button" class="pm-x" aria-label="Fermer">×</button><p class="pm-k">Paiement sécurisé</p><p class="pm-t"></p><p class="pm-d"></p>' +
+    '<p class="pmc-k">Choisis comment payer</p><div class="pmc-wrap"><button type="button" class="pmc-ar g" aria-label="Moyens de paiement précédents" hidden>‹</button><div class="pmc-row" role="tablist" aria-label="Moyens de paiement"></div><button type="button" class="pmc-ar d" aria-label="Moyens de paiement suivants" hidden>›</button></div>' +
+    '<p class="pm-info"></p><div class="pm-el"><p class="pm-load">Chargement du paiement…</p></div><p class="pm-err" role="alert"></p><button type="button" class="btn pm-go" disabled></button><p class="pm-s">🔒 Paiement chiffré par Stripe. Je ne vois jamais tes coordonnées bancaires.<br>Annulation possible jusqu’à 2 jours avant : remboursement automatique, moins 0,50 € de frais.</p></div>';
   document.body.appendChild(m);
   document.documentElement.classList.add("pm-open");
   const q = (c) => m.querySelector(c);
@@ -5114,7 +5192,7 @@ async function ouvrirPaiement(r, opts) {
     document.documentElement.classList.remove("pm-open");
     if (opts.apresResa && !paye) {
       const dt = $("dt");
-      if (dt) dt.textContent = "Réservation prise ✅ La date est bloquée à ton nom, mais elle n’est pas encore payée : paie-la depuis « Mon compte » (bouton « Payer " + r.montant + " € par carte »).";
+      if (dt) dt.textContent = "Réservation prise ✅ La date est bloquée à ton nom, mais elle n’est pas encore payée : paie-la depuis « Mon compte » (bouton « Payer " + r.montant + " € en ligne »).";
       toastJ2("Ta réservation est enregistrée. Il reste à la payer depuis « Mon compte ».");
     }
   };
@@ -5126,8 +5204,11 @@ async function ouvrirPaiement(r, opts) {
   q(".pm-d").textContent =
     (opts.apresResa ? "Paie maintenant pour valider ta réservation du " : "Réservation du ") +
     dateFR(r.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const bouton = q(".pm-go");
-  bouton.textContent = "Payer " + eur(r.montant);
+  const bouton = q(".pm-go"),
+    row = q(".pmc-row"),
+    RET = location.origin + location.pathname + "?retour=carte";
+  const texteBouton = () => (bouton.textContent = "Payer " + eur(r.montant));
+  texteBouton();
   const succes = () => {
     paye = true;
     q(".pm-box").innerHTML =
@@ -5144,63 +5225,201 @@ async function ouvrirPaiement(r, opts) {
       renderMine();
     } catch (e) {}
   };
+  const erreur = (t) => (q(".pm-err").textContent = t || "");
+  // liste qui défile : flèches et molette
+  const majFleches = () => {
+    const g = q(".pmc-ar.g"),
+      d = q(".pmc-ar.d");
+    if (!g) return;
+    g.hidden = row.scrollLeft <= 4;
+    d.hidden = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+    q(".pmc-wrap").classList.toggle("fg", !g.hidden);
+    q(".pmc-wrap").classList.toggle("fd", !d.hidden);
+  };
+  row.addEventListener("scroll", majFleches, { passive: true });
+  row.addEventListener(
+    "wheel",
+    (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth) {
+        row.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    },
+    { passive: false },
+  );
+  q(".pmc-ar.g").onclick = () => row.scrollBy({ left: -row.clientWidth * 0.7, behavior: "smooth" });
+  q(".pmc-ar.d").onclick = () => row.scrollBy({ left: row.clientWidth * 0.7, behavior: "smooth" });
   try {
     const token = await api.jeton();
-    const [Stripe, d] = await Promise.all([loadStripe(), payApi("intent", { resa: r.id, token: token })]);
-    if (d.error === "non-configure") {
+    const [Stripe, d0] = await Promise.all([loadStripe(), payApi("intent", { resa: r.id, token: token, moyen: "card" })]);
+    if (d0.error === "non-configure") {
       paye = true;
       fermer();
       memoPaiement(r);
       location.href = lienStripe(r);
       return;
     }
-    if (d.deja) {
-      await enregistrerCarte(r, d.pi, d.montant);
+    if (d0.deja) {
+      await enregistrerCarte(r, d0.pi, d0.montant);
       succes();
       return;
     }
-    if (!d.clientSecret) throw new Error(d.error || "serveur");
-    const stripe = Stripe(d.pk, { locale: "fr" });
-    const elements = stripe.elements({
-      clientSecret: d.clientSecret,
-      appearance: {
-        theme: "stripe",
-        variables: { colorPrimary: "#101010", colorText: "#101010", borderRadius: "12px", fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", spacingUnit: "4px" },
-      },
-    });
-    const el = elements.create("payment", { layout: "tabs" });
-    q(".pm-el").innerHTML = "";
-    el.mount(q(".pm-el"));
-    el.on("ready", () => (bouton.disabled = false));
-    bouton.onclick = async () => {
-      bouton.disabled = true;
-      bouton.textContent = "Paiement en cours…";
-      q(".pm-err").textContent = "";
-      memoPaiement(r);
-      const res = await stripe.confirmPayment({
-        elements: elements,
-        redirect: "if_required",
-        confirmParams: { return_url: location.origin + location.pathname + "?retour=carte" },
-      });
-      if (res.error) {
-        q(".pm-err").textContent = res.error.message || "Le paiement n’a pas abouti.";
-        bouton.disabled = false;
-        bouton.textContent = "Payer " + eur(r.montant);
-        return;
-      }
-      const pi = res.paymentIntent;
+    if (!d0.clientSecret) throw new Error(d0.error || "serveur");
+    const stripe = Stripe(d0.pk, { locale: "fr" });
+    const cents = Math.round(d0.montant * 100);
+    const dispo = d0.dispo || ["card"],
+      confs = d0.confs || {};
+    let cur = { moyen: d0.moyen || "card", cs: d0.clientSecret, conf: d0.conf },
+      els = null,
+      elem = null,
+      choisi = null,
+      seq = 0;
+    const fini = async (pi) => {
       if (pi && (pi.status === "succeeded" || pi.status === "processing")) {
+        bouton.hidden = false;
+        bouton.disabled = true;
         bouton.textContent = "Vérification…";
         await enregistrerCarte(r, pi.id, r.montant);
         succes();
       }
     };
+    const choisir = async (mo) => {
+      if (choisi === mo.k) return;
+      choisi = mo.k;
+      const n = ++seq;
+      row.querySelectorAll(".pmc").forEach((c) => {
+        const on = c.dataset.k === mo.k;
+        c.classList.toggle("on", on);
+        c.setAttribute("aria-selected", on ? "true" : "false");
+        if (on) c.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+      });
+      erreur("");
+      q(".pm-info").textContent = mo.info || (mo.ece ? "Touche le bouton " + mo.nom + " ci-dessous pour payer " + eur(r.montant) + "." : "");
+      bouton.hidden = !!mo.ece;
+      bouton.disabled = true;
+      texteBouton();
+      try {
+        elem && elem.destroy();
+      } catch (e) {}
+      elem = null;
+      els = null;
+      q(".pm-el").innerHTML = '<p class="pm-load">Chargement…</p>';
+      try {
+        if (cur.moyen !== mo.conf) {
+          const d = await payApi("intent", { resa: r.id, token: await api.jeton(), moyen: mo.conf });
+          if (n !== seq) return;
+          if (d.deja) {
+            await enregistrerCarte(r, d.pi, d.montant);
+            succes();
+            return;
+          }
+          if (!d.clientSecret || d.moyen !== mo.conf) throw new Error("moyen");
+          cur = { moyen: d.moyen, cs: d.clientSecret, conf: d.conf };
+        }
+        els = stripe.elements({ mode: "payment", amount: cents, currency: "eur", paymentMethodConfiguration: cur.conf, appearance: PAY_APPARENCE });
+        q(".pm-el").innerHTML = "";
+        if (mo.ece) {
+          const pm = { applePay: "never", googlePay: "never", link: "never", paypal: "never", amazonPay: "never", klarna: "never" };
+          pm[mo.ece] = "always";
+          const ece = els.create("expressCheckout", { paymentMethods: pm, buttonHeight: 50, buttonType: { applePay: "plain", googlePay: "plain" } });
+          const elsIci = els;
+          ece.on("ready", (e) => {
+            if (n === seq && !(e && e.availablePaymentMethods && e.availablePaymentMethods[mo.ece])) erreur(mo.nom + " n’est pas disponible sur cet appareil. Choisis un autre moyen.");
+          });
+          ece.on("confirm", async (ev) => {
+            erreur("");
+            memoPaiement(r);
+            const sub = await elsIci.submit();
+            if (sub.error) {
+              erreur(sub.error.message);
+              return;
+            }
+            const res = await stripe.confirmPayment({ elements: elsIci, clientSecret: cur.cs, redirect: "if_required", confirmParams: { return_url: RET } });
+            if (res.error) {
+              try {
+                ev.paymentFailed({ reason: "fail" });
+              } catch (e) {}
+              erreur(res.error.message || "Le paiement n’a pas abouti.");
+              return;
+            }
+            await fini(res.paymentIntent);
+          });
+          ece.mount(q(".pm-el"));
+          elem = ece;
+        } else {
+          const u = api.user && api.user();
+          const pe = els.create("payment", {
+            layout: "tabs",
+            wallets: { applePay: "never", googlePay: "never" },
+            defaultValues: u && u.email ? { billingDetails: { email: u.email } } : undefined,
+          });
+          pe.on("ready", () => {
+            if (n === seq) bouton.disabled = false;
+          });
+          pe.mount(q(".pm-el"));
+          elem = pe;
+        }
+      } catch (e) {
+        if (n !== seq) return;
+        choisi = null;
+        q(".pm-el").innerHTML = "";
+        erreur(mo.nom + " n’est pas disponible pour le moment. Choisis un autre moyen de paiement.");
+      }
+    };
+    bouton.onclick = async () => {
+      if (!els) return;
+      const elsIci = els;
+      bouton.disabled = true;
+      bouton.textContent = "Paiement en cours…";
+      erreur("");
+      memoPaiement(r);
+      const sub = await elsIci.submit();
+      if (sub.error) {
+        erreur(sub.error.message);
+        bouton.disabled = false;
+        texteBouton();
+        return;
+      }
+      const res = await stripe.confirmPayment({ elements: elsIci, clientSecret: cur.cs, redirect: "if_required", confirmParams: { return_url: RET } });
+      if (res.error) {
+        erreur(res.error.message || "Le paiement n’a pas abouti.");
+        bouton.disabled = false;
+        texteBouton();
+        return;
+      }
+      await fini(res.paymentIntent);
+    };
+    // la liste des moyens (Apple Pay / Google Pay ajoutés dès qu'on sait que l'appareil les a)
+    const ajouterPuce = (mo) => {
+      const c = document.createElement("button");
+      c.type = "button";
+      c.className = "pmc";
+      c.dataset.k = mo.k;
+      c.setAttribute("role", "tab");
+      c.setAttribute("aria-selected", "false");
+      c.innerHTML = '<span class="pmc-i">' + mo.ic + "</span><span></span>";
+      c.lastChild.textContent = mo.nom;
+      c.onclick = () => choisir(mo);
+      const apres = [...row.children].filter((x) => MOYENS_PAY.findIndex((y) => y.k === x.dataset.k) < MOYENS_PAY.indexOf(mo)).pop();
+      if (apres) apres.after(c);
+      else row.prepend(c);
+      majFleches();
+    };
+    MOYENS_PAY.filter((mo) => !mo.ece && dispo.includes(mo.conf)).forEach(ajouterPuce);
+    choisir(MOYENS_PAY[0]);
+    if (confs.wallet)
+      sonderWallets(stripe, confs.wallet, cents).then((w) => {
+        if (!document.body.contains(m) || paye) return;
+        MOYENS_PAY.filter((mo) => mo.ece && w[mo.ece]).forEach(ajouterPuce);
+      });
+    setTimeout(majFleches, 50);
   } catch (e) {
     q(".pm-el").innerHTML = "";
-    q(".pm-err").textContent =
+    erreur(
       e && e.message === "statut"
         ? "Cette réservation ne peut plus être payée."
-        : "Le paiement par carte n’est pas disponible pour le moment. Réessaie un peu plus tard depuis « Mon compte ».";
+        : "Le paiement en ligne n’est pas disponible pour le moment. Réessaie un peu plus tard depuis « Mon compte ».",
+    );
   }
 }
 /* « payé par carte » : statut vérifié par le serveur auprès de Stripe */
@@ -5263,8 +5482,8 @@ async function annulerCarte(id, r) {
     ? await confirmJ2(
         "Annuler ta réservation ?",
         [
-          "Tu as payé " + eur(m) + " par carte.",
-          "Si tu annules, tu seras remboursé automatiquement de " + eur(rb) + " (" + eur(m) + " − 0,50 € de frais d’annulation). Le remboursement arrive sur ta carte sous 5 à 10 jours.",
+          "Tu as payé " + eur(m) + " en ligne.",
+          "Si tu annules, tu seras remboursé automatiquement de " + eur(rb) + " (" + eur(m) + " − 0,50 € de frais d’annulation). Le remboursement arrive sur le moyen de paiement utilisé sous 5 à 10 jours.",
           "Es-tu sûr de vouloir annuler ?",
         ],
         "Oui, annuler",
@@ -5293,7 +5512,7 @@ async function annulerCarte(id, r) {
   PAYES.t = 0;
   toastJ2(
     d.rembourse
-      ? "Réservation annulée ✅ " + eur(d.montant) + " vont être remboursés sur ta carte (sous 5 à 10 jours). Un e-mail de confirmation t’a été envoyé."
+      ? "Réservation annulée ✅ " + eur(d.montant) + " vont être remboursés sur ton moyen de paiement (sous 5 à 10 jours). Un e-mail de confirmation t’a été envoyé."
       : "Réservation annulée ✅ Ton remboursement est en cours de traitement.",
   );
   await load();
