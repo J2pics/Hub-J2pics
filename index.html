@@ -2330,7 +2330,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
       <div class="card" style="margin-top:16px">
         <h3>Réservations à traiter</h3>
         <div class="adm-pay-tools"><button type="button" id="notif-btn" class="btn ghost notif-btn" onclick="activerNotifs()" hidden>🔔 Être prévenu des paiements sur cet appareil</button></div>
-        <p class="dim" style="font-size:.84rem;margin:4px 0 10px">Accepte ou refuse selon ta disponibilité. Si tu refuses ou annules une réservation payée par carte, le client est remboursé en totalité automatiquement. Une réservation non acceptée est annulée dès la veille du shooting. Quand le paiement est reçu, coche « Payé », colle le lien des photos (https://…) et enregistre : le client le voit dans son compte.</p>
+        <p class="dim" style="font-size:.84rem;margin:4px 0 10px">Accepte ou refuse selon ta disponibilité. Si tu refuses, annules, ou n’acceptes pas à temps, la date passe « Non dispo » sur le calendrier (tu peux la débloquer plus bas). Une réservation payée par carte est alors remboursée en totalité automatiquement. Une réservation non acceptée est annulée dès la veille du shooting. Quand le paiement est reçu, coche « Payé », colle le lien des photos (https://…) et enregistre : le client le voit dans son compte.</p>
         <div id="adm-l"></div>
       </div>
     </div>
@@ -2836,15 +2836,30 @@ function mailClient(to, sub, body) {
 }
 
 /* Retire une demande (refus ou annulation par l'admin) : elle disparaît des deux comptes */
+/* date retirée par J2pics_ (refus, annulation, demande expirée) : elle passe « Non dispo » sur le calendrier */
+async function bloquerDateRetiree(d) {
+  if (!d || !api.bloquer || !(api.isOwner && api.isOwner())) return false;
+  try {
+    await api.bloquer([d]);
+  } catch (e) {
+    return false;
+  }
+  try {
+    if (typeof blLoad === "function" && blY !== null) blLoad();
+    if (typeof renderBlocages === "function") renderBlocages();
+  } catch (e) {}
+  return true;
+}
 async function adminRemove(r, sub, body, dejaConfirme) {
   if (!dejaConfirme && r.pay === "lien" && typeof adminRetirerCarte === "function" && typeof PAY !== "undefined" && PAY.api) return adminRetirerCarte(r, sub, body);
-  if (!dejaConfirme && !confirm("Retirer cette demande ? Elle disparaîtra de ton espace et de celui du client, et la date sera libérée.")) return;
+  if (!dejaConfirme && !confirm("Retirer cette demande ? Elle disparaîtra de ton espace et de celui du client, et la date passera « Non dispo » sur le calendrier.")) return;
   try {
     await api.cancel(r.id, r);
   } catch (e) {
     alert("Suppression impossible, réessaie.");
     return;
   }
+  await bloquerDateRetiree(r.date);
   mailClient(r.email, sub, body);
   await renderAdmin();
   await renderMine();
@@ -3099,6 +3114,7 @@ async function renderAdmin() {
         try {
           await api.expire(r.id);
           r.statut = "expiree";
+          await bloquerDateRetiree(r.date);
           // le client est prévenu avec le bouton « Prévenir le client » (un e-mail ouvert tout seul serait bloqué)
         } catch (e) {}
       }
@@ -5187,12 +5203,12 @@ async function adminRetirerCarte(r, sub, body) {
         "Retirer cette réservation ?",
         [
           (r.nom || "Le client") + " a payé " + eur(m) + " par carte.",
-          "Il sera remboursé en totalité (" + eur(m) + ") automatiquement et prévenu par e-mail. La date sera libérée.",
+          "Il sera remboursé en totalité (" + eur(m) + ") automatiquement et prévenu par e-mail. La date passera « Non dispo » sur le calendrier.",
         ],
         "Oui, retirer et rembourser",
         "Non",
       )
-    : confirm("Retirer cette demande ? Elle disparaîtra de ton espace et de celui du client, et la date sera libérée.");
+    : confirm("Retirer cette demande ? Elle disparaîtra de ton espace et de celui du client, et la date passera « Non dispo » sur le calendrier.");
   if (!ok) return;
   let d = null;
   try {
@@ -5204,6 +5220,7 @@ async function adminRetirerCarte(r, sub, body) {
     return;
   }
   if (d.paye === false) return adminRemove(r, sub, body, true);
+  await bloquerDateRetiree(r.date);
   PAYES.t = 0;
   toastJ2(
     d.rembourse
