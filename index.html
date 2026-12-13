@@ -1950,6 +1950,14 @@ html.pm-open{overflow:hidden}
 .pm-fin{width:100%;margin-top:8px}
 @keyframes pmIn{from{opacity:0}to{opacity:1}}
 </style>
+<style>
+/* ===== v20 : paiement sur le site ===== */
+.adm-pay-tools{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.adm-pay-tools .notif-btn{margin:0}
+.stripe-btn.wait{opacity:.6;pointer-events:none}
+.pm-test{margin:-8px 0 14px;padding:8px 10px;border-radius:10px;background:#fff4d6;color:#7a5200;font-size:.8rem;font-weight:600}
+.pm-load{color:var(--dim);font-size:.9rem;margin:8px 0}
+</style>
 </head>
 <body>
 <div id="bgw"><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div></div>
@@ -2288,7 +2296,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
       </div>
       <div class="card" style="margin-top:16px">
         <h3>Réservations à traiter</h3>
-        <button type="button" id="notif-btn" class="btn ghost notif-btn" onclick="activerNotifs()" hidden>🔔 Être prévenu des paiements sur cet appareil</button>
+        <div class="adm-pay-tools"><button type="button" id="notif-btn" class="btn ghost notif-btn" onclick="activerNotifs()" hidden>🔔 Être prévenu des paiements sur cet appareil</button><button type="button" class="btn ghost notif-btn" onclick="testerPaiement()">🧪 Tester le paiement par carte</button></div>
         <p class="dim" style="font-size:.84rem;margin:4px 0 10px">Accepte ou refuse selon ta disponibilité. Une réservation non acceptée est annulée dès la veille du shooting. Quand le paiement est reçu, coche « Payé », colle le lien des photos (https://…) et enregistre : le client le voit dans son compte.</p>
         <div id="adm-l"></div>
       </div>
@@ -3031,6 +3039,7 @@ async function renderAdmin() {
   $("adm").hidden = !o;
   if (!o) return;
   ecouterPaiementsAdmin();
+  if (window.surveillerPaiementsServeur) surveillerPaiementsServeur();
   renderBlocages();
   blLoad();
   await purgeVieilles();
@@ -3057,7 +3066,8 @@ async function renderAdmin() {
     }
   }
   const livs = await Promise.all(L.map((r) => api.livraison(r.id).catch(() => null)));
-  const cartes = await Promise.all(L.map((r) => (api.paiement ? api.paiement(r.id).catch(() => null) : null)));
+  const PS = window.payesServeur ? await payesServeur().catch(() => null) : null;
+  const cartes = await Promise.all(L.map((r) => (PS && PS[r.id] ? PS[r.id] : api.paiement ? api.paiement(r.id).catch(() => null) : null)));
   L.forEach((r, k) => (r._carte = cartes[k]));
   if (run !== adminRun) return;
   box.innerHTML = "";
@@ -3196,8 +3206,12 @@ async function renderAdmin() {
     if (r._carte) {
       const c = document.createElement("div");
       c.className = "carte-ok";
-      const quand = r._carte.t && r._carte.t.toDate ? r._carte.t.toDate().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "";
-      c.textContent = "💳 Payé par carte (Stripe)" + (r._carte.montant ? " · " + r._carte.montant + " €" : "") + (quand ? " · " + quand : "") + " — vérifie dans Stripe, puis colle le lien des photos.";
+      const tt = r._carte.t,
+        dd = tt && tt.toDate ? tt.toDate() : typeof tt === "number" ? new Date(tt) : null,
+        quand = dd ? dd.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "";
+      c.textContent =
+        "💳 Payé par carte" + (r._carte.montant ? " · " + r._carte.montant + " €" : "") + (quand ? " · " + quand : "") +
+        (r._carte.ref ? " — vérifié par Stripe ✓ Colle le lien des photos et enregistre." : " — vérifie dans Stripe, puis colle le lien des photos.");
       pay.appendChild(c);
       if (!liv.paye && !liv.lien) cb.checked = true;
     }
@@ -3957,7 +3971,8 @@ async function renderMine() {
   // on ne garde que le dernier rendu : évite les réservations affichées en double
   const rib = L.length ? await api.rib() : null;
   const livs = await Promise.all(L.map((r) => api.livraison(r.id).catch(() => null)));
-  const cartes = await Promise.all(L.map((r) => (api.paiement ? api.paiement(r.id).catch(() => null) : null)));
+  const PS = window.payesServeur ? await payesServeur().catch(() => null) : null;
+  const cartes = await Promise.all(L.map((r) => (PS && PS[r.id] ? PS[r.id] : api.paiement ? api.paiement(r.id).catch(() => null) : null)));
   L.forEach((r, k) => (r._carte = cartes[k]));
   if (run !== mineRun) return;
   MY = new Set(L.map((r) => r.id));
@@ -4225,7 +4240,7 @@ function payPanel(r, past, liv, rib) {
     }
     add(
       r.montant > 0
-        ? (window.payOnSite && payOnSite() ? "Carte bancaire : clique sur le bouton et paie " + r.montant + " € directement ici." : "Carte bancaire : clique sur le bouton, le prix de ta formule (" + r.montant + " €) est déjà rempli sur la page de paiement sécurisée Stripe.")
+        ? "Carte bancaire : clique sur le bouton pour payer " + r.montant + " € (le prix de ta formule)."
         : "Carte bancaire : je t’indique le prix après le shooting, puis tu paies avec ce bouton (page sécurisée Stripe).",
     );
     const u = api.user && api.user();
@@ -4239,21 +4254,24 @@ function payPanel(r, past, liv, rib) {
       (r.montant > 0 ? "&prefilled_amount=" + r.montant * 100 : "") +
       (u && u.email ? "&prefilled_email=" + encodeURIComponent(u.email) : "") +
       "&locale=fr";
-    a.onclick = (e) => {
-      if (window.payOnSite && payOnSite() && r.montant > 0) {
-        e.preventDefault();
-        ouvrirPaiement(r);
-        return;
+    a.onclick = async (e) => {
+      if (!(r.montant > 0) || !window.PAY || !PAY.api) return memoPaiement(r);
+      e.preventDefault();
+      if (PAYREADY === null) {
+        a.classList.add("wait");
+        await Promise.race([verifierPaiementSite(), new Promise((ok) => setTimeout(ok, 5000))]);
+        a.classList.remove("wait");
       }
-      try {
-        localStorage.setItem("j2stripe", JSON.stringify({ id: r.id, montant: r.montant || 0, t: Date.now() }));
-      } catch (e2) {}
+      if (payOnSite()) return ouvrirPaiement(r);
+      memoPaiement(r);
+      location.href = a.href;
     };
+    if (window.verifierPaiementSite) verifierPaiementSite();
     a.innerHTML =
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
     a.append(r.montant > 0 ? "Payer " + r.montant + " € par carte" : "Payer par carte");
     p.appendChild(a);
-    add(window.payOnSite && payOnSite() ? "🔒 Tu paies ici, sur le site : paiement chiffré par Stripe, je ne vois jamais ta carte." : "🔒 Paiement sécurisé par Stripe : je ne vois jamais ta carte. Après le paiement, tu reviens ici automatiquement.", "dim");
+    add("🔒 Paiement sécurisé et chiffré par Stripe : je ne vois jamais ta carte.", "dim");
     return p;
   }
   if (r.pay === "lien") {
@@ -4747,11 +4765,32 @@ p.forEach(function(x){var s=document.createElement('span');s.textContent=x.trim(
 
 <script>
 /* ===== Paiement par carte : sur le site (Stripe Elements) + suivi en direct pour l'admin ===== */
-const PAY = { api: "", pk: "", pkTest: "" };
-if (/[?&]stripe=test\b/.test(location.search)) try { sessionStorage.setItem("j2stripeTest", "1"); } catch (e) {}
-const payTest = (() => { try { return sessionStorage.getItem("j2stripeTest") === "1"; } catch (e) { return false; } })();
+const PAY = { api: "https://script.google.com/macros/s/AKfycbyIlRb_9UKcxPy2tnni2jcL5QN6ART9psWwJEhS20arhRJ0-LooEsf6X-PLcVrR9xC7/exec" };
+if (/[?&]stripe=test\b/.test(location.search))
+  try {
+    sessionStorage.setItem("j2stripeTest", "1");
+  } catch (e) {}
+let payTest = (() => {
+  try {
+    return sessionStorage.getItem("j2stripeTest") === "1";
+  } catch (e) {
+    return false;
+  }
+})();
+let PAYREADY = null,
+  payPing = null;
 function payOnSite() {
-  return !!(PAY.api && (payTest ? PAY.pkTest : PAY.pk));
+  return !!PAY.api && PAYREADY === true;
+}
+function verifierPaiementSite() {
+  if (!PAY.api) return Promise.resolve(false);
+  if (PAYREADY !== null) return Promise.resolve(PAYREADY);
+  if (!payPing)
+    payPing = payApi("ping", {})
+      .then((d) => (PAYREADY = !!(d && d.pret)))
+      .catch(() => (PAYREADY = false))
+      .finally(() => (payPing = null));
+  return payPing;
 }
 function toastJ2(t) {
   const d = document.createElement("div");
@@ -4779,38 +4818,70 @@ function loadStripe() {
   return stripeJs;
 }
 async function payApi(action, data) {
-  const token = await api.jeton();
   const r = await fetch(PAY.api, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action, token, test: payTest, ...data }),
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({ action: action, test: payTest }, data || {})),
   });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || "serveur");
-  return j;
+  return r.json();
 }
-async function enregistrerCarte(r, piId, montant) {
-  try {
-    await api.declarerCarte(r.id, piId, montant);
-  } catch (e) {}
-  const u = api.user ? api.user() : null;
-  await notify(
-    "💳 Paiement par carte reçu – " + r.date,
-    `Réservation du ${r.date}\nMontant : ${montant} €\nCompte : ${u ? u.email : "?"}\nPaiement Stripe : ${piId}${payTest ? " (TEST)" : ""}\n\nC'est payé : colle le lien des photos dans ton espace admin (page Compte).`,
+function lienStripe(r) {
+  const u = api.user && api.user();
+  return (
+    STRIPE.lien +
+    (STRIPE.lien.includes("?") ? "&" : "?") +
+    "client_reference_id=" + encodeURIComponent(String(r.id).replace(/[^A-Za-z0-9_-]/g, "_")) +
+    (r.montant > 0 ? "&prefilled_amount=" + r.montant * 100 : "") +
+    (u && u.email ? "&prefilled_email=" + encodeURIComponent(u.email) : "") +
+    "&locale=fr"
   );
+}
+function memoPaiement(r) {
+  try {
+    localStorage.setItem("j2stripe", JSON.stringify({ id: r.id, montant: r.montant || 0, t: Date.now() }));
+  } catch (e) {}
+}
+/* après un paiement : le serveur vérifie chez Stripe et prévient J2pics_ par e-mail, puis on l'inscrit sur la réservation */
+async function enregistrerCarte(r, ref, montant) {
+  const essai = /^TEST-/.test(r.id);
+  let v = null;
+  if (PAY.api)
+    try {
+      let token;
+      try {
+        token = await api.jeton();
+      } catch (e) {}
+      v = await payApi("check", { resa: r.id, ref: ref, token: token, mail: payTest || essai ? true : undefined, test: payTest || essai });
+      PAYES.t = 0;
+    } catch (e) {}
+  if (v && v.ok === false) return v;
+  if (essai) return v;
+  try {
+    await api.declarerCarte(r.id, ref, montant || (v && v.montant) || 0);
+  } catch (e) {}
+  if (!v || !v.ok) {
+    const u = api.user ? api.user() : null;
+    await notify(
+      "💳 Paiement par carte reçu – " + r.date,
+      `Réservation du ${r.date}\nMontant : ${montant ? montant + " €" : "?"}\nCompte : ${u ? u.email : "?"}\nRéférence Stripe : ${ref}\n\nVérifie le paiement dans Stripe, puis dans ton espace admin (page Compte) : colle le lien des photos et enregistre.`,
+    );
+  }
   try {
     localStorage.setItem("j2pay_" + r.id, "1");
     localStorage.removeItem("j2stripe");
   } catch (e) {}
+  return v || { ok: true };
 }
 async function ouvrirPaiement(r) {
+  const essai = /^TEST-/.test(r.id),
+    test = payTest || essai;
   const m = document.createElement("div");
   m.className = "pm";
   m.setAttribute("role", "dialog");
   m.setAttribute("aria-modal", "true");
   m.setAttribute("aria-label", "Paiement par carte");
   m.innerHTML =
-    '<div class="pm-box"><button type="button" class="pm-x" aria-label="Fermer">×</button><p class="pm-k">Paiement sécurisé</p><p class="pm-t"></p><p class="pm-d"></p><div class="pm-el"><p class="dim">Chargement…</p></div><p class="pm-err" role="alert"></p><button type="button" class="btn pm-go" disabled></button><p class="pm-s">🔒 Paiement chiffré par Stripe. Je ne vois jamais ta carte.</p></div>';
+    '<div class="pm-box"><button type="button" class="pm-x" aria-label="Fermer">×</button><p class="pm-k">Paiement sécurisé</p><p class="pm-t"></p><p class="pm-d"></p><p class="pm-test" hidden></p><div class="pm-el"><p class="pm-load">Chargement du paiement…</p></div><p class="pm-err" role="alert"></p><button type="button" class="btn pm-go" disabled></button><p class="pm-s">🔒 Paiement chiffré par Stripe. Je ne vois jamais ta carte.</p></div>';
   document.body.appendChild(m);
   document.documentElement.classList.add("pm-open");
   const q = (c) => m.querySelector(c);
@@ -4823,16 +4894,45 @@ async function ouvrirPaiement(r) {
     if (e.target === m) fermer();
   });
   q(".pm-t").textContent = r.montant + " €";
-  q(".pm-d").textContent =
-    "Réservation du " + dateFR(r.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + (payTest ? " • MODE TEST" : "");
+  q(".pm-d").textContent = (essai ? "Essai du paiement" : "Réservation du " + dateFR(r.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+  if (test) {
+    const t = q(".pm-test");
+    t.hidden = false;
+    t.textContent = "MODE TEST : aucun vrai paiement. Carte 4242 4242 4242 4242, date future, CVC 123.";
+  }
   const go = q(".pm-go");
   go.textContent = "Payer " + r.montant + " €";
+  const succes = () => {
+    q(".pm-box").innerHTML =
+      '<p class="pm-ok">✅</p><p class="pm-t">Paiement reçu, merci&nbsp;!</p><p class="pm-d"></p><button type="button" class="btn pm-fin">Fermer</button>';
+    q(".pm-d").textContent = essai ? "Le test a marché : tu vas recevoir l’e-mail « [TEST] Paiement reçu »." : "Je prépare tes photos : le lien arrivera dans ta réservation.";
+    q(".pm-fin").onclick = fermer;
+    try {
+      if (!essai) renderMine();
+    } catch (e) {}
+  };
   try {
-    const [Stripe, d] = await Promise.all([loadStripe(), payApi("intent", { resa: r.id })]);
-    const stripe = Stripe(payTest ? PAY.pkTest : PAY.pk, { locale: "fr" });
+    const token = essai ? undefined : await api.jeton();
+    const [Stripe, d] = await Promise.all([loadStripe(), payApi("intent", { resa: r.id, montant: r.montant, token: token, test: test })]);
+    if (d.error === "non-configure" && !essai) {
+      fermer();
+      memoPaiement(r);
+      location.href = lienStripe(r);
+      return;
+    }
+    if (d.deja) {
+      await enregistrerCarte(r, d.pi, d.montant);
+      succes();
+      return;
+    }
+    if (!d.clientSecret) throw new Error(d.error || "serveur");
+    const stripe = Stripe(d.pk, { locale: "fr" });
     const elements = stripe.elements({
       clientSecret: d.clientSecret,
-      appearance: { theme: "stripe", variables: { colorPrimary: "#101010", borderRadius: "12px", fontFamily: "system-ui, sans-serif" } },
+      appearance: {
+        theme: "stripe",
+        variables: { colorPrimary: "#101010", colorText: "#101010", borderRadius: "12px", fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", spacingUnit: "4px" },
+      },
     });
     const el = elements.create("payment", { layout: "tabs" });
     q(".pm-el").innerHTML = "";
@@ -4842,11 +4942,9 @@ async function ouvrirPaiement(r) {
       go.disabled = true;
       go.textContent = "Paiement en cours…";
       q(".pm-err").textContent = "";
-      try {
-        localStorage.setItem("j2stripe", JSON.stringify({ id: r.id, montant: r.montant, t: Date.now() }));
-      } catch (e) {}
+      memoPaiement(r);
       const res = await stripe.confirmPayment({
-        elements,
+        elements: elements,
         redirect: "if_required",
         confirmParams: { return_url: location.origin + location.pathname + "?retour=carte" },
       });
@@ -4858,13 +4956,9 @@ async function ouvrirPaiement(r) {
       }
       const pi = res.paymentIntent;
       if (pi && (pi.status === "succeeded" || pi.status === "processing")) {
+        go.textContent = "Vérification…";
         await enregistrerCarte(r, pi.id, r.montant);
-        q(".pm-box").innerHTML =
-          '<p class="pm-ok">✅</p><p class="pm-t">Paiement reçu, merci&nbsp;!</p><p class="pm-d">Je prépare tes photos : le lien arrivera dans ta réservation.</p><button type="button" class="btn pm-fin">Fermer</button>';
-        q(".pm-fin").onclick = fermer;
-        try {
-          renderMine();
-        } catch (e) {}
+        succes();
       }
     };
   } catch (e) {
@@ -4874,6 +4968,60 @@ async function ouvrirPaiement(r) {
         ? "Ta réservation doit d’abord être acceptée."
         : "Le paiement par carte n’est pas disponible pour le moment. Réessaie un peu plus tard ou paie en espèces.";
   }
+}
+/* « payé par carte » : statut vérifié par le serveur auprès de Stripe (Firestore en secours) */
+let PAYES = { t: 0, data: null, cle: "", req: null };
+async function payesServeur() {
+  if (!PAY.api || !api.user || !api.user()) return null;
+  const admin = !!(api.isOwner && api.isOwner()),
+    cle = (admin ? "admin:" : "mes:") + (api.user().email || "") + (payTest ? ":test" : "");
+  if (PAYES.data && PAYES.cle === cle && Date.now() - PAYES.t < 30000) return PAYES.data;
+  if (!PAYES.req) {
+    PAYES.req = (async () => {
+      try {
+        const d = await payApi(admin ? "admin" : "mes", { token: await api.jeton(), test: payTest });
+        if (d && d.ok) PAYES = { t: Date.now(), data: d.payes || {}, cle: cle, req: null };
+      } catch (e) {}
+      PAYES.req = null;
+      return PAYES.cle === cle ? PAYES.data : null;
+    })();
+  }
+  return Promise.race([PAYES.req, new Promise((ok) => setTimeout(() => ok(PAYES.cle === cle ? PAYES.data : null), 4500))]);
+}
+let payesVus = null;
+function surveillerPaiementsServeur() {
+  if (surveillerPaiementsServeur.on || !PAY.api) return;
+  surveillerPaiementsServeur.on = true;
+  const tour = async () => {
+    const adm = document.getElementById("adm");
+    if (!adm || adm.hidden || !api.isOwner || !api.isOwner()) return;
+    PAYES.t = 0;
+    const d = await payesServeur();
+    if (!d) return;
+    const ids = Object.keys(d);
+    if (payesVus) {
+      const nv = ids.filter((id) => !payesVus.has(id) && !/^TEST-/.test(id));
+      nv.forEach((id) => {
+        const txt = "💳 Paiement reçu : " + (d[id].montant ? d[id].montant + " € • " : "") + "réservation du " + dateFR(id.slice(0, 10), { day: "numeric", month: "long" });
+        toastJ2(txt);
+        if ("Notification" in window && Notification.permission === "granted")
+          try {
+            new Notification("J2pics_ • Paiement reçu", { body: txt.replace("💳 ", ""), icon: "icon.png" });
+          } catch (e) {}
+      });
+      if (nv.length) renderAdmin();
+    }
+    payesVus = new Set(ids);
+  };
+  tour();
+  setInterval(tour, 45000);
+}
+/* admin : tester tout le parcours en mode test (1 €, aucun vrai paiement) */
+function testerPaiement() {
+  payTest = true;
+  const d = new Date(),
+    iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  ouvrirPaiement({ id: "TEST-" + Date.now().toString(36), date: iso, montant: 1 });
 }
 /* admin : nouveaux paiements en direct */
 let paieEcoute = null;
@@ -4935,20 +5083,15 @@ async function activerNotifs() {
     if (++n > 240) return clearInterval(tick);
     if (typeof live === "undefined" || !live || !api.user || !api.user() || !api.declarerCarte) return;
     clearInterval(tick);
-    const u = api.user(),
-      dt = String(p.id).slice(0, 10);
-    try {
-      await api.declarerCarte(p.id, p.session, p.montant || 0);
-    } catch (e) {}
-    await notify(
-      "💳 Paiement par carte reçu – " + dt,
-      `Réservation du ${dt}\nMontant : ${p.montant ? p.montant + " €" : "?"}\nCompte : ${u.email}\nSession Stripe : ${p.session}\n\nVérifie le paiement dans Stripe, puis dans ton espace admin (page Compte) : colle le lien des photos et enregistre.`,
-    );
-    try {
-      localStorage.setItem("j2pay_" + p.id, "1");
-      localStorage.removeItem("j2stripe");
-    } catch (e) {}
-    toast("Merci ! Ton paiement par carte est bien reçu ✅ Le lien de tes photos arrivera dans ta réservation.");
+    const v = await enregistrerCarte({ id: p.id, date: String(p.id).slice(0, 10) }, p.session, p.montant || 0);
+    if (v && v.ok === false) {
+      try {
+        localStorage.removeItem("j2stripe");
+      } catch (e) {}
+      toast("Le paiement n’a pas été validé. Tu peux réessayer depuis ta réservation.");
+      return;
+    }
+    toast(/^TEST-/.test(p.id) ? "Test réussi ✅ Regarde tes e-mails." : "Merci ! Ton paiement par carte est bien reçu ✅ Le lien de tes photos arrivera dans ta réservation.");
     try {
       go("compte");
       renderMine();
