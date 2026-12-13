@@ -1857,6 +1857,53 @@ details{border-color:var(--line)}
 }
 
 </style>
+
+<style>
+/* ===== v16 : compte client — réservations simples + mes photos ===== */
+.mph-card{background:var(--surf);border-radius:var(--r);padding:22px;box-shadow:0 6px 30px rgba(0,0,0,.04)}
+.mph-merci{padding-bottom:18px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.mph-big{font-family:var(--f-serif);font-size:2.1rem;line-height:1.05;margin:0 0 6px;color:var(--ink)}
+.mph-merci .dim{margin:0 0 14px;font-size:.92rem}
+.mph-av{padding:10px 16px;font-size:.85rem}
+.mph-vide{font-size:.9rem;margin:0}
+.mph-l{display:grid;gap:10px}
+.mph-l:empty{display:none}
+.mph-i{display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:18px;background:var(--bg);color:var(--ink);text-decoration:none;transition:transform .2s ease,background .2s ease,color .2s ease}
+.mph-i:hover,.mph-i:focus-visible{transform:translateY(-2px);background:var(--ink);color:var(--on-acc)}
+.mph-ic{width:44px;height:44px;border-radius:13px;background:var(--ink);color:var(--on-acc);display:grid;place-items:center;flex:none;transition:background .2s,color .2s}
+.mph-i:hover .mph-ic,.mph-i:focus-visible .mph-ic{background:var(--on-acc);color:var(--ink)}
+.mph-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mph-tx b{font-weight:700;font-size:.97rem}
+.mph-tx small{color:var(--dim);font-size:.8rem}
+.mph-i:hover small,.mph-i:focus-visible small{color:inherit;opacity:.7}
+.mph-go{font-weight:700;font-size:.85rem;white-space:nowrap}
+#minel2{display:grid;gap:10px}
+.rs{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;background:var(--surf);border-radius:20px;padding:12px 14px;box-shadow:0 6px 30px rgba(0,0,0,.04)}
+.rs-cal{width:52px;height:56px;border-radius:14px;border:1px solid var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.rs-cal b{font-size:1.35rem;font-weight:800}
+.rs-cal span{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-top:4px}
+.rs-t{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.rs-t b{font-weight:700;font-size:.97rem}
+.rs-st{font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(221,162,16,.14);color:#8a6200}
+.rs-st.acceptee{background:rgba(60,140,60,.12);color:#2c6a22}
+.rs-st.ok{background:var(--ink);color:var(--on-acc)}
+.rs-st.refusee{background:rgba(200,51,31,.1);color:var(--red)}
+.rs-st.expiree{background:var(--line);color:var(--dim)}
+.rs-a{display:flex;gap:8px}
+.rs-a .btn{padding:8px 14px;font-size:.8rem}
+.rs .rs-pay{grid-column:1/-1;border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 2px}
+.rs-pay summary{cursor:pointer;font-weight:700;font-size:.88rem;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.rs-pay summary::-webkit-details-marker{display:none}
+.rs-pay summary::after{content:"+";font-size:1.1rem;font-weight:500}
+.rs-pay[open] summary::after{content:"–"}
+.rs-pay .pay{margin:8px 0 0;padding:0;background:none;border:0}
+@media (max-width:520px){
+  .rs{grid-template-columns:auto 1fr}
+  .rs-a{grid-column:1/-1}.rs-a>*{flex:1;text-align:center}
+  .mph-big{font-size:1.8rem}
+  .mph-go{display:none}
+}
+</style>
 </head>
 <body>
 <div id="bgw"><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div></div>
@@ -2168,6 +2215,18 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
       <label for="m-tel">Téléphone</label><input id="m-tel" type="tel" inputmode="tel">
       <div id="m-msg" class="err" role="status"></div>
       <button class="btn" style="width:100%;margin-top:6px" type="button" onclick="saveProfil()">Enregistrer mes infos</button>
+    </div>
+    <div id="mph" class="mph" hidden>
+      <h2 class="bt" style="margin:30px 0 14px">Mes photos</h2>
+      <div class="mph-card">
+        <div id="mph-merci" class="mph-merci" hidden>
+          <p class="mph-big">Merci pour la confiance&nbsp;!</p>
+          <p class="dim">N’hésitez pas à me laisser un avis dans l’onglet Avis.</p>
+          <button type="button" class="btn ghost mph-av" onclick="go('avis')">Laisser un avis →</button>
+        </div>
+        <p id="mph-vide" class="dim mph-vide">Après le shooting, le lien de tes photos arrive ici : un lien pour chaque réservation.</p>
+        <div id="mph-l" class="mph-l"></div>
+      </div>
     </div>
     <h2 class="bt" style="margin:30px 0 14px">Mes réservations</h2>
     <div id="minel2"></div>
@@ -3028,7 +3087,7 @@ async function renderAdmin() {
             mailClient(
               r.email,
               "Tes photos J2pics_ sont prêtes",
-              `Salut ${r.nom || ""} !\n\nMerci pour ton paiement. Tes photos sont prêtes ici :\n${v2}\n\nTu retrouves aussi le lien dans ton compte J2pics_ (Mes réservations).\n\nBonne journée !`,
+              `Salut ${r.nom || ""} !\n\nMerci pour ton paiement. Tes photos sont prêtes ici :\n${v2}\n\nTu retrouves aussi le lien dans ton compte J2pics_ (Mes photos).\n\nMerci pour la confiance ! N’hésite pas à me laisser un avis dans l’onglet Avis du site.\n\nBonne journée !`,
             );
             setTimeout(() => renderAdmin(), 800);
           }
@@ -3773,7 +3832,9 @@ async function renderMine() {
   const livs = await Promise.all(L.map((r) => api.livraison(r.id).catch(() => null)));
   if (run !== mineRun) return;
   MY = new Set(L.map((r) => r.id));
+  const LVID = new Map(L.map((r, k) => [r.id, livs[k]]));
   L.sort((x, y) => x.date.localeCompare(y.date));
+  livs.splice(0, livs.length, ...L.map((r) => LVID.get(r.id)));
   const boxes = [$("minel"), $("minel2")];
   boxes.forEach((b) => (b.innerHTML = ""));
   if (!L.length) {
@@ -3787,6 +3848,7 @@ async function renderMine() {
           : "Aucune réservation pour le moment.";
       b.appendChild(p);
     });
+    renderMesPhotos([], []);
     return;
   }
   const owner = !!(live && api.isOwner && api.isOwner());
@@ -3796,8 +3858,10 @@ async function renderMine() {
   }
   L.forEach((r, k) => {
     if (owner && livs[k] && livs[k].paye && livs[k].lien) return;
-    boxes.forEach((b) => b.appendChild(buildRow(r, livs[k] || null, rib)));
+    $("minel").appendChild(buildRow(r, livs[k] || null, rib));
+    $("minel2").appendChild(simpleRow(r, livs[k] || null, rib));
   });
+  renderMesPhotos(owner ? [] : L, livs);
 }
 
 /* ===== Cartes de réservation (compte et admin) ===== */
@@ -3879,6 +3943,98 @@ function buildRow(r, liv, rib) {
   wrap.append(actions);
   if (st === "acceptee") wrap.append(payPanel(r, dt <= now, liv, rib));
   return wrap;
+}
+/* ===== Compte client : réservations simples + « Mes photos » ===== */
+const PAYOPEN = new Set();
+const livree = (liv) => !!(liv && liv.paye && /^https?:\/\//.test(liv.lien || ""));
+function dateFR(k, o) {
+  const [y, m, d] = k.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("fr-FR", o);
+}
+const ST_COURT = { attente: "En attente", acceptee: "Confirmée", refusee: "Refusée", expiree: "Annulée" };
+function simpleRow(r, liv, rib) {
+  const st = r.statut || "attente",
+    done = livree(liv);
+  const row = document.createElement("div");
+  row.className = "rs";
+  const cal = document.createElement("div");
+  cal.className = "rs-cal";
+  cal.setAttribute("aria-hidden", "true");
+  const cd = document.createElement("b"),
+    cm = document.createElement("span");
+  cd.textContent = dateFR(r.date, { day: "numeric" });
+  cm.textContent = dateFR(r.date, { month: "short" }).replace(".", "");
+  cal.append(cd, cm);
+  const t = document.createElement("div");
+  t.className = "rs-t";
+  const h = document.createElement("b");
+  h.textContent = "Réservation du " + dateFR(r.date, { weekday: "long", day: "numeric", month: "long" });
+  const s = document.createElement("span");
+  s.className = "rs-st " + (done ? "ok" : RESA_BADGE[st] || "attente");
+  s.textContent = done ? "📸 Photos livrées" : ST_COURT[st] || st;
+  t.append(h, s);
+  const a = document.createElement("div");
+  a.className = "rs-a";
+  if (done) {
+    const l = document.createElement("a");
+    l.className = "btn";
+    l.href = liv.lien;
+    l.target = "_blank";
+    l.rel = "noopener noreferrer";
+    l.textContent = "Voir mes photos";
+    a.append(l);
+  } else if (st !== "expiree" && st !== "refusee" && canCancel(r.date)) {
+    const x = document.createElement("button");
+    x.type = "button";
+    x.className = "btn ghost";
+    x.textContent = "Annuler";
+    x.onclick = () => cancel(r.id, r);
+    a.append(x);
+  }
+  row.append(cal, t, a);
+  if (st === "acceptee" && !done) {
+    const [y, m, d] = r.date.split("-").map(Number),
+      now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const det = document.createElement("details");
+    det.className = "rs-pay";
+    det.open = PAYOPEN.has(r.id);
+    det.ontoggle = () => (det.open ? PAYOPEN.add(r.id) : PAYOPEN.delete(r.id));
+    const sm = document.createElement("summary");
+    sm.textContent = "Paiement" + (r.montant > 0 ? " · " + r.montant + " €" : "");
+    const pp = payPanel(r, new Date(y, m - 1, d) <= now, liv, rib);
+    const pb = pp.querySelector("b");
+    if (pb) pb.remove();
+    const p1 = pp.querySelector("p");
+    if (p1 && /^Montant/.test(p1.textContent) && r.montant > 0) p1.remove();
+    det.append(sm, pp);
+    row.append(det);
+  }
+  return row;
+}
+const CAM_SVG =
+  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function renderMesPhotos(L, livs) {
+  const box = $("mph");
+  if (!box) return;
+  const items = L.map((r, k) => ({ r, liv: livs[k] }))
+    .filter((x) => livree(x.liv))
+    .sort((a, b) => b.r.date.localeCompare(a.r.date));
+  box.hidden = !L.length;
+  $("mph-merci").hidden = !items.length;
+  $("mph-vide").hidden = !!items.length;
+  const list = $("mph-l");
+  list.innerHTML = "";
+  items.forEach(({ r, liv }) => {
+    const a = document.createElement("a");
+    a.className = "mph-i";
+    a.href = liv.lien;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.innerHTML = '<span class="mph-ic" aria-hidden="true">' + CAM_SVG + '</span><span class="mph-tx"><b></b><small>Ta galerie est prête</small></span><span class="mph-go">Ouvrir ↗</span>';
+    a.querySelector("b").textContent = "Réservation du " + dateFR(r.date, { day: "numeric", month: "long", year: "numeric" });
+    list.appendChild(a);
+  });
 }
 function payPanel(r, past, liv, rib) {
   const p = document.createElement("div");
