@@ -2023,6 +2023,36 @@ html.pm-open{overflow:hidden}
 .pm-info:empty{display:none}
 .pm-go[hidden]{display:none}
 </style>
+<style>
+/* ===== v26 : messagerie ===== */
+.rs-msg{grid-column:1/-1;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.rs-msg>summary{display:flex;align-items:center;justify-content:flex-start;gap:8px;cursor:pointer;list-style:none;font-weight:700;font-size:.9rem;color:var(--ink);padding:4px 0}
+.rs-msg>summary::-webkit-details-marker{display:none}
+.rs-msg>summary::after{margin-left:auto;font-size:1.1rem;font-weight:500}
+.msg-nb{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--acc);color:var(--bg);font-size:.72rem;font-weight:800;white-space:nowrap}
+.msg-nb[hidden]{display:none}
+.msg{margin-top:8px}
+.msg-l{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;padding:12px;border-radius:16px;background:var(--bg);border:1px solid var(--line);overscroll-behavior:contain}
+.msg-vide{margin:0;font-size:.86rem;color:var(--dim);text-align:center;padding:10px 4px}
+.msg-b{max-width:82%;padding:9px 12px;border-radius:16px;font-size:.9rem;line-height:1.4}
+.msg-b p{margin:0;color:inherit;font-size:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg-b.moi{align-self:flex-end;background:var(--acc);color:var(--bg);border-bottom-right-radius:5px}
+.msg-b.lui{align-self:flex-start;background:var(--surf);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg-h{display:block;margin-top:4px;font-size:.7rem;opacity:.7;color:inherit}
+.msg-f{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.msg-f textarea{flex:1;margin:0;min-height:46px;max-height:160px;resize:vertical;font:inherit;font-size:.92rem}
+.msg-go{flex:none;padding:12px 16px;margin:0}
+.msg-n{margin:6px 0 0;font-size:.76rem;color:var(--dim)}
+.msg-btn{display:inline-flex;align-items:center;gap:6px}
+.msg-adm{grid-column:1/-1;width:100%}
+#adm-msg{display:flex;flex-direction:column;gap:8px}
+.mb-it{border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden}
+.mb-it.on{border-color:var(--ink)}
+.mb-it .msg{padding:0 10px 10px}
+.mb-tete{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;padding:12px 14px;border:0;background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.mb-qui{font-weight:800;font-size:.9rem}
+.mb-der{grid-column:1/-1;font-size:.8rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
 </head>
 <body>
 <div id="bgw"><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div></div>
@@ -2121,10 +2151,10 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
       <button type="button" class="btn" style="width:100%" onclick="go('booking')">Demander un devis</button></div>
     <div class="card"><h3>Séance d’entraînement</h3><div class="price" style="margin-bottom:6px">20 €</div>
       <div class="zp"><span>Paris (75) uniquement</span><b>20 €</b></div>
-      <ul class="l" style="margin-top:12px"><li>• Lundi, mardi, jeudi et vendredi, de 17h à 21h</li><li>• Prix fixe (l’offre ne s’applique pas)</li><li>• Livraison sous 72 h maximum</li><li>• Paiement par carte en réservant, ou en espèces</li></ul>
+      <ul class="l" style="margin-top:12px"><li>• Lundi 18h–20h, mardi 17h–20h, jeudi 19h–20h, vendredi 15h–20h</li><li>• Prix fixe (l’offre ne s’applique pas)</li><li>• Livraison sous 72 h maximum</li><li>• Paiement par carte en réservant, ou en espèces</li></ul>
       <button type="button" class="btn" style="width:100%" onclick="go('booking')">Réserver une séance</button></div>
   </div>
-  <p class="dim" style="font-size:.84rem;margin:-18px 0 38px">Lundi, mardi, jeudi et vendredi : séances d’entraînement de 17h à 21h, à Paris uniquement, 20 €. Mercredi : Solo, Duo et Équipe de 15h30 à 20h.</p>
+  <p class="dim" style="font-size:.84rem;margin:-18px 0 38px">Horaires : lundi 18h–20h, mardi 17h–20h, mercredi 16h–20h, jeudi 19h–20h, vendredi 15h–20h, samedi et dimanche 10h–17h. Lundi, mardi, jeudi et vendredi : séances d’entraînement à Paris (20 €). Mercredi et week-end : Solo, Duo et Équipe.</p>
   <div id="vids" hidden><h2 class="bt">Vidéos</h2><div class="grid" id="vl"></div></div>
   <p style="margin-bottom:34px"><button type="button" class="btn ghost" onclick="go('avis')">Voir les avis et laisser le tien</button></p>
   <p style="margin-bottom:34px"><button type="button" class="btn ghost" onclick="go('faq')">Questions fréquentes</button></p>
@@ -2138,7 +2168,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
       <div class="ct"><button type="button" class="ar" onclick="mv(-1)" aria-label="Mois précédent">‹</button><strong id="ctitle" style="text-transform:capitalize"></strong><button type="button" class="ar" onclick="mv(1)" aria-label="Mois suivant">›</button></div>
       <div class="dow"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
       <div id="cg" class="mx"></div>
-      <p class="dim" style="font-size:.78rem;margin-top:12px">Week-end : à la journée • Lun, mar, jeu, ven : 17h à 21h • Mercredi : 15h30 à 20h</p>
+      <p class="dim" style="font-size:.78rem;margin-top:12px">Lun 18h–20h • Mar 17h–20h • Mer 16h–20h • Jeu 19h–20h • Ven 15h–20h • Sam et dim 10h–17h</p>
     </div>
     <div class="card">
       <h3>Ta demande</h3>
@@ -2158,7 +2188,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
         <div id="zwrap"><label for="fz">Zone du lieu <em class="req">obligatoire</em></label>
         <select id="fz" onchange="upPrix()"><option value="paris">Paris (75)</option><option value="banlieue">Banlieue (92, 93, 94, 95)</option></select></div>
         <div id="prix" class="prix"></div>
-        <label for="fh">Heure du match / shooting <em class="req">obligatoire</em></label><input id="fh" type="time" required>
+        <label for="fh">Heure du match / shooting <em class="req">obligatoire</em></label><select id="fh" required><option value="" disabled selected>Choisis d’abord une date</option></select>
         <div id="fhint" class="dim" style="font-size:.78rem;margin-top:4px"></div>
         <label for="fsp">Sport <em class="req">obligatoire</em></label>
         <select id="fsp" required onchange="majSport()"><option value="" disabled selected>Choisis ton sport</option><option>Football</option><option>Futsal</option><option>Basket-ball</option><option>Handball</option><option>Volley-ball</option><option>Rugby</option><option value="autre">Autre sport…</option></select>
@@ -2230,7 +2260,8 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   <details><summary>Comment réserver ?</summary><p>Crée ton compte avec tes infos personnelles et vérifie ton e-mail. Ensuite, choisis une date, ton pack, l’heure, ton sport, la catégorie, le nom de chaque joueur, l’équipe et le lieu. Il faut réserver au moins 2 jours à l’avance.</p></details>
   <details><summary>Ma réservation est-elle confirmée tout de suite ?</summary><p>La date est bloquée tout de suite, mais je dois accepter ta réservation selon ma disponibilité. Si elle n’est pas acceptée au plus tard la veille du shooting, elle est annulée et tu reçois un message d’excuse par e-mail. Si tu l’avais payée par carte, tu es remboursé en totalité.</p></details>
   <details><summary>Combien coûte un shooting ?</summary><p>Pack Solo : 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo : 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe, de 3 à 14 joueurs : 10 € par joueur à Paris (75), 15 € par joueur en banlieue. Séance d’entraînement (lundi, mardi, jeudi et vendredi, à Paris uniquement) : 20 €, prix fixe.</p></details>
-  <details><summary>Quels jours et à quelle heure puis-je réserver ?</summary><p>Le week-end, tu réserves la journée pour ton match. Lundi, mardi, jeudi et vendredi, la réservation se fait de 17h à 21h, pour des séances d’entraînement, à Paris uniquement (20 €). Le mercredi, elle se fait de 15h30 à 20h, pour les packs Solo, Duo et Équipe.</p></details>
+  <details><summary>Comment contacter J2pics_ au sujet de ma réservation ?</summary><p>Dans « Mon compte », sous ta réservation, touche « 💬 Écrire à J2pics_ » : ton message arrive tout de suite, et je te réponds au même endroit. Tu reçois aussi ma réponse par e-mail.</p></details>
+  <details><summary>Quels jours et à quelle heure puis-je réserver ?</summary><p>Lundi de 18h à 20h, mardi de 17h à 20h, jeudi de 19h à 20h et vendredi de 15h à 20h : séances d’entraînement, à Paris uniquement (20 €). Mercredi de 16h à 20h, samedi et dimanche de 10h à 17h : packs Solo, Duo et Équipe. Tu choisis ton heure dans la liste du formulaire.</p></details>
   <details><summary>Comment se passe le paiement ?</summary><p>Au choix : par carte bancaire, en ligne sur le site au moment de la réservation (paiement sécurisé par Stripe), ou en espèces, en main propre après le shooting. L’envoi des photos se fait lorsque le paiement a été reçu : le lien de tes photos apparaît alors dans ton compte.</p></details>
   <details><summary>En combien de temps je reçois mes photos ?</summary><p>Au maximum sous 72 h après le match, une fois le paiement effectué.</p></details>
   <details><summary>Comment annuler une réservation ?</summary><p>Dans ton compte, depuis n’importe quel appareil : la date se libère aussitôt. Tu peux annuler jusqu’à 2 jours avant le shooting. À partir de la veille, il n’y a plus d’annulation. Si tu as payé en ligne (carte, Apple Pay, Google Pay, Klarna…), tu es remboursé automatiquement sur le moyen de paiement utilisé, moins 0,50 € de frais d’annulation (par exemple : 15 € payés, 14,50 € remboursés).</p></details>
@@ -2286,7 +2317,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   <p><strong>Tes droits.</strong> Tu peux demander l’accès, la correction ou la suppression de tes données, ou t’opposer à leur usage, en écrivant à <a class="js-mail js-show" href="#contact">J2pics_ (page Contact)</a>. Tu peux aussi saisir la CNIL (cnil.fr).</p>
   <ul>
     <li><strong>Tarifs :</strong> Pack Solo 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe de 3 à 14 joueurs : 10 € par joueur à Paris (75), 15 € par joueur en banlieue. Séance d’entraînement en semaine, à Paris uniquement : 20 €, prix fixe, sans offre.</li>
-    <li><strong>Réservation :</strong> un seul rendez-vous par jour. Le week-end, la réservation se fait à la journée ; du lundi au vendredi (sauf mercredi) uniquement de 17h à 21h, le mercredi de 15h30 à 20h. Il faut un compte avec une adresse e-mail vérifiée. La réservation demande le pack, l’heure, la catégorie, les joueurs, l’équipe, le lieu et le mode de paiement.</li>
+    <li><strong>Réservation :</strong> un seul rendez-vous par jour. Heures de réservation : lundi 18h–20h, mardi 17h–20h, mercredi 16h–20h, jeudi 19h–20h, vendredi 15h–20h, samedi et dimanche 10h–17h. Il faut un compte avec une adresse e-mail vérifiée. La réservation demande le pack, l’heure, la catégorie, les joueurs, l’équipe, le lieu et le mode de paiement.</li>
     <li><strong>Délai :</strong> les réservations se font au moins 2 jours avant la date du shooting.</li>
     <li><strong>Acceptation :</strong> la date est bloquée dès la réservation, mais elle doit être acceptée par J2pics_ selon sa disponibilité. Une réservation non acceptée au plus tard la veille du shooting est annulée, et un message d’excuse est envoyé par e-mail. Si elle a été payée par carte, elle est remboursée en totalité.</li>
     <li><strong>Limite :</strong> 2 réservations à venir par compte. Pour en ajouter, écris-moi.</li>
@@ -2364,6 +2395,11 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
         <div id="bl-m" class="err" role="status"></div>
         <h4 style="margin:16px 0 4px;font-size:.9rem">Dates bloquées à venir</h4>
         <div id="bl-l"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>💬 Messagerie</h3>
+        <p class="dim" style="font-size:.84rem;margin:4px 0 10px">Les messages de tes clients (écrits sous leur réservation). Ta réponse apparaît sur leur compte et part aussi par e-mail.</p>
+        <div id="adm-msg"></div>
       </div>
       <div class="card" style="margin-top:16px">
         <h3>Réservations à traiter</h3>
@@ -2524,11 +2560,10 @@ function slots() {
   const p = document.createElement("p");
   p.className = "dim";
   p.style.cssText = "grid-column:span 2;font-size:.84rem";
-  p.textContent = !pd
+  const hw = horaireDu(pd);
+  p.textContent = !hw
     ? "Sélectionne un jour dans le calendrier."
-    : isWk(pd)
-      ? "Lundi, mardi, jeudi et vendredi : de 17h à 21h (séance d’entraînement à Paris, 20 €). Mercredi : de 15h30 à 20h (Solo, Duo ou Équipe). Indique ton heure ci-dessous."
-      : "Week-end : tu réserves la journée (un seul match par jour), indique l’heure de ton match ci-dessous.";
+    : "Le " + JOURS_FR[hw.w] + " : de " + hFR(hw.de) + " à " + hFR(hw.a) + (isWk(pd) ? " (séance d’entraînement à Paris, 20 €)" : " (Solo, Duo ou Équipe)") + ". Choisis ton heure ci-dessous.";
   b.appendChild(p);
 }
 const v = (id) => $(id).value.trim();
@@ -2580,6 +2615,53 @@ const isMer = (d) => {
   const [y, m, j] = d.split("-").map(Number);
   return new Date(y, m - 1, j).getDay() === 3;
 };
+/* Heures de réservation selon le jour (0 = dimanche … 6 = samedi) */
+const HORAIRES = { 0: ["10:00", "17:00"], 1: ["18:00", "20:00"], 2: ["17:00", "20:00"], 3: ["16:00", "20:00"], 4: ["19:00", "20:00"], 5: ["15:00", "20:00"], 6: ["10:00", "17:00"] };
+const JOURS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+function horaireDu(d) {
+  if (!d) return null;
+  const [y, m, j] = d.split("-").map(Number),
+    w = new Date(y, m - 1, j).getDay();
+  return { w: w, de: HORAIRES[w][0], a: HORAIRES[w][1] };
+}
+function hFR(t) {
+  const [h, m] = String(t).split(":");
+  return +h + "h" + (m === "00" ? "" : m);
+}
+function remplirHeures() {
+  const sel = $("fh"),
+    hw = horaireDu(pd),
+    avant = sel.value,
+    cle = hw ? hw.de + "-" + hw.a : "";
+  if (sel.dataset.h !== cle) {
+    sel.innerHTML = "";
+    const o0 = document.createElement("option");
+    o0.value = "";
+    o0.disabled = true;
+    o0.selected = true;
+    o0.textContent = hw ? "Choisis une heure (" + hFR(hw.de) + " – " + hFR(hw.a) + ")" : "Choisis d’abord une date";
+    sel.appendChild(o0);
+    if (hw) {
+      let [h, m] = hw.de.split(":").map(Number);
+      for (let i = 0; i < 60; i++) {
+        const t = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+        if (t > hw.a) break;
+        const o = document.createElement("option");
+        o.value = t;
+        o.textContent = hFR(t);
+        sel.appendChild(o);
+        m += 15;
+        if (m >= 60) {
+          m -= 60;
+          h++;
+        }
+      }
+    }
+    sel.dataset.h = cle;
+    if (avant && [...sel.options].some((o) => o.value === avant && !o.disabled)) sel.value = avant;
+  }
+  $("fhint").textContent = hw ? "Le " + JOURS_FR[hw.w] + ", la réservation se fait de " + hFR(hw.de) + " à " + hFR(hw.a) + "." : "";
+}
 const PACKS = {
   solo: "Pack Solo",
   duo: "Pack Duo",
@@ -2696,14 +2778,7 @@ function setPresta() {
     });
     sel.dataset.dt = type;
   }
-  const h = $("fh");
-  if (type === "wk") { h.min = "17:00"; h.max = "21:00"; }
-  else if (type === "mer") { h.min = "15:30"; h.max = "20:00"; }
-  else { h.removeAttribute("min"); h.removeAttribute("max"); }
-  $("fhint").textContent =
-    type === "wk" ? "Lundi, mardi, jeudi et vendredi, la réservation se fait de 17h à 21h."
-    : type === "mer" ? "Le mercredi, la réservation se fait de 15h30 à 20h."
-    : "Week-end : tu réserves la journée, indique l’heure de ton match.";
+  remplirHeures();
 }
 
 function prixCalc() {
@@ -3212,6 +3287,10 @@ async function renderAdmin() {
   if (!o) return;
   ecouterPaiementsAdmin();
   if (window.surveillerPaiementsServeur) surveillerPaiementsServeur();
+  if (window.surveillerMessages) {
+    surveillerMessages();
+    renderBoite(false);
+  }
   renderBlocages();
   blLoad();
   await purgeVieilles();
@@ -3344,7 +3423,28 @@ async function renderAdmin() {
             ),
         ),
       );
-    actions.append(btn("✉️ Écrire au client", () => mailClient(r.email, "J2pics_ – " + r.date, "")));
+    if (typeof panneauMessages === "function" && msgDispo()) {
+      const bm = btn("💬 Messages", null);
+      bm.dataset.fil = r.id;
+      bm.classList.add("msg-btn");
+      bm.innerHTML = '<span>💬 Messages</span><span class="msg-nb" hidden></span>';
+      let pm = null;
+      bm.onclick = () => {
+        if (pm) {
+          pm.arreter();
+          pm.remove();
+          pm = null;
+          MSGOPEN.delete("c:" + r.id);
+          return;
+        }
+        pm = panneauMessages(r, true);
+        card.append(pm);
+        MSGOPEN.add("c:" + r.id);
+        pm.demarrer();
+      };
+      actions.append(bm);
+      if (MSGOPEN.has("c:" + r.id)) setTimeout(() => bm.isConnected && !pm && bm.onclick(), 0);
+    } else actions.append(btn("✉️ Écrire au client", () => mailClient(r.email, "J2pics_ – " + r.date, "")));
     const pay = document.createElement("div");
     pay.className = "resa-pay";
     const lab = document.createElement("label");
@@ -3409,6 +3509,7 @@ async function renderAdmin() {
     card.append(actions, pay, msg);
     box.appendChild(card);
   }
+  if (typeof filsServeur === "function" && msgDispo()) filsServeur(false).then(majBadgesFils);
 }
 function bgShow() {
   const imgs = [...document.querySelectorAll(".ph:not(.dyn) img")].map((i) => i.src);
@@ -4192,6 +4293,7 @@ async function renderMine() {
     $("minel2").appendChild(simpleRow(r, livs[k] || null, rib));
   });
   renderMesPhotos(owner ? [] : L, livs);
+  if (typeof filsServeur === "function" && msgDispo()) filsServeur(false).then(majBadgesFils);
 }
 
 /* ===== Cartes de réservation (compte et admin) ===== */
@@ -4273,6 +4375,7 @@ function buildRow(r, liv, rib) {
   actions.append(x);
   wrap.append(actions);
   if (st === "acceptee" || (st === "attente" && r.pay === "lien" && !r._carte)) wrap.append(payPanel(r, dt <= now, liv, rib));
+  if (typeof blocMessages === "function" && msgDispo()) wrap.append(blocMessages(r));
   return wrap;
 }
 /* ===== Compte client : réservations simples + « Mes photos » ===== */
@@ -4356,6 +4459,7 @@ function simpleRow(r, liv, rib) {
     det.append(sm, pp);
     row.append(det);
   }
+  if (typeof blocMessages === "function" && msgDispo()) row.append(blocMessages(r));
   return row;
 }
 const CAM_SVG =
@@ -4602,13 +4706,10 @@ async function send(e) {
     if (!pd) return fail("Choisis une date dans le calendrier.");
     if (!canCancel(pd)) return fail("Il faut réserver au moins 2 jours à l’avance.");
     const k = $("fpk").value, wk = isWk(pd);
-    if (wk) {
-      const t = $("fh").value;
-      if (!t || t < "17:00" || t > "21:00") return fail("En semaine, on peut réserver uniquement de 17h à 21h.");
-    }
-    if (isMer(pd)) {
-      const t = $("fh").value;
-      if (!t || t < "15:30" || t > "20:00") return fail("Le mercredi, on peut réserver uniquement de 15h30 à 20h.");
+    {
+      const hw = horaireDu(pd),
+        t = $("fh").value;
+      if (!t || t < hw.de || t > hw.a) return fail("Le " + JOURS_FR[hw.w] + ", on peut réserver uniquement de " + hFR(hw.de) + " à " + hFR(hw.a) + ". Choisis ton heure dans la liste.");
     }
     if (k === "equipe") {
       const nb = +$("fnb").value || 0;
@@ -5421,6 +5522,254 @@ async function ouvrirPaiement(r, opts) {
         : "Le paiement en ligne n’est pas disponible pour le moment. Réessaie un peu plus tard depuis « Mon compte ».",
     );
   }
+}
+
+/* ===== Messagerie : un fil de messages par réservation (client <-> J2pics_), chaque message part aussi par e-mail ===== */
+const MSGOPEN = new Set(),
+  BROUILLONS = {};
+let FILS = { t: 0, data: null, req: null, cle: "" };
+function msgDispo() {
+  return typeof PAY !== "undefined" && !!PAY.api && live && api.user && !!api.user();
+}
+async function filsServeur(force) {
+  if (!msgDispo()) return null;
+  const cle = api.user().email || "";
+  if (!force && FILS.data && FILS.cle === cle && Date.now() - FILS.t < 20000) return FILS.data;
+  if (!FILS.req)
+    FILS.req = (async () => {
+      try {
+        const d = await payApi("fils", { token: await api.jeton() });
+        if (d && d.ok) FILS = { t: Date.now(), data: d.fils || {}, cle: cle, req: null };
+      } catch (e) {}
+      FILS.req = null;
+      return FILS.cle === cle ? FILS.data : null;
+    })();
+  return FILS.req;
+}
+function majBadgesFils(F) {
+  if (!F) return;
+  document.querySelectorAll("[data-fil]").forEach((el) => {
+    const f = F[el.dataset.fil],
+      n = f ? f.nonLus || 0 : 0,
+      b = el.querySelector(".msg-nb");
+    if (b) {
+      b.textContent = n ? n + (n > 1 ? " nouveaux" : " nouveau") : "";
+      b.hidden = !n;
+    }
+    const t = el.querySelector(".msg-tt");
+    if (t && el.dataset.libre) t.textContent = f && f.n ? "💬 Messages avec J2pics_" : "💬 Écrire à J2pics_";
+  });
+}
+function heureMsg(t) {
+  const d = new Date(t),
+    h = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return d.toDateString() === new Date().toDateString() ? "aujourd’hui à " + h : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + " à " + h;
+}
+function panneauMessages(r, admin) {
+  const box = document.createElement("div");
+  box.className = "msg" + (admin ? " msg-adm" : "");
+  box.innerHTML =
+    '<div class="msg-l" role="log" aria-live="polite"><p class="msg-vide">Chargement…</p></div><form class="msg-f"><textarea rows="2" maxlength="1000" required aria-label="Ton message"></textarea><button type="submit" class="btn msg-go">Envoyer</button></form><p class="msg-n"></p>';
+  const list = box.querySelector(".msg-l"),
+    ta = box.querySelector("textarea"),
+    note = box.querySelector(".msg-n"),
+    go = box.querySelector(".msg-go"),
+    form = box.querySelector("form");
+  ta.value = BROUILLONS[r.id] || "";
+  ta.addEventListener("input", () => (BROUILLONS[r.id] = ta.value));
+  ta.placeholder = admin ? "Ton message à " + (r.nom || "ton client") + "…" : "Ton message à J2pics_…";
+  note.textContent = admin ? "Le client reçoit aussi ton message par e-mail." : "J2pics_ reçoit aussi ton message par e-mail et te répond ici.";
+  let sig = "",
+    timer = null,
+    premier = true;
+  const peindre = (L) => {
+    const s2 = L.length + ":" + (L.length ? L[L.length - 1].t : 0);
+    if (s2 === sig) return;
+    sig = s2;
+    list.innerHTML = "";
+    if (!L.length) {
+      const p = document.createElement("p");
+      p.className = "msg-vide";
+      p.textContent = admin ? "Aucun message pour l’instant." : "Une question sur ta réservation ? Écris à J2pics_ ici.";
+      list.append(p);
+      return;
+    }
+    L.forEach((x) => {
+      const moi = (x.de === "j2") === admin,
+        b = document.createElement("div"),
+        tx = document.createElement("p"),
+        h = document.createElement("span");
+      b.className = "msg-b " + (moi ? "moi" : "lui");
+      tx.textContent = x.txt;
+      h.className = "msg-h";
+      h.textContent = (moi ? "Toi" : admin ? r.nom || "Client" : "J2pics_") + " · " + heureMsg(x.t);
+      b.append(tx, h);
+      list.append(b);
+    });
+    list.scrollTop = list.scrollHeight;
+  };
+  const charger = async () => {
+    if (!box.isConnected && !premier) {
+      clearInterval(timer);
+      return;
+    }
+    if (!premier && !box.offsetParent) return; // copie cachée (autre page) : pas de rechargement
+    premier = false;
+    try {
+      const d = await payApi("msgs", { resa: r.id, token: await api.jeton() });
+      if (d && d.ok) {
+        peindre(d.messages || []);
+        if (FILS.data && FILS.data[r.id] && FILS.data[r.id].nonLus) {
+          FILS.data[r.id].nonLus = 0;
+          majBadgesFils(FILS.data);
+        }
+      } else if (!sig) list.innerHTML = '<p class="msg-vide">La messagerie n’est pas disponible pour le moment.</p>';
+    } catch (e) {
+      if (!sig) list.innerHTML = '<p class="msg-vide">La messagerie n’est pas disponible pour le moment.</p>';
+    }
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const txt = ta.value.trim();
+    if (!txt) return;
+    go.disabled = true;
+    go.textContent = "Envoi…";
+    let d = null;
+    try {
+      d = await payApi("ecrire", { resa: r.id, token: await api.jeton(), texte: txt });
+    } catch (x) {}
+    go.disabled = false;
+    go.textContent = "Envoyer";
+    if (d && d.ok) {
+      ta.value = "";
+      delete BROUILLONS[r.id];
+      await charger();
+      note.textContent = d.mail ? (admin ? "✉️ Envoyé, et parti par e-mail au client." : "✉️ Envoyé ! J2pics_ l’a aussi reçu par e-mail.") : "Envoyé.";
+      FILS.t = 0;
+    } else
+      note.textContent =
+        d && d.error === "trop" ? "Tu as envoyé beaucoup de messages, réessaie un peu plus tard." : "L’envoi n’a pas marché, réessaie dans un instant.";
+  };
+  ta.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) form.requestSubmit();
+  });
+  box.demarrer = () => {
+    charger();
+    clearInterval(timer);
+    timer = setInterval(charger, 20000);
+  };
+  box.arreter = () => clearInterval(timer);
+  return box;
+}
+/* client : bloc « Écrire à J2pics_ » sous sa réservation */
+function blocMessages(r) {
+  const det = document.createElement("details");
+  det.className = "rs-msg";
+  det.dataset.fil = r.id;
+  det.dataset.libre = "1";
+  const sm = document.createElement("summary");
+  sm.innerHTML = '<span class="msg-tt">💬 Écrire à J2pics_</span><span class="msg-nb" hidden></span>';
+  det.append(sm);
+  let p = null;
+  det.addEventListener("toggle", () => {
+    if (det.open) {
+      MSGOPEN.add(r.id);
+      if (!p) {
+        p = panneauMessages(r, false);
+        det.append(p);
+      }
+      p.demarrer();
+      setTimeout(() => p.querySelector("textarea").focus({ preventScroll: true }), 60);
+    } else {
+      MSGOPEN.delete(r.id);
+      if (p) p.arreter();
+    }
+  });
+  if (MSGOPEN.has(r.id)) det.open = true;
+  return det;
+}
+/* admin : boîte « Messagerie » (tous les fils, même ceux des réservations déjà livrées) */
+let boiteSig = "";
+async function renderBoite(force) {
+  const box = $("adm-msg");
+  if (!box || !(api.isOwner && api.isOwner())) return;
+  const F = await filsServeur(force);
+  if (!F) {
+    if (!boiteSig) box.innerHTML = '<p class="dim" style="font-size:.86rem">Messagerie indisponible pour le moment.</p>';
+    return;
+  }
+  const ids = Object.keys(F).sort((a, b) => (F[b].der || 0) - (F[a].der || 0)),
+    sig = ids.map((id) => id + ":" + F[id].der + ":" + F[id].nonLus).join("|");
+  majBadgesFils(F);
+  if (sig === boiteSig) return;
+  boiteSig = sig;
+  box.innerHTML = "";
+  if (!ids.length) {
+    box.innerHTML = '<p class="dim" style="font-size:.86rem">Aucun message pour l’instant. Les messages de tes clients arriveront ici (et sur ta boîte mail).</p>';
+    return;
+  }
+  ids.forEach((id) => {
+    const f = F[id],
+      it = document.createElement("div"),
+      bt = document.createElement("button");
+    it.className = "mb-it";
+    it.dataset.fil = id;
+    bt.type = "button";
+    bt.className = "mb-tete";
+    bt.innerHTML = '<span class="mb-qui"></span><span class="msg-nb" hidden></span><span class="mb-der"></span>';
+    bt.querySelector(".mb-qui").textContent = (f.nom || "Client") + " · réservation du " + dateFR(f.date || id.slice(0, 10), { day: "numeric", month: "long" });
+    bt.querySelector(".mb-der").textContent = (f.derDe === "j2" ? "Toi : " : "") + (f.derTxt || "") + " — " + heureMsg(f.der);
+    it.append(bt);
+    let p = null;
+    const ouvrir = () => {
+      if (p) {
+        p.arreter();
+        p.remove();
+        p = null;
+        MSGOPEN.delete("b:" + id);
+        it.classList.remove("on");
+        return;
+      }
+      p = panneauMessages({ id: id, nom: f.nom }, true);
+      it.append(p);
+      it.classList.add("on");
+      MSGOPEN.add("b:" + id);
+      p.demarrer();
+    };
+    bt.onclick = ouvrir;
+    box.append(it);
+    if (MSGOPEN.has("b:" + id)) ouvrir();
+  });
+  majBadgesFils(F);
+}
+/* admin : nouveaux messages en direct (toutes les 30 s) */
+function surveillerMessages() {
+  if (surveillerMessages.on || !msgDispo()) return;
+  surveillerMessages.on = true;
+  let avant = null;
+  const tour = async () => {
+    const adm = document.getElementById("adm");
+    if (!adm || adm.hidden || !api.isOwner || !api.isOwner()) return;
+    const F = await filsServeur(true);
+    if (!F) return;
+    if (avant)
+      Object.keys(F).forEach((id) => {
+        const f = F[id],
+          a = avant[id];
+        if (f.derDe === "client" && f.nonLus && (!a || f.der > a.der)) {
+          const txt = "💬 Nouveau message de " + (f.nom || "un client") + " : " + (f.derTxt || "");
+          toastJ2(txt.slice(0, 140));
+          if ("Notification" in window && Notification.permission === "granted")
+            try {
+              new Notification("J2pics_ • Nouveau message", { body: txt.replace("💬 ", "").slice(0, 140), icon: "icon.png" });
+            } catch (e) {}
+        }
+      });
+    avant = JSON.parse(JSON.stringify(F));
+    renderBoite(false);
+  };
+  tour();
+  setInterval(tour, 30000);
 }
 /* « payé par carte » : statut vérifié par le serveur auprès de Stripe */
 let PAYES = { t: 0, data: null, cle: "", req: null };
