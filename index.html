@@ -1989,6 +1989,14 @@ html.pm-open{overflow:hidden}
 .carte-att{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#fff4d6;color:#7a5200;font-weight:600;font-size:.84rem}
 .paye-toast a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 </style>
+<style>
+/* ===== v24 : un champ par joueur ===== */
+.fjs{display:grid;gap:8px}
+.fjs.deux{grid-template-columns:1fr 1fr}
+@media(max-width:420px){.fjs.deux{grid-template-columns:1fr}}
+.fjs input{margin:0}
+#fsp2{margin-top:8px}
+</style>
 </head>
 <body>
 <div id="bgw"><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div></div>
@@ -2083,13 +2091,14 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
       <button type="button" class="btn" style="width:100%" onclick="go('booking')">Réserver ce pack</button></div>
     <div class="card" style="border-color:var(--neon)"><h3>Pack Équipe</h3><div class="price" style="margin-bottom:6px">Sur devis</div>
       <div class="zp"><span>À partir de</span><b class="px" data-base="10" data-promo="5" data-pre="" data-suf=" € / personne">10 € / personne</b></div><div class="zp"><span>Banlieue (92, 93, 94, 95)</span><b>+5 € / personne</b></div><div class="zp eqnote" hidden><span>Offre spéciale</span><b>-5 € par personne</b></div>
-      <ul class="l" style="margin-top:12px"><li>• À partir de 3 joueurs</li><li>• Tarif confirmé sur devis</li><li>• Livraison sous 72 h maximum</li></ul>
+      <ul class="l" style="margin-top:12px"><li>• De 3 à 14 joueurs</li><li>• Le nom de chaque joueur dans la réservation</li><li>• Livraison sous 72 h maximum</li></ul>
       <button type="button" class="btn" style="width:100%" onclick="go('booking')">Demander un devis</button></div>
-    <div class="card"><h3>Autres sports</h3><div class="price" style="margin-bottom:6px">Sur devis</div>
-      <ul class="l"><li>• Un autre sport que le foot ou le futsal</li><li>• Tarif selon ta demande</li></ul>
-      <button type="button" class="btn" style="width:100%" onclick="go('booking')">Demander un devis</button></div>
+    <div class="card"><h3>Séance d’entraînement</h3><div class="price" style="margin-bottom:6px">20 €</div>
+      <div class="zp"><span>Paris (75) uniquement</span><b>20 €</b></div>
+      <ul class="l" style="margin-top:12px"><li>• Lundi, mardi, jeudi et vendredi, de 17h à 21h</li><li>• Prix fixe (l’offre ne s’applique pas)</li><li>• Livraison sous 72 h maximum</li><li>• Paiement par carte en réservant, ou en espèces</li></ul>
+      <button type="button" class="btn" style="width:100%" onclick="go('booking')">Réserver une séance</button></div>
   </div>
-  <p class="dim" style="font-size:.84rem;margin:-18px 0 38px">Lundi, mardi, jeudi et vendredi : séances d’entraînement de 17h à 21h, sur devis. Mercredi : Solo, Duo et Équipe de 15h30 à 20h.</p>
+  <p class="dim" style="font-size:.84rem;margin:-18px 0 38px">Lundi, mardi, jeudi et vendredi : séances d’entraînement de 17h à 21h, à Paris uniquement, 20 €. Mercredi : Solo, Duo et Équipe de 15h30 à 20h.</p>
   <div id="vids" hidden><h2 class="bt">Vidéos</h2><div class="grid" id="vl"></div></div>
   <p style="margin-bottom:34px"><button type="button" class="btn ghost" onclick="go('avis')">Voir les avis et laisser le tien</button></p>
   <p style="margin-bottom:34px"><button type="button" class="btn ghost" onclick="go('faq')">Questions fréquentes</button></p>
@@ -2117,18 +2126,21 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
       <form id="fm" onsubmit="send(event)">
         <p id="ident" class="dim" style="font-size:.84rem;margin-bottom:6px"></p>
         <label for="fpk">Pack <em class="req">obligatoire</em></label>
-        <select id="fpk" onchange="upPrix()"><option value="solo">Pack Solo</option><option value="duo">Pack Duo</option><option value="equipe">Pack Équipe (à partir de 3 joueurs)</option><option value="shooting">Pack Shooting &amp; vidéo (sur devis)</option><option value="autres">Autres, autre sport (sur devis)</option></select>
-        <div id="nbwrap" hidden><label for="fnb">Nombre de joueurs <em class="req">obligatoire</em></label><input id="fnb" type="number" min="3" max="60" inputmode="numeric" placeholder="3 minimum" oninput="upPrix()"></div>
+        <select id="fpk" onchange="upPrix()"><option value="solo">Pack Solo</option><option value="duo">Pack Duo</option><option value="equipe">Pack Équipe (3 à 14 joueurs)</option></select>
+        <div id="nbwrap" hidden><label for="fnb">Nombre de joueurs (de 3 à 14) <em class="req">obligatoire</em></label><select id="fnb" onchange="upPrix()" disabled><option value="" disabled selected>Choisis le nombre de joueurs</option><option value="3">3 joueurs</option><option value="4">4 joueurs</option><option value="5">5 joueurs</option><option value="6">6 joueurs</option><option value="7">7 joueurs</option><option value="8">8 joueurs</option><option value="9">9 joueurs</option><option value="10">10 joueurs</option><option value="11">11 joueurs</option><option value="12">12 joueurs</option><option value="13">13 joueurs</option><option value="14">14 joueurs</option></select></div>
+        <div id="jwrap"><label id="jlab" for="fj1"><span id="jl">Nom du joueur</span> <em class="req">obligatoire</em></label><div id="fjs" class="fjs"></div><textarea id="fj" rows="2" maxlength="300" placeholder="Prénom Nom, Prénom Nom…" hidden disabled></textarea></div>
         <div id="zwrap"><label for="fz">Zone du lieu <em class="req">obligatoire</em></label>
         <select id="fz" onchange="upPrix()"><option value="paris">Paris (75)</option><option value="banlieue">Banlieue (92, 93, 94, 95)</option></select></div>
         <div id="prix" class="prix"></div>
         <label for="fh">Heure du match / shooting <em class="req">obligatoire</em></label><input id="fh" type="time" required>
         <div id="fhint" class="dim" style="font-size:.78rem;margin-top:4px"></div>
+        <label for="fsp">Sport <em class="req">obligatoire</em></label>
+        <select id="fsp" required onchange="majSport()"><option value="" disabled selected>Choisis ton sport</option><option>Football</option><option>Futsal</option><option>Basket-ball</option><option>Handball</option><option>Volley-ball</option><option>Rugby</option><option value="autre">Autre sport…</option></select>
+        <input type="text" id="fsp2" maxlength="30" placeholder="Quel sport ? (ex : tennis, boxe…)" aria-label="Quel sport ?" hidden disabled>
         <label for="fcat">Catégorie <em class="req">obligatoire</em></label>
         <select id="fcat" required><option value="" disabled selected>Choisis une catégorie</option><option>U8</option><option>U9</option><option>U10</option><option>U11</option><option>U12</option><option>U13</option><option>U14</option><option>U15</option><option>U16</option><option>U17</option><option>U18</option><option>U19</option><option>Senior</option><option>Vétéran</option></select>
-        <label for="fj"><span id="jl">Nom du joueur</span> <em class="req">obligatoire</em></label><textarea id="fj" rows="2" maxlength="300" required placeholder="Prénom Nom"></textarea>
         <label for="feq">Équipe / club <em class="req">obligatoire</em></label><input type="text" id="feq" maxlength="80" required>
-        <label for="fl">Lieu du match <em class="req">obligatoire</em></label><input type="text" id="fl" placeholder="Gymnase / stade" maxlength="120" required>
+        <label for="fl"><span id="fll">Lieu du match</span> <em class="req">obligatoire</em></label><input type="text" id="fl" placeholder="Gymnase / stade" maxlength="120" required>
         <p class="dim" style="font-size:.84rem;margin:10px 0 4px">Par carte : tu paies tout de suite en réservant, ici sur le site. En espèces : tu paies après le shooting. L’envoi des photos se fait lorsque le paiement a été reçu.</p>
         <label for="fpay">Paiement <em class="req">obligatoire</em></label>
         <select id="fpay" required onchange="payHint()"><option value="" disabled selected>Choisis un mode de paiement</option><option value="lien">Par carte bancaire (en ligne)</option><option value="especes">En espèces</option></select>
@@ -2189,10 +2201,10 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
 <section id="p-faq" class="page"><div class="info">
   <span class="tag">FAQ</span>
   <h1 class="bt" style="font-size:1.9rem;margin-bottom:20px">Questions fréquentes</h1>
-  <details><summary>Comment réserver ?</summary><p>Crée ton compte avec tes infos personnelles et vérifie ton e-mail. Ensuite, choisis une date, ton pack, l’heure, la catégorie, les joueurs, l’équipe et le lieu. Il faut réserver au moins 2 jours à l’avance.</p></details>
+  <details><summary>Comment réserver ?</summary><p>Crée ton compte avec tes infos personnelles et vérifie ton e-mail. Ensuite, choisis une date, ton pack, l’heure, ton sport, la catégorie, le nom de chaque joueur, l’équipe et le lieu. Il faut réserver au moins 2 jours à l’avance.</p></details>
   <details><summary>Ma réservation est-elle confirmée tout de suite ?</summary><p>La date est bloquée tout de suite, mais je dois accepter ta réservation selon ma disponibilité. Si elle n’est pas acceptée au plus tard la veille du shooting, elle est annulée et tu reçois un message d’excuse par e-mail. Si tu l’avais payée par carte, tu es remboursé en totalité.</p></details>
-  <details><summary>Combien coûte un shooting ?</summary><p>Pack Solo : 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo : 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe, à partir de 3 joueurs : sur devis, dès 10 € par personne et 5 € de plus par personne en banlieue. Pack Shooting &amp; vidéo et autres sports : sur devis.</p></details>
-  <details><summary>Quels jours et à quelle heure puis-je réserver ?</summary><p>Le week-end, tu réserves la journée pour ton match. Lundi, mardi, jeudi et vendredi, la réservation se fait de 17h à 21h, pour des séances d’entraînement ou des shootings vidéo, sur devis. Le mercredi, elle se fait de 15h30 à 20h, pour les packs Solo, Duo et Équipe.</p></details>
+  <details><summary>Combien coûte un shooting ?</summary><p>Pack Solo : 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo : 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe, de 3 à 14 joueurs : 10 € par joueur à Paris (75), 15 € par joueur en banlieue. Séance d’entraînement (lundi, mardi, jeudi et vendredi, à Paris uniquement) : 20 €, prix fixe.</p></details>
+  <details><summary>Quels jours et à quelle heure puis-je réserver ?</summary><p>Le week-end, tu réserves la journée pour ton match. Lundi, mardi, jeudi et vendredi, la réservation se fait de 17h à 21h, pour des séances d’entraînement, à Paris uniquement (20 €). Le mercredi, elle se fait de 15h30 à 20h, pour les packs Solo, Duo et Équipe.</p></details>
   <details><summary>Comment se passe le paiement ?</summary><p>Au choix : par carte bancaire, en ligne sur le site au moment de la réservation (paiement sécurisé par Stripe), ou en espèces, en main propre après le shooting. L’envoi des photos se fait lorsque le paiement a été reçu : le lien de tes photos apparaît alors dans ton compte.</p></details>
   <details><summary>En combien de temps je reçois mes photos ?</summary><p>Au maximum sous 72 h après le match, une fois le paiement effectué.</p></details>
   <details><summary>Comment annuler une réservation ?</summary><p>Dans ton compte, depuis n’importe quel appareil : la date se libère aussitôt. Tu peux annuler jusqu’à 2 jours avant le shooting. À partir de la veille, il n’y a plus d’annulation. Si tu as payé par carte, tu es remboursé automatiquement sur ta carte, moins 0,50 € de frais d’annulation (par exemple : 15 € payés, 14,50 € remboursés).</p></details>
@@ -2247,7 +2259,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   <p><strong>Conservation.</strong> Les données sont gardées le temps nécessaire à la prestation et au respect des obligations légales.</p>
   <p><strong>Tes droits.</strong> Tu peux demander l’accès, la correction ou la suppression de tes données, ou t’opposer à leur usage, en écrivant à <a class="js-mail js-show" href="#contact">J2pics_ (page Contact)</a>. Tu peux aussi saisir la CNIL (cnil.fr).</p>
   <ul>
-    <li><strong>Tarifs :</strong> Pack Solo 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe à partir de 3 joueurs : sur devis, dès 10 € par personne, 5 € de plus par personne en banlieue. Pack Shooting &amp; vidéo, autres sports, séances d’entraînement en semaine et autres lieux : sur devis.</li>
+    <li><strong>Tarifs :</strong> Pack Solo 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe de 3 à 14 joueurs : 10 € par joueur à Paris (75), 15 € par joueur en banlieue. Séance d’entraînement en semaine, à Paris uniquement : 20 €, prix fixe, sans offre.</li>
     <li><strong>Réservation :</strong> un seul rendez-vous par jour. Le week-end, la réservation se fait à la journée ; du lundi au vendredi (sauf mercredi) uniquement de 17h à 21h, le mercredi de 15h30 à 20h. Il faut un compte avec une adresse e-mail vérifiée. La réservation demande le pack, l’heure, la catégorie, les joueurs, l’équipe, le lieu et le mode de paiement.</li>
     <li><strong>Délai :</strong> les réservations se font au moins 2 jours avant la date du shooting.</li>
     <li><strong>Acceptation :</strong> la date est bloquée dès la réservation, mais elle doit être acceptée par J2pics_ selon sa disponibilité. Une réservation non acceptée au plus tard la veille du shooting est annulée, et un message d’excuse est envoyé par e-mail. Si elle a été payée par carte, elle est remboursée en totalité.</li>
@@ -2489,7 +2501,7 @@ function slots() {
   p.textContent = !pd
     ? "Sélectionne un jour dans le calendrier."
     : isWk(pd)
-      ? "Lundi, mardi, jeudi et vendredi : de 17h à 21h (séance d’entraînement ou shooting vidéo, sur devis). Mercredi : de 15h30 à 20h (Solo, Duo ou Équipe). Indique ton heure ci-dessous."
+      ? "Lundi, mardi, jeudi et vendredi : de 17h à 21h (séance d’entraînement à Paris, 20 €). Mercredi : de 15h30 à 20h (Solo, Duo ou Équipe). Indique ton heure ci-dessous."
       : "Week-end : tu réserves la journée (un seul match par jour), indique l’heure de ton match ci-dessous.";
   b.appendChild(p);
 }
@@ -2546,9 +2558,82 @@ const PACKS = {
   solo: "Pack Solo",
   duo: "Pack Duo",
   equipe: "Pack Équipe",
-  shooting: "Pack Shooting & vidéo",
-  autres: "Autres sports",
+  entrainement: "Séance d’entraînement",
 };
+/* Séance d'entraînement : prix fixe, à Paris uniquement, sans l'offre */
+const PRIX_ENTRAINEMENT = 20;
+function prixFixe(r) {
+  if (r && r.packK === "entrainement" && !(r.montant > 0)) r.montant = PRIX_ENTRAINEMENT;
+  return r;
+}
+/* Sport : rangé avec la catégorie (« Futsal · U13 ») */
+function majSport() {
+  const autre = $("fsp").value === "autre",
+    x = $("fsp2");
+  x.hidden = !autre;
+  x.disabled = !autre;
+  x.required = autre;
+  if (autre) setTimeout(() => x.focus(), 30);
+}
+function sportTexte() {
+  return $("fsp").value === "autre" ? v("fsp2") : $("fsp").value;
+}
+function splitCat(c) {
+  const i = String(c || "").indexOf(" · ");
+  return i < 0 ? { sport: "", cat: c || "" } : { sport: c.slice(0, i), cat: c.slice(i + 3) };
+}
+/* Noms des joueurs : un champ par joueur (Solo 1, Duo 2, Équipe 3 à 14) ; entraînement = texte libre */
+function nbJoueurs() {
+  const k = $("fpk").value;
+  return k === "solo" ? 1 : k === "duo" ? 2 : k === "equipe" ? Math.min(14, +$("fnb").value || 0) : 0;
+}
+function majJoueurs() {
+  const k = $("fpk").value,
+    libre = k === "entrainement",
+    n = libre ? 0 : nbJoueurs(),
+    box = $("fjs"),
+    ta = $("fj");
+  ta.hidden = !libre;
+  ta.disabled = !libre;
+  ta.required = libre;
+  if (box.dataset.n !== String(n)) {
+    const avant = [...box.querySelectorAll("input")].map((i) => i.value);
+    box.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.id = "fj" + (i + 1);
+      inp.maxLength = 20;
+      inp.required = true;
+      inp.autocomplete = "off";
+      inp.placeholder = n === 1 ? "Prénom Nom" : "Joueur " + (i + 1) + " : Prénom Nom";
+      inp.setAttribute("aria-label", n === 1 ? "Nom du joueur" : "Nom du joueur " + (i + 1));
+      inp.value = avant[i] || "";
+      box.appendChild(inp);
+    }
+    box.dataset.n = String(n);
+  }
+  box.hidden = !n;
+  box.classList.toggle("deux", n > 2);
+  $("jlab").htmlFor = libre ? "fj" : "fj1";
+  $("jl").textContent = libre
+    ? "Noms des joueurs (ou du groupe)"
+    : k === "solo"
+    ? "Nom du joueur"
+    : k === "duo"
+    ? "Noms des 2 joueurs"
+    : n
+    ? "Noms des " + n + " joueurs"
+    : "Noms des joueurs (choisis d’abord le nombre)";
+  $("jwrap").hidden = !libre && !n && k !== "equipe";
+  if ($("fll")) $("fll").textContent = libre ? "Lieu de l’entraînement (à Paris)" : "Lieu du match";
+}
+function joueursTexte() {
+  if ($("fpk").value === "entrainement") return v("fj");
+  const L = [...$("fjs").querySelectorAll("input")].map((i) => i.value.trim().replace(/\s+/g, " ")).filter(Boolean);
+  const t = L.join(", ");
+  return t.length <= 300 ? t : L.join(",").slice(0, 300);
+}
 const PAYL = {
   especes: "Espèces (après le shooting)",
   virement: "Virement (après le shooting)",
@@ -2572,10 +2657,10 @@ function setPresta() {
   if (sel.dataset.dt !== type) {
     const opts =
       type === "wk"
-        ? [["entrainement", "Séance d’entraînement (sur devis)"], ["shooting", "Shooting vidéo (sur devis)"]]
+        ? [["entrainement", "Séance d’entraînement (Paris • 20 €)"]]
         : type === "mer"
-        ? [["solo", "Pack Solo"], ["duo", "Pack Duo"], ["equipe", "Pack Équipe (à partir de 3 joueurs)"]]
-        : [["solo", "Pack Solo"], ["duo", "Pack Duo"], ["equipe", "Pack Équipe (à partir de 3 joueurs)"], ["shooting", "Pack Shooting & vidéo (sur devis)"], ["autres", "Autres sports (sur devis)"]];
+        ? [["solo", "Pack Solo"], ["duo", "Pack Duo"], ["equipe", "Pack Équipe (3 à 14 joueurs)"]]
+        : [["solo", "Pack Solo"], ["duo", "Pack Duo"], ["equipe", "Pack Équipe (3 à 14 joueurs)"]];
     sel.innerHTML = "";
     opts.forEach(([k, t]) => {
       const o = document.createElement("option");
@@ -2596,14 +2681,14 @@ function setPresta() {
 }
 
 function prixCalc() {
-  if (isWk(pd)) return null;
+  if (isWk(pd)) return $("fpk").value === "entrainement" ? PRIX_ENTRAINEMENT : null;
   const k = $("fpk").value,
     z = $("fz").value;
   if (k === "solo") return z === "paris" ? 15 : z === "banlieue" ? 20 : null;
   if (k === "duo") return z === "paris" ? 20 : z === "banlieue" ? 30 : null;
   if (k === "equipe") {
     const n = +$("fnb").value || 0;
-    if (n < 3 || z === "autre") return null;
+    if (n < 3 || n > 14 || z === "autre") return null;
     return n * (z === "banlieue" ? 15 : 10);
   }
   return null;
@@ -2618,17 +2703,19 @@ function upPrix() {
     k = $("fpk").value;
   $("zwrap").hidden = wk || !["solo", "duo", "equipe"].includes(k);
   $("nbwrap").hidden = wk || k !== "equipe";
-  $("jl").textContent =
-    k === "solo" ? "Nom du joueur" : k === "duo" ? "Noms des 2 joueurs" : "Noms des joueurs";
+  $("fnb").disabled = $("nbwrap").hidden;
+  $("fnb").required = !$("nbwrap").hidden;
+  if (k === "entrainement") $("fz").value = "paris";
+  majJoueurs();
   const p = prixCalc();
   let t;
-  if (wk) t = "Tarif : sur devis";
+  if (wk) t = k === "entrainement" ? "Tarif : " + PRIX_ENTRAINEMENT + " €" : "Tarif : sur devis";
   else if (k === "solo" || k === "duo")
     t = p === null ? "Tarif : sur devis (autre lieu)" : "Tarif : " + p + " €";
   else if (k === "equipe")
     t =
       p === null
-        ? "Tarif : à partir de 3 joueurs, indique le nombre de joueurs"
+        ? "Tarif : choisis le nombre de joueurs (3 à 14)"
         : "Tarif estimé : " + p + " € au total (" + $("fnb").value + " joueurs)";
   else t = "Tarif : sur devis";
   afficherPrix(t, p);
@@ -2672,6 +2759,11 @@ function afficherPrix(t, p) {
     return;
   }
   PRIXF = { base: p, rem: 0 };
+  if ($("fpk").value === "entrainement") {
+    PRIXF = { base: p, rem: 0 };
+    pose(p + " €", null, "Paris (75) uniquement • prix fixe, l’offre ne s’applique pas • " + note);
+    return;
+  }
   pose(p + " €", null, ($("fpk").value === "equipe" ? ($("fnb").value || 0) + " joueurs • " : "") + note);
   clearTimeout(afficherPrix.t);
   afficherPrix.t = setTimeout(async () => {
@@ -3728,7 +3820,7 @@ async function initFB() {
       async mine() {
         return (
           await S.getDocs(S.query(S.collection(db, "reservations"), S.where("uid", "==", uid())))
-        ).docs.map((d) => ({ id: d.id, ...d.data() }));
+        ).docs.map((d) => prixFixe({ id: d.id, ...d.data() }));
       },
       async cancel(id, r) {
         // date, réservation et jeton supprimés ensemble
@@ -3886,10 +3978,12 @@ async function initFB() {
         return L.length;
       },
       async allResas() {
-        return (await S.getDocs(S.query(S.collection(db, "reservations"), S.limit(200)))).docs.map((x) => ({
-          id: x.id,
-          ...x.data(),
-        }));
+        return (await S.getDocs(S.query(S.collection(db, "reservations"), S.limit(200)))).docs.map((x) =>
+          prixFixe({
+            id: x.id,
+            ...x.data(),
+          }),
+        );
       },
       async profil() {
         try {
@@ -4112,7 +4206,8 @@ function resaCard(r, admin) {
   grid.className = "resa-grid";
   grid.append(
     resaField("Pack", r.pack),
-    resaField("Catégorie", r.categorie),
+    ...(splitCat(r.categorie).sport ? [resaField("Sport", splitCat(r.categorie).sport)] : []),
+    resaField("Catégorie", splitCat(r.categorie).cat),
     resaField(r.nombre ? "Joueurs (" + r.nombre + ")" : "Joueur(s)", r.joueurs, true),
     resaField("Équipe / club", r.equipe),
     resaField("Lieu", r.lieu),
@@ -4491,8 +4586,14 @@ async function send(e) {
     }
     if (k === "equipe") {
       const nb = +$("fnb").value || 0;
-      if (!Number.isInteger(nb) || nb < 3 || nb > 60) return fail("Pour une équipe, indique un nombre de joueurs entre 3 et 60.");
+      if (!Number.isInteger(nb) || nb < 3 || nb > 14) return fail("Pour le Pack Équipe, choisis un nombre de joueurs entre 3 et 14.");
     }
+    if (!["solo", "duo", "equipe", "entrainement"].includes(k)) return fail("Choisis un pack.");
+    if (!sportTexte()) return fail("Indique ton sport.");
+    if (k !== "entrainement") {
+      const vides = [...$("fjs").querySelectorAll("input")].filter((i) => !i.value.trim()).length;
+      if (vides || nbJoueurs() < 1) return fail("Écris le nom de chaque joueur.");
+    } else if (!v("fj")) return fail("Écris les noms des joueurs (ou du groupe).");
     try {
       const td = new Date(), tk = key(td.getFullYear(), td.getMonth(), td.getDate());
       if ((await api.mine()).filter((r) => r.date >= tk).length >= 2)
@@ -4504,15 +4605,15 @@ async function send(e) {
     const det = {
       pack: PACKS[k] || "Séance d’entraînement",
       packK: k,
-      zoneK: $("fz").value,
+      zoneK: k === "entrainement" ? "paris" : $("fz").value,
       offre: false,
-      categorie: $("fcat").value,
-      joueurs: v("fj"),
+      categorie: sportTexte() + " · " + $("fcat").value,
+      joueurs: joueursTexte(),
       nombre: k === "equipe" ? (+$("fnb").value || 0) : 0,
       equipe: v("feq"),
       lieu: v("fl"),
       heure: $("fh").value,
-      zone: wk ? "—" : $("fz").selectedOptions[0].text,
+      zone: k === "entrainement" ? "Paris (75)" : wk ? "—" : $("fz").selectedOptions[0].text,
       tarif: tarif(),
       pay,
       autre: v("fx"),
@@ -4528,7 +4629,9 @@ async function send(e) {
       det.offre = true;
       det.tarif = p + " € → " + montant + " € (offre spéciale -" + rem + " €)";
     }
-    const ok = await withTimeout(api.bookFull(pd, 0, montant, pay, det), 15000);
+    let ok = await withTimeout(api.bookFull(pd, 0, montant, pay, det), 15000);
+    // règles Firestore d'avant (entraînement « sur devis » = 0) : on enregistre 0, le prix fixe est appliqué partout
+    if (ok === "refus" && k === "entrainement" && montant > 0) ok = await withTimeout(api.bookFull(pd, 0, 0, pay, det), 15000);
     if (ok === undefined)
       return fail("La connexion est lente et la demande n’a pas pu être confirmée. Vérifie « Mes réservations » avant de réessayer.");
     if (ok === false) {
@@ -4548,7 +4651,8 @@ async function send(e) {
 • Date : ${plab}
 • Heure : ${det.heure}
 • Pack : ${det.pack}
-• Catégorie : ${det.categorie}
+• Sport : ${splitCat(det.categorie).sport}
+• Catégorie : ${splitCat(det.categorie).cat}
 • Joueur(s) : ${det.joueurs}${det.nombre ? " (" + det.nombre + " joueurs)" : ""}
 • Équipe : ${det.equipe}
 • Lieu : ${det.lieu}
@@ -4674,6 +4778,7 @@ function updateResume(){
     isWk(pd)?null:($("fz").selectedOptions[0]&&$("fz").selectedOptions[0].text),
     (()=>{const p=prixCalc();return p===null?tarif():"À payer : "+(p-(PRIXF.base===p?PRIXF.rem:0))+" €"})(),
     $("fh").value?"à "+$("fh").value.replace(":","h"):null,
+    sportTexte()||null,
     $("fcat").value||null,
     $("feq").value.trim()||null].filter(Boolean);
   box.innerHTML="";
@@ -4712,13 +4817,14 @@ function renderOffre() {
       '<span class="promo-tag">' + tag + '</span>' +
       '<div class="promo-big"><span class="promo-num">-5 €</span><span class="promo-txt">sur tous<br>les packs</span></div>' +
       '<p class="promo-date">' + date + '</p>' +
-      '<p class="promo-desc">Profite de 5 € de réduction pour la création de ton compte et ta première réservation, pour une séance jusqu’au 14 janvier.</p>' +
+      '<p class="promo-desc">Profite de 5 € de réduction pour la création de ton compte et ta première réservation (Solo, Duo ou Équipe), pour une séance jusqu’au 14 janvier.</p>' +
       cta;
   });
   renderPrix();
 }
 async function remiseOffre(prix) {
   if (!prix || offreStatut() !== "active" || !live) return 0;
+  if ($("fpk").value === "entrainement") return 0;
   const u = api.user();
   if (!u || !u.verified) return 0;
   try {
