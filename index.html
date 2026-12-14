@@ -1645,6 +1645,19 @@ html[data-scn="salle"] .reg-d,html:not([data-scn="salle"]) .reg-s{display:none}
 }
 @media (prefers-reduced-motion:reduce){.crs-c,.crs-c .bgp,.crs-cams img,.cam-card,.cam-img img{transition:none!important}}
 </style>
+<style>
+/* ===== v28 : agenda, « dans X jours », liens rapides, reprendre mes infos ===== */
+.lk{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border:1px solid var(--line2);border-radius:99px;background:var(--surf);color:var(--ink);font:700 .78rem/1.2 var(--f-body);text-decoration:none;cursor:pointer;white-space:nowrap}
+.lk:hover{border-color:var(--ink)}
+.lks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ag{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.ag-t{flex-basis:100%;font-size:.8rem;font-weight:600;color:var(--dim)}
+.rs .ag{grid-column:1/-1;margin-top:0}
+.rs-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rs-j{font-size:.74rem;font-weight:700;color:var(--ink)}
+#reprise{margin:4px 0 2px}
+#reprise-m{font-size:.8rem;margin:6px 0 2px}
+</style>
 </head>
 <body>
 <header><div class="hdr">
@@ -1772,7 +1785,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
         <button class="fl" style="margin:8px auto 0;text-align:center" type="button" onclick="RET='booking';go('compte');tab('in')">J’ai déjà un compte</button></div>
       </div>
       <form id="fm" onsubmit="send(event)">
-        <p id="ident" class="dim" style="font-size:.84rem;margin-bottom:6px"></p>
+        <p id="ident" class="dim" style="font-size:.84rem;margin-bottom:6px"></p> <button type="button" id="reprise" class="lk" onclick="reprendreInfos()" hidden>↺ Reprendre les infos de ma dernière réservation</button><p id="reprise-m" class="dim" role="status" hidden></p>
         <label for="fpk">Pack <em class="req">obligatoire</em></label>
         <select id="fpk" onchange="upPrix()"><option value="solo">Pack Solo</option><option value="duo">Pack Duo</option><option value="equipe">Pack Équipe (3 à 14 joueurs)</option></select>
         <div id="nbwrap" hidden><label for="fnb">Nombre de joueurs (de 3 à 14) <em class="req">obligatoire</em></label><select id="fnb" onchange="upPrix()" disabled><option value="" disabled selected>Choisis le nombre de joueurs</option><option value="3">3 joueurs</option><option value="4">4 joueurs</option><option value="5">5 joueurs</option><option value="6">6 joueurs</option><option value="7">7 joueurs</option><option value="8">8 joueurs</option><option value="9">9 joueurs</option><option value="10">10 joueurs</option><option value="11">11 joueurs</option><option value="12">12 joueurs</option><option value="13">13 joueurs</option><option value="14">14 joueurs</option></select></div>
@@ -1789,7 +1802,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
         <select id="fcat" required><option value="" disabled selected>Choisis une catégorie</option><option>U8</option><option>U9</option><option>U10</option><option>U11</option><option>U12</option><option>U13</option><option>U14</option><option>U15</option><option>U16</option><option>U17</option><option>U18</option><option>U19</option><option>Senior</option><option>Vétéran</option></select>
         <label for="feq">Équipe / club <em class="req">obligatoire</em></label><input type="text" id="feq" maxlength="80" required>
         <label for="fl"><span id="fll">Lieu du match</span> <em class="req">obligatoire</em></label><input type="text" id="fl" placeholder="Gymnase / stade" maxlength="120" required>
-        <p class="dim" style="font-size:.84rem;margin:10px 0 4px">Par carte : tu paies tout de suite en réservant, ici sur le site. En espèces : tu paies après le shooting. L’envoi des photos se fait lorsque le paiement a été reçu.</p>
+        <p class="dim" style="font-size:.84rem;margin:10px 0 4px">En ligne : tu paies tout de suite en réservant, ici sur le site. En espèces : tu paies après le shooting. L’envoi des photos se fait lorsque le paiement a été reçu.</p>
         <label for="fpay">Paiement <em class="req">obligatoire</em></label>
         <select id="fpay" required onchange="payHint()"><option value="" disabled selected>Choisis un mode de paiement</option><option value="lien">En ligne : carte, Apple Pay, Google Pay…</option><option value="especes">En espèces</option></select>
         <div id="payhint" class="dim" style="font-size:.78rem;margin-top:4px"></div>
@@ -2570,7 +2583,7 @@ function afficherPrix(t, p) {
     box.append(g, d);
   };
   const fp = $("fpay") ? $("fpay").value : "";
-  const note = fp === "lien" ? "À payer en ligne en réservant : carte, Apple Pay, Google Pay… (paiement sécurisé sur le site)." : fp === "especes" ? "À payer en espèces après le shooting." : "Par carte en réservant, ou en espèces après le shooting.";
+  const note = fp === "lien" ? "À payer en ligne en réservant : carte, Apple Pay, Google Pay… (paiement sécurisé sur le site)." : fp === "especes" ? "À payer en espèces après le shooting." : "En ligne en réservant, ou en espèces après le shooting.";
   if (p === null || p === undefined) {
     PRIXF = { base: null, rem: 0 };
     const x = t.replace(/^Tarif( estimé)? : /, "");
@@ -3260,7 +3273,7 @@ async function renderAdmin() {
     } else if (r.pay === "lien" && r.montant > 0) {
       const c = document.createElement("div");
       c.className = "carte-att";
-      c.textContent = "💳 Carte : pas encore payé (" + r.montant + " €)";
+      c.textContent = "💳 En ligne : pas encore payé (" + r.montant + " €)";
       pay.appendChild(c);
     }
     li.hidden = !cb.checked;
@@ -3373,6 +3386,7 @@ async function updateGate() {
   }
   $("gate").hidden = ok;
   $("fm").hidden = !ok;
+  majReprise();
   $("gbtns").hidden = !live || (!!u && !!u.verified && !ok);
   if (!ok) $("gtxt").textContent = msg;
 }
@@ -3474,6 +3488,7 @@ async function doRefresh() {
 }
 async function doDelete() {
   if (!confirm("Supprimer ton compte ? Cette action est définitive.")) return;
+  const uidDel = ((live && api.user()) || {}).uid;
   try {
     await api.del();
   } catch (x) {
@@ -3481,6 +3496,9 @@ async function doDelete() {
     return;
   }
   authChanged();
+  try {
+    if (uidDel) localStorage.removeItem("j2der_" + uidDel);
+  } catch (e) {}
   go("hub");
 }
 let rate = 5;
@@ -4012,6 +4030,8 @@ async function renderMine() {
   if (!PS && typeof PAYES !== "undefined" && PAYES.req && L.some((r) => r.pay === "lien")) PAYES.req.then((d) => d && run === mineRun && renderMine());
   const LVID = new Map(L.map((r, k) => [r.id, livs[k]]));
   L.sort((x, y) => x.date.localeCompare(y.date));
+  DERNIERE = L.length ? L[L.length - 1] : null;
+  majReprise();
   livs.splice(0, livs.length, ...L.map((r) => LVID.get(r.id)));
   const boxes = [$("minel"), $("minel2")];
   boxes.forEach((b) => (b.innerHTML = ""));
@@ -4039,6 +4059,243 @@ async function renderMine() {
     $("minel2").appendChild(simpleRow(r, livs[k] || null, rib));
   });
   if (typeof filsServeur === "function" && msgDispo()) filsServeur(false).then(majBadgesFils);
+}
+
+/* ===== v28 : outils pratiques (agenda, « dans X jours », appeler / WhatsApp / itinéraire, reprendre mes infos) ===== */
+function joursAvant(k) {
+  const [y, m, d] = String(k || "").split("-").map(Number);
+  if (!y || !m || !d) return null;
+  const n = new Date();
+  n.setHours(0, 0, 0, 0);
+  return Math.round((new Date(y, m - 1, d) - n) / 864e5);
+}
+function quandTexte(k) {
+  const n = joursAvant(k);
+  if (n === null || n < 0 || n > 30) return "";
+  return n === 0 ? "aujourd’hui" : n === 1 ? "demain" : "dans " + n + " jours";
+}
+function lienRapide(txt, href, onglet) {
+  const a = document.createElement("a");
+  a.className = "lk";
+  a.href = href;
+  a.textContent = txt;
+  if (onglet) {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+  return a;
+}
+function avecLiens(champ, liens) {
+  if (liens.length) {
+    const w = document.createElement("span");
+    w.className = "lks";
+    w.append(...liens);
+    champ.append(w);
+  }
+  return champ;
+}
+// numéro au format international sans « + » (06 12 34 56 78 -> 33612345678), "" si illisible
+function telInter(t) {
+  let n = String(t || "").replace(/[^\d+]/g, "");
+  if (n.startsWith("+")) n = n.slice(1);
+  else if (n.startsWith("00")) n = n.slice(2);
+  else if (/^0\d{9}$/.test(n)) n = "33" + n.slice(1);
+  else return "";
+  return /^\d{8,15}$/.test(n) ? n : "";
+}
+function liensTel(t) {
+  const n = telInter(t);
+  return n ? [lienRapide("📞 Appeler", "tel:+" + n), lienRapide("WhatsApp", "https://wa.me/" + n, true)] : [];
+}
+function lieuComplet(r) {
+  return r.lieu ? r.lieu + ", " + (/banlieue/i.test((r.zoneK || "") + " " + (r.zone || "")) ? "Île-de-France" : "Paris") : "";
+}
+function liensLieu(r) {
+  return r.lieu ? [lienRapide("📍 Itinéraire", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lieuComplet(r)), true)] : [];
+}
+/* Ajouter à l’agenda : lien Google Agenda + fichier .ics (iPhone, Mac, Outlook), heure de Paris, rappels la veille et 1 h avant */
+const AG_MIN = 120;
+function agendaEvt(r, admin) {
+  const sc = splitCat(r.categorie),
+    d = r.date.replace(/-/g, ""),
+    jour = !/^\d{2}:\d{2}$/.test(r.heure || ""),
+    hh = (x) => String(x).padStart(2, "0");
+  let deb, fin;
+  if (jour) {
+    const [y, m, j] = r.date.split("-").map(Number),
+      n = new Date(y, m - 1, j + 1);
+    deb = d;
+    fin = key(n.getFullYear(), n.getMonth(), n.getDate()).replace(/-/g, "");
+  } else {
+    const [h, mi] = r.heure.split(":").map(Number),
+      t = Math.min(h * 60 + mi + AG_MIN, 23 * 60 + 59);
+    deb = d + "T" + hh(h) + hh(mi) + "00";
+    fin = d + "T" + hh(Math.floor(t / 60)) + hh(t % 60) + "00";
+  }
+  return {
+    uid: "resa-" + r.id + "@j2pics",
+    jour,
+    deb,
+    fin,
+    titre: admin ? "Shooting J2pics_ – " + (r.equipe || r.nom || r.pack || "client") : "Shooting photo J2pics_" + (r.pack ? " – " + r.pack : ""),
+    lieu: lieuComplet(r),
+    notes: [
+      r.pack && "Pack : " + r.pack,
+      (sc.sport || sc.cat) && "Catégorie : " + [sc.sport, sc.cat].filter(Boolean).join(" · "),
+      r.equipe && "Équipe : " + r.equipe,
+      r.joueurs && "Joueur(s) : " + r.joueurs,
+      admin && r.nom && "Client : " + r.nom + (r.tel ? " – " + r.tel : ""),
+      "Réservation J2pics_ : " + location.origin + location.pathname + "#compte",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  };
+}
+function lienGoogle(e) {
+  const p = new URLSearchParams({ action: "TEMPLATE", text: e.titre, dates: e.deb + "/" + e.fin, details: e.notes });
+  if (e.lieu) p.set("location", e.lieu);
+  if (!e.jour) p.set("ctz", "Europe/Paris");
+  return "https://calendar.google.com/calendar/render?" + p.toString();
+}
+const ICS_PARIS = ["BEGIN:VTIMEZONE", "TZID:Europe/Paris", "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT", "BEGIN:STANDARD", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD", "END:VTIMEZONE"];
+const icsTxt = (t) => String(t || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+function icsPlie(l) {
+  const enc = new TextEncoder(),
+    out = [];
+  let cur = "",
+    n = 0;
+  for (const ch of l) {
+    const b = enc.encode(ch).length;
+    if (n + b > 74) {
+      out.push(cur);
+      cur = " ";
+      n = 1;
+    }
+    cur += ch;
+    n += b;
+  }
+  out.push(cur);
+  return out.join("\r\n");
+}
+function fichierIcs(e) {
+  const alarme = (q) => ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsTxt(e.titre), "TRIGGER:" + q, "END:VALARM"];
+  return (
+    [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//J2pics_//Reservations//FR",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      ...(e.jour ? [] : ICS_PARIS),
+      "BEGIN:VEVENT",
+      "UID:" + e.uid,
+      "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""),
+      (e.jour ? "DTSTART;VALUE=DATE:" : "DTSTART;TZID=Europe/Paris:") + e.deb,
+      (e.jour ? "DTEND;VALUE=DATE:" : "DTEND;TZID=Europe/Paris:") + e.fin,
+      "SUMMARY:" + icsTxt(e.titre),
+      ...(e.lieu ? ["LOCATION:" + icsTxt(e.lieu)] : []),
+      "DESCRIPTION:" + icsTxt(e.notes),
+      ...(e.jour ? [] : [...alarme("-P1D"), ...alarme("-PT1H")]),
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ]
+      .map(icsPlie)
+      .join("\r\n") + "\r\n"
+  );
+}
+function telechargerIcs(e, nom) {
+  const ua = navigator.userAgent || "";
+  // les navigateurs intégrés d’Instagram / TikTok sur iPhone ne savent pas ouvrir un fichier d’agenda
+  if (/iPhone|iPad|iPod/.test(ua) && /Instagram|FBAN|FBAV|musical_ly|Bytedance|TikTok/i.test(ua))
+    return toastJ2("Pour l’ajouter à ton agenda, ouvre le site dans Safari (menu ⋯ puis « Ouvrir dans le navigateur »).");
+  const a = document.createElement("a");
+  a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(fichierIcs(e));
+  a.download = nom + ".ics";
+  a.rel = "noopener";
+  a.target = matchMedia("(pointer: coarse)").matches ? "_self" : "_blank";
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+function ligneAgenda(r, admin) {
+  const e = agendaEvt(r, admin),
+    w = document.createElement("div"),
+    t = document.createElement("span"),
+    i = document.createElement("button");
+  w.className = "ag";
+  t.className = "ag-t";
+  t.textContent = "📅 Ajouter à mon agenda";
+  i.type = "button";
+  i.className = "lk";
+  i.textContent = "iPhone / Outlook";
+  i.onclick = () => telechargerIcs(e, "j2pics-" + r.date);
+  w.append(t, lienRapide("Google Agenda", lienGoogle(e), true), i);
+  return w;
+}
+/* « Reprendre les infos de ma dernière réservation » : remplit le formulaire (sauf la date et l’heure) */
+var DERNIERE = null;
+function sourceReprise() {
+  let loc = null;
+  try {
+    const u = live && api.user();
+    if (u && u.uid) loc = JSON.parse(localStorage.getItem("j2der_" + u.uid) || "null");
+  } catch (e) {}
+  if (!loc || !loc.date) return DERNIERE;
+  return DERNIERE && DERNIERE.date >= loc.date ? DERNIERE : loc;
+}
+function majReprise() {
+  const b = $("reprise"),
+    r = sourceReprise();
+  if (b) b.hidden = !(r && (r.equipe || r.lieu || r.joueurs));
+}
+function reprendreInfos() {
+  const r = sourceReprise(),
+    m = $("reprise-m");
+  if (!r) return;
+  const pk = $("fpk"),
+    choisir = (sel, val) => {
+      if (val && [...sel.options].some((o) => o.value === String(val))) sel.value = String(val);
+    };
+  setPresta();
+  choisir(pk, r.packK);
+  const zk = r.zoneK || (/banlieue/i.test(r.zone || "") ? "banlieue" : /paris/i.test(r.zone || "") ? "paris" : "");
+  if (pk.value !== "entrainement") choisir($("fz"), zk);
+  if (pk.value === "equipe" && r.packK === "equipe") choisir($("fnb"), r.nombre);
+  upPrix();
+  if (pk.value === r.packK && r.joueurs) {
+    if (pk.value === "entrainement") $("fj").value = String(r.joueurs).slice(0, 300);
+    else {
+      const noms = String(r.joueurs)
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+      $("fjs")
+        .querySelectorAll("input")
+        .forEach((inp, i) => (inp.value = (noms[i] || "").slice(0, 20)));
+    }
+  }
+  const sc = splitCat(r.categorie),
+    fsp = $("fsp"),
+    x = $("fsp2");
+  if (sc.sport) {
+    if ([...fsp.options].some((o) => o.value === sc.sport)) fsp.value = sc.sport;
+    else {
+      fsp.value = "autre";
+      x.value = sc.sport.slice(0, 30);
+    }
+    const autre = fsp.value === "autre";
+    x.hidden = !autre;
+    x.disabled = !autre;
+    x.required = autre;
+  }
+  choisir($("fcat"), sc.cat);
+  if (r.equipe) $("feq").value = String(r.equipe).slice(0, 80);
+  if (r.lieu) $("fl").value = String(r.lieu).slice(0, 120);
+  choisir($("fpay"), r.pay);
+  $("fnp").checked = r.photos === "REFUSÉE";
+  payHint();
+  m.textContent = "C’est rempli avec les infos de ta réservation du " + dateFR(r.date, { day: "numeric", month: "long" }) + ". Vérifie-les, puis choisis l’heure.";
+  m.hidden = false;
 }
 
 /* ===== Cartes de réservation (compte et admin) ===== */
@@ -4069,7 +4326,8 @@ function resaCard(r, admin) {
   date.textContent = dt.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   const sub = document.createElement("div");
   sub.className = "resa-sub";
-  sub.textContent = (r.heure ? "à " + hFR(r.heure) : "journée réservée") + (admin ? " • " + (r.nom || "") : "");
+  const qd = st === "attente" || st === "acceptee" ? quandTexte(r.date) : "";
+  sub.textContent = (r.heure ? "à " + hFR(r.heure) : "journée réservée") + (admin ? " • " + (r.nom || "") : "") + (qd ? " • " + qd : "");
   hl.append(date, sub);
   const badge = document.createElement("span");
   badge.className = "resa-badge " + (RESA_BADGE[st] || "attente");
@@ -4083,18 +4341,19 @@ function resaCard(r, admin) {
     resaField("Catégorie", splitCat(r.categorie).cat),
     resaField(r.nombre ? "Joueurs (" + r.nombre + ")" : "Joueur(s)", r.joueurs, true),
     resaField("Équipe / club", r.equipe),
-    resaField("Lieu", r.lieu),
+    admin ? avecLiens(resaField("Lieu", r.lieu), liensLieu(r)) : resaField("Lieu", r.lieu),
     resaField("Zone", r.zone),
     resaField("Tarif", r.tarif),
     resaField("Paiement", PAYL[r.pay] || r.pay, true),
   );
   if (admin) {
-    grid.append(resaField("Téléphone", r.tel), resaField("E-mail", r.email));
+    grid.append(avecLiens(resaField("Téléphone", r.tel), liensTel(r.tel)), resaField("E-mail", r.email));
     grid.append(resaField("Photos publiées", r.photos), resaField("Autre demande", r.autre, true));
   } else if (r.autre) {
     grid.append(resaField("Autre demande", r.autre, true));
   }
   card.append(head, grid);
+  if (st === "acceptee" && joursAvant(r.date) >= 0) card.append(ligneAgenda(r, admin));
   return card;
 }
 function buildRow(r, liv, rib) {
@@ -4149,7 +4408,16 @@ function simpleRow(r, liv, rib) {
   const aPayer = !done && !r._carte && r.pay === "lien" && r.montant > 0 && (st === "attente" || st === "acceptee");
   s.textContent = done ? "📸 Photos livrées" : r._carte && st !== "expiree" ? "💳 Payée" : aPayer ? "💳 À payer" : ST_COURT[st] || st;
   if (!done && r._carte && st !== "expiree") s.className = "rs-st acceptee";
-  t.append(h, s);
+  const qd = !done && (st === "attente" || st === "acceptee") ? quandTexte(r.date) : "";
+  if (qd) {
+    const ls = document.createElement("div"),
+      j = document.createElement("span");
+    ls.className = "rs-l";
+    j.className = "rs-j";
+    j.textContent = qd.charAt(0).toUpperCase() + qd.slice(1);
+    ls.append(s, j);
+    t.append(h, ls);
+  } else t.append(h, s);
   const a = document.createElement("div");
   a.className = "rs-a";
   if (done) {
@@ -4162,6 +4430,7 @@ function simpleRow(r, liv, rib) {
     a.append(x);
   }
   row.append(cal, t, a);
+  if (st === "acceptee" && !done && joursAvant(r.date) >= 0) row.append(ligneAgenda(r, false));
   if (done) {
     const mg = document.createElement("div");
     mg.className = "rs-merci";
@@ -4474,6 +4743,14 @@ async function send(e) {
     if (ok === "limite") return fail("Tu as déjà 2 réservations à venir sur ton compte.");
     if (ok === "refus") return fail("La réservation a été refusée. Vérifie la date, le pack et les infos, puis réessaie.");
     if (ok !== true) return fail("Connexion impossible, réessaie dans un instant.");
+    try {
+      const uu = api.user();
+      if (uu && uu.uid)
+        localStorage.setItem(
+          "j2der_" + uu.uid,
+          JSON.stringify({ date: pd, packK: k, zoneK: det.zoneK, zone: det.zone, nombre: det.nombre, joueurs: det.joueurs, categorie: det.categorie, equipe: det.equipe, lieu: det.lieu, pay, photos: det.photos }),
+        );
+    } catch (_) {}
     const msg = `Nouvelle demande de réservation
 • Date : ${plab}
 • Heure : ${det.heure}
