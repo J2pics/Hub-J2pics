@@ -1736,6 +1736,79 @@ html.m30 #lb .ln:active{transform:translateY(-50%) scale(.92)}
 :root.m-closing::view-transition-old(root),:root.m-closing::view-transition-new(root){animation-duration:.26s}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
+<style id="v31-css">
+/* ===== v31 : coordonnées dans le formulaire + confirmation de l'e-mail ===== */
+.bk-moi{margin-top:24px;padding-top:4px;border-top:1px solid var(--line)}
+.bk-t{font:700 1.02rem/1.2 var(--f-body);color:var(--ink);margin:16px 0 2px}
+.bk-d{font-size:.82rem;line-height:1.4;margin:0 0 2px}
+.bk-m{font-size:.8rem;margin:6px 0 0;min-height:0}
+.verif{margin:16px 0 4px;padding:16px 16px 14px;border-radius:var(--r);background:var(--bg);border:1px solid var(--line2)}
+.verif-t{font:700 1rem/1.25 var(--f-body);color:var(--ink);margin:0 0 6px}
+.verif-p{font-size:.88rem;line-height:1.45;color:var(--ink);margin:0 0 10px;overflow-wrap:anywhere}
+.verif-w{display:flex;align-items:center;gap:9px;font-size:.84rem;color:var(--dim);margin:0 0 4px}
+.verif-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ink);animation:v31pulse 1.2s ease-in-out infinite}
+.verif.ok .verif-dot{background:#2f9e44;animation:none}
+.verif-m{font-size:.8rem;margin:8px 0 0}
+.verif-m:empty{display:none}
+@keyframes v31pulse{50%{opacity:.25;transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce){.verif-dot{animation:none}}
+/* ===== v31 : 3D — voyage dans les photos (portfolio) + cartes des cours en relief =====
+   Inspiré des sites « immersifs » (caméra qui avance dans un décor 3D au défilement, brume, textes en capitales).
+   Tout est en CSS 3D (perspective + translateZ) : léger, sans bibliothèque. Désactivé si « réduire les animations ». */
+
+/* --- portfolio : la scène 3D entre le haut de page et « Sélection terrain » --- */
+.j3d{display:none}
+html.d3-port .j3d{display:block;position:relative;margin:34px 0 0}
+html.d3-port #p-portfolio{overflow-x:clip}
+.j3d-stage{position:sticky;top:var(--j3top,80px);height:calc(100vh - var(--j3top,80px) - var(--j3bot,16px));height:calc(100svh - var(--j3top,80px) - var(--j3bot,16px));overflow:hidden;border-radius:34px;perspective:1000px;perspective-origin:50% 46%;isolation:isolate;contain:layout paint;user-select:none;-webkit-user-select:none}
+.j3d-sky{position:absolute;inset:0;z-index:-1;background:radial-gradient(130% 75% at 50% 0%,#ffffff 0%,#f4f2ed 42%,#e8e4db 100%)}
+.j3d-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(104deg,transparent 28%,rgba(255,255,255,.55) 44%,transparent 58%),linear-gradient(76deg,transparent 52%,rgba(255,255,255,.4) 62%,transparent 72%);opacity:.7}
+.j3d-world{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.j3d-card{position:absolute;left:50%;top:50%;margin:0;padding:0;border:0;background:none;cursor:pointer;will-change:transform,opacity;-webkit-tap-highlight-color:transparent}
+.j3d-card img{display:block;width:100%;height:auto;aspect-ratio:var(--ar,.75);object-fit:cover;border-radius:18px;box-shadow:0 46px 80px -34px rgba(32,24,12,.5),0 2px 8px rgba(0,0,0,.06);-webkit-user-drag:none}
+.j3d-cap{display:block;margin-top:12px;font:500 .7rem/1.35 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.j3d-fog{position:absolute;inset:-3px;border-radius:21px;background:#ebe8e1;opacity:0;pointer-events:none}
+.j3d-mist{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:2/1;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.96),rgba(255,255,255,.6) 42%,rgba(255,255,255,0));will-change:transform,opacity}
+.j3d-ln{position:absolute;left:50%;top:50%;height:2px;background:linear-gradient(90deg,transparent,rgba(16,16,16,.2) 22%,rgba(16,16,16,.2) 78%,transparent);pointer-events:none}
+.j3d-side{position:absolute;left:50%;top:50%;width:3px;margin-left:-1.5px;transform-origin:50% 0;background:rgba(16,16,16,.16);pointer-events:none}
+.j3d-circle{position:absolute;left:50%;top:50%;border-radius:50%;border:4px solid rgba(16,16,16,.26);box-sizing:border-box;pointer-events:none}
+.j3d-circle::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:rgba(16,16,16,.22)}
+.j3d-hud{position:absolute;inset:0;pointer-events:none;z-index:2;font:500 .72rem/1.3 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.j3d-n{position:absolute;left:24px;top:22px}
+.j3d-c{position:absolute;left:24px;right:24px;bottom:30px;font-size:clamp(.78rem,1.5vw,1rem);letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.j3d-bar{position:absolute;left:24px;right:24px;bottom:18px;height:2px;border-radius:2px;background:rgba(16,16,16,.1);overflow:hidden}
+.j3d-bar b{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+.j3d-fin{position:absolute;left:16px;right:16px;top:24%;margin:0;z-index:2;text-align:center;font:800 clamp(2.6rem,8vw,6.2rem)/.88 var(--f-head);letter-spacing:-.065em;color:var(--ink);opacity:0;pointer-events:none}
+.j3d-hint{position:absolute;left:50%;bottom:64px;translate:-50% 0;margin:0;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;font:500 .72rem/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);pointer-events:none;white-space:nowrap}
+.j3d-hint::after{content:"";width:1px;height:34px;background:linear-gradient(var(--ink),transparent);animation:j3hint 1.6s cubic-bezier(.77,0,.175,1) infinite;transform-origin:50% 0}
+@keyframes j3hint{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@media (max-width:820px){
+  html.d3-port .j3d{margin:22px 0 0}
+  .j3d-stage{border-radius:26px}
+  .j3d-n{left:18px;top:16px}
+  .j3d-c{left:18px;right:18px;bottom:26px}
+  .j3d-bar{left:18px;right:18px;bottom:16px}
+  .j3d-cap{font-size:.62rem;margin-top:9px}
+  .j3d-card img{border-radius:14px}
+}
+
+/* --- cours : cartes en relief (inclinaison au survol de la souris, courbe 3D au défilement sur téléphone) --- */
+html.d3 #p-courses .crs-choix{perspective:1400px}
+html.d3 #p-cours-photo .cam-grid,html.d3 #p-presets .pre-grid{perspective:1300px}
+html.d3 .cam-hero-img{perspective:900px}
+html.d3 .crs-eb-img{perspective:800px}
+html.d3 .crs-c,html.d3 .cam-card,html.d3 .pre-grid figure{will-change:transform}
+html.d3 .crs-c .bgp{scale:1.08;translate:calc(var(--tx,0) * -14px) calc(var(--ty,0) * -12px)}
+html.d3 .crs-cams .cc1{translate:calc(var(--tx,0) * 12px) calc(var(--ty,0) * 10px)}
+html.d3 .crs-cams .cc2{translate:calc(var(--tx,0) * 18px) calc(var(--ty,0) * 15px)}
+html.d3 .crs-cams .cc3{translate:calc(var(--tx,0) * 26px) calc(var(--ty,0) * 22px)}
+html.d3 .crs-c-t{translate:calc(var(--tx,0) * 6px) calc(var(--ty,0) * 5px)}
+html.d3 .cam-img img{translate:calc(var(--tx,0) * 12px) calc(var(--ty,0) * 10px)}
+html.d3 .cam-hero-img img{animation:d3float 6s ease-in-out infinite}
+html.d3 .crs-eb-img img{box-shadow:18px 22px 40px -18px rgba(0,0,0,.45)}
+@keyframes d3float{50%{translate:0 -7px}}
+.d3-gl{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:var(--go,0);transition:opacity .35s;background:radial-gradient(55% 45% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.2),transparent 70%)}
+</style>
 </head>
 <body>
 <header><div class="hdr">
@@ -1777,8 +1850,8 @@ html.m30 #lb .ln:active{transform:translateY(-50%) scale(.92)}
   <div class="bento"><div class="card tile wide" onclick="go('portfolio')"><div><span class="tag">Au cœur du jeu</span><h2>Portfolio &amp; prestations</h2><p class="dim">Mes clichés futsal &amp; football à Paris, les offres de shooting et les délais de livraison.</p></div><b>Accéder au portfolio →</b></div><div class="card tile wide" onclick="go('booking')"><div><span class="tag">Calendrier</span><h2>Réserver une date</h2><p class="dim">Choisis la date de ton match ou de ton shooting joueur.</p></div><b>Voir les disponibilités →</b></div><div class="card tile wide" onclick="go('courses')"><div><span class="tag">Académie</span><h2>Cours en ligne — photo de sport</h2><p class="dim">Réglages terrain (vitesse, rafale, lumière de gymnase), placement et retouche rapide.</p></div><b>Voir le programme →</b></div><div class="card tile wide" onclick="go('avis')"><div><span class="tag">Avis</span><h2>Ils en parlent</h2><p class="dim">Lis les retours des joueurs et des équipes, et laisse le tien.</p></div><b>Voir les avis →</b></div></div>
   <h2 class="bt sec">Comment ça marche</h2>
   <div class="steps">
-    <div class="card"><b class="sn">1</b><h3>Crée ton compte</h3><p class="dim">Tu renseignes tes infos une seule fois.</p></div>
-    <div class="card"><b class="sn">2</b><h3>Réserve ta date</h3><p class="dim">Tu choisis le jour, l’heure et le lieu.</p></div>
+    <div class="card"><b class="sn">1</b><h3>Réserve ta date</h3><p class="dim">Tu choisis le jour, l’heure et le lieu : ton compte se crée en même temps.</p></div>
+    <div class="card"><b class="sn">2</b><h3>Confirme ton e-mail</h3><p class="dim">Un clic sur le lien reçu et ta demande part.</p></div>
     <div class="card"><b class="sn">3</b><h3>Reçois tes photos</h3><p class="dim">Tu paies en ligne en réservant (ou en espèces après le shooting), et tes photos arrivent dans ton compte au plus tard 72 h après le shooting, une fois le paiement reçu.</p></div>
   </div>
 </div></section>
@@ -1859,10 +1932,8 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
       <h3>Ta demande</h3>
       <p id="lab" style="color:var(--acc);font-weight:700;font-size:.9rem;margin:6px 0 0">Aucune date sélectionnée</p>
       <div id="sl" class="sl"></div>
-      <div id="gate">
-        <p id="gtxt" style="margin-bottom:12px">Pour réserver, crée un compte. Tes infos (nom, téléphone, e-mail) sont enregistrées une seule fois.</p>
-        <div id="gbtns"><button class="btn" style="width:100%" type="button" onclick="RET='booking';go('compte');tab('up')">Créer un compte</button>
-        <button class="fl" style="margin:8px auto 0;text-align:center" type="button" onclick="RET='booking';go('compte');tab('in')">J’ai déjà un compte</button></div>
+      <div id="gate" hidden>
+        <p id="gtxt" style="margin-bottom:12px">Les comptes ne sont pas disponibles pour le moment. Recharge la page ou réessaie dans un instant.</p>
       </div>
       <form id="fm" onsubmit="send(event)">
         <p id="ident" class="dim" style="font-size:.84rem;margin-bottom:6px"></p> <button type="button" id="reprise" class="lk" onclick="reprendreInfos()" hidden>↺ Reprendre les infos de ma dernière réservation</button><p id="reprise-m" class="dim" role="status" hidden></p>
@@ -1888,10 +1959,29 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
         <div id="payhint" class="dim" style="font-size:.78rem;margin-top:4px"></div>
         <label for="fx">Autre demande <em class="req opt">facultatif</em></label><textarea id="fx" rows="3" maxlength="500" placeholder="Une précision, une demande particulière…"></textarea>
         <label class="ck"><input type="checkbox" id="fnp"> Je ne souhaite pas que mes photos soient publiées (site et réseaux) <em class="req opt">facultatif</em></label>
+        <div id="bk-moi" class="bk-moi">
+          <p class="bk-t">Tes coordonnées</p>
+          <p class="dim bk-d" id="bk-d">Ton compte J2pics_ se crée avec ces infos, en même temps que ta demande : tu n’as rien d’autre à remplir.</p>
+          <label for="bk-nom">Nom et prénom <em class="req">obligatoire</em></label><input type="text" id="bk-nom" maxlength="60" autocomplete="name" required>
+          <label for="bk-tel">Téléphone <em class="req">obligatoire</em></label><input id="bk-tel" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+ .\-]{9,18}" required>
+          <div id="bk-new">
+            <label for="bk-em">E-mail <em class="req">obligatoire</em></label><input id="bk-em" type="email" autocomplete="email" maxlength="100" required>
+            <label for="bk-pw">Mot de passe de ton compte, 8 caractères minimum <em class="req">obligatoire</em></label><input id="bk-pw" type="password" autocomplete="new-password" minlength="8" required>
+            <div class="lks"><button type="button" class="lk" onclick="RET='booking';go('compte');tab('in')">Déjà un compte ? Se connecter</button><button type="button" class="lk" id="bk-oubli" onclick="oubliBk()" hidden>Mot de passe oublié ?</button></div>
+            <p id="bk-m" class="dim bk-m" role="status"></p>
+          </div>
+        </div>
         <div id="resume" class="resume" hidden aria-live="polite"></div>
+        <div id="verif" class="verif" hidden aria-live="polite">
+          <p class="verif-t">📩 Dernière étape : confirme ton e-mail</p>
+          <p class="verif-p">Je viens de t’envoyer un lien à <b id="verif-em"></b>. Ouvre-le (regarde aussi dans les spams) : dès que c’est fait, ta demande part toute seule.</p>
+          <p class="verif-w"><i class="verif-dot" aria-hidden="true"></i><span id="verif-st">En attente de ta confirmation…</span></p>
+          <div class="lks"><button type="button" class="lk" onclick="renvoyerVerif()">Renvoyer l’e-mail</button><button type="button" class="lk" onclick="corrigerEmail()">Mauvaise adresse ? Corriger</button></div>
+          <p id="verif-m" class="dim verif-m" role="status"></p>
+        </div>
         <div id="err" class="err" role="alert"></div>
         <button class="btn" style="width:100%;margin-top:6px" type="submit">Réserver cette date</button>
-        <p class="dim" style="font-size:.76rem;margin-top:10px">En réservant, tu acceptes les <a href="#legal" style="color:var(--acc);font-weight:800">conditions de réservation</a>. Ta réservation doit être acceptée par J2pics_.</p>
+        <p class="dim" style="font-size:.76rem;margin-top:10px">En réservant, tu acceptes les <a href="#legal" style="color:var(--acc);font-weight:800">conditions de réservation et la politique de confidentialité</a>. Ta réservation doit être acceptée par J2pics_.</p>
       </form>
       <div id="done" hidden>
         <p id="dt" style="font-weight:800;margin-top:14px">Demande envoyée J2pics_ va la recevoir par e-mail.</p>
@@ -1942,7 +2032,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
 <section id="p-faq" class="page"><div class="info">
   <span class="tag">FAQ</span>
   <h1 class="bt" style="font-size:1.9rem;margin-bottom:20px">Questions fréquentes</h1>
-  <details><summary>Comment réserver ?</summary><p>Crée ton compte avec tes infos personnelles et vérifie ton e-mail. Ensuite, choisis une date, ton pack, l’heure, ton sport, la catégorie, le nom de chaque joueur, l’équipe et le lieu. Il faut réserver au moins 2 jours à l’avance.</p></details>
+  <details><summary>Comment réserver ?</summary><p>Choisis une date, puis remplis le formulaire : ton pack, l’heure, ton sport, la catégorie, le nom de chaque joueur, l’équipe, le lieu et tes coordonnées. Ton compte se crée en même temps. Pour finir, tu confirmes ton e-mail avec le lien reçu, et ta demande part toute seule. Il faut réserver au moins 2 jours à l’avance.</p></details>
   <details><summary>Ma réservation est-elle confirmée tout de suite ?</summary><p>La date est bloquée tout de suite, mais je dois accepter ta réservation selon ma disponibilité. Si je ne l’ai pas acceptée avant la veille du shooting, elle est annulée automatiquement et tu es prévenu par e-mail. Si tu l’avais payée en ligne, tu es remboursé en totalité.</p></details>
   <details><summary>Combien coûte un shooting ?</summary><p>Pack Solo : 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo : 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe, de 3 à 14 joueurs : 10 € par joueur à Paris (75), 15 € par joueur en banlieue. Séance d’entraînement (lundi, mardi, jeudi et vendredi, à Paris uniquement) : 20 €, prix fixe.</p></details>
   <details><summary>Comment contacter J2pics_ au sujet de ma réservation ?</summary><p>Dans « Mon compte », sous ta réservation, touche « 💬 Écrire à J2pics_ » : ton message arrive tout de suite, et je te réponds au même endroit. Tu reçois aussi ma réponse par e-mail.</p></details>
@@ -1994,7 +2084,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   <p>Les photos prises lors des matchs et des shootings peuvent être publiées sur le site et sur les réseaux de J2pics_, sauf opposition précisée lors de la réservation. Pour demander le retrait d’une photo, écris à <a class="js-mail js-show" href="#contact">J2pics_ (page Contact)</a>.</p>
   <h2 id="conf">Politique de confidentialité</h2>
   <p><strong>Données collectées.</strong> À la création du compte : nom et prénom, téléphone, e-mail et mot de passe. Lors d’une réservation : date, heure, pack, sport, catégorie, noms des joueurs, équipe, lieu, zone, mode de paiement et éventuelle demande particulière. Les messages écrits sous une réservation sont gardés par Google Apps Script et envoyés par e-mail (Gmail). Ces informations sont enregistrées dans Google Firebase, visibles uniquement par toi et par J2pics_, et envoyées par e-mail via le service Formspree. La date réservée est aussi enregistrée, sans nom, pour bloquer la journée. Pour un avis : prénom ou équipe, note et texte, affichés sur le site dès l’envoi. Pour un message de contact : nom, coordonnée et message, envoyés par e-mail via Formspree.</p>
-  <p><strong>Compte.</strong> Pour réserver, tu crées un compte avec ton nom et prénom, ton téléphone, ton e-mail et un mot de passe. Le mot de passe est géré par Firebase Authentication et je ne peux pas le voir. Les e-mails de vérification et de réinitialisation sont envoyés par Firebase. Tu peux supprimer ton compte depuis la page Compte. Le paiement en ligne se fait dans le formulaire sécurisé de Stripe : je ne vois jamais les numéros de ta carte.</p>
+  <p><strong>Compte.</strong> Quand tu réserves, un compte est créé avec ton nom et prénom, ton téléphone, ton e-mail et un mot de passe (indiqués dans le formulaire de réservation). Le mot de passe est géré par Firebase Authentication et je ne peux pas le voir. Les e-mails de vérification et de réinitialisation sont envoyés par Firebase. Tu peux supprimer ton compte depuis la page Compte. Le paiement en ligne se fait dans le formulaire sécurisé de Stripe : je ne vois jamais les numéros de ta carte.</p>
   <p><strong>Pourquoi.</strong> Gérer les réservations, répondre aux messages et afficher les avis.</p>
   <p><strong>Cookies et stockage.</strong> Le site n’utilise ni cookies publicitaires ni outil de suivi. Il garde dans ton navigateur ta session de connexion et de quoi afficher tes réservations.</p>
   <p><strong>Services tiers.</strong> GitHub Pages (hébergement), Google Firebase (comptes, dates réservées et avis), Stripe (paiements en ligne et remboursements), Google Apps Script et Gmail (vérification des paiements, messagerie des réservations et e-mails automatiques), Formspree (e-mails), Google Fonts (polices) et YouTube (vidéos, quand elles sont affichées). Ces services peuvent recevoir ton adresse IP.</p>
@@ -2020,7 +2110,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   <h1 class="bt" style="font-size:1.9rem;margin-bottom:6px">Mon compte</h1>
   <p id="acc-note" class="dim" style="font-size:.84rem;margin-bottom:12px" hidden>Les comptes ne sont pas disponibles pour le moment.</p>
   <div id="acc-out">
-    <p class="dim" style="margin-bottom:16px">Crée ton compte avec tes infos personnelles (e-mail à vérifier). Ensuite, tu réserves en indiquant seulement les infos du match, et tu retrouves tes réservations et le paiement ici.</p>
+    <p class="dim" style="margin-bottom:16px">Pas besoin de créer ton compte à l’avance : il se crée tout seul quand tu fais ta première demande de réservation. Ici, tu te connectes pour retrouver tes réservations et le paiement.</p>
     <div class="row" style="margin-bottom:16px"><button type="button" class="chip on" id="tab-in" onclick="tab('in')">Se connecter</button><button type="button" class="chip" id="tab-up" onclick="tab('up')">Créer un compte</button></div>
     <div class="card">
       <form id="f-in" onsubmit="doLogin(event)">
@@ -2684,7 +2774,7 @@ function afficherPrix(t, p) {
     } catch (e) {}
     if (seq !== prixSeq || !rem) return;
     PRIXF = { base: p, rem };
-    pose(p - rem + " €", p + " €", "Offre −" + rem + " € incluse • " + note);
+    pose(p - rem + " €", p + " €", "Offre −" + rem + " € incluse" + (live && !api.user() ? " (nouveau compte)" : "") + " • " + note);
     updateResume();
   }, 300);
 }
@@ -3443,32 +3533,41 @@ function renderAccount() {
     $("vbox").hidden = u.verified;
   }
 }
+let fbFini = false;
+// v31 : le formulaire est toujours là. Sans compte, il demande aussi les coordonnées (le compte se crée avec la demande).
 async function updateGate() {
+  const run = (updateGate.n = (updateGate.n || 0) + 1);
   const u = live ? api.user() : null;
-  let ok = false,
-    msg = "";
-  if (!live)
-    msg = "Les comptes ne sont pas disponibles pour le moment. Recharge la page ou réessaie dans un instant.";
-  else if (!u)
-    msg =
-      "Pour réserver, crée un compte. Tes infos (nom, téléphone, e-mail) sont enregistrées une seule fois, puis tu passes directement au choix du pack.";
-  else if (!u.verified)
-    msg =
-      "Ton e-mail n’est pas encore vérifié. Clique sur le lien reçu par e-mail, puis actualise depuis ton compte.";
-  else {
-    const p = await api.profil();
-    if (!p || !p.tel || !p.nom)
-      msg = "Complète ton nom et ton téléphone dans « Mes infos » de ton compte pour pouvoir réserver.";
-    else {
-      ok = true;
-      $("ident").textContent = "Réservation au nom de " + p.nom + " • " + p.tel + " • " + u.email;
-    }
+  let p = null;
+  if (u) {
+    try {
+      p = await api.profil();
+    } catch (e) {}
+    if (run !== updateGate.n) return;
   }
-  $("gate").hidden = ok;
-  $("fm").hidden = !ok;
+  const bloque = !live && fbFini;
+  $("gate").hidden = !bloque;
+  $("fm").hidden = bloque;
+  const complet = !!(u && p && p.nom && p.tel);
+  $("bk-moi").hidden = complet;
+  $("bk-new").hidden = !!u;
+  [["bk-nom", !complet], ["bk-tel", !complet], ["bk-em", !u], ["bk-pw", !u]].forEach(([id, on]) => {
+    const el = $(id);
+    el.disabled = !on;
+    el.required = on;
+  });
+  if (u && !complet) {
+    if (!$("bk-nom").value) $("bk-nom").value = (p && p.nom) || u.nom || "";
+    if (!$("bk-tel").value) $("bk-tel").value = (p && p.tel) || "";
+  }
+  $("bk-d").textContent = u
+    ? "Complète ton nom et ton téléphone : ils restent enregistrés sur ton compte pour les prochaines fois."
+    : "Ton compte J2pics_ se crée avec ces infos, en même temps que ta demande : tu n’as rien d’autre à remplir.";
+  $("ident").textContent = complet ? "Réservation au nom de " + p.nom + " • " + p.tel + " • " + u.email : u ? "Connecté avec " + u.email : "";
   majReprise();
-  $("gbtns").hidden = !live || (!!u && !!u.verified && !ok);
-  if (!ok) $("gtxt").textContent = msg;
+  try {
+    upPrix();
+  } catch (e) {}
 }
 async function doLogin(e) {
   e.preventDefault();
@@ -3535,6 +3634,9 @@ async function doReset() {
 }
 async function doLogout() {
   menu(false);
+  brouillonEffacer();
+  finVerif();
+  ["bk-nom", "bk-tel", "bk-em", "bk-pw"].forEach((id) => ($(id).value = ""));
   try {
     await api.logout();
   } catch (e) {}
@@ -3768,6 +3870,17 @@ async function initFB() {
     const app = A.initializeApp(FB),
       au = H.getAuth(app),
       db = S.getFirestore(app);
+    au.languageCode = "fr";
+    // e-mail de confirmation : le lien ramène sur le site (page d'où il a été demandé)
+    const verifMail = async (user) => {
+      const h = location.hash && location.hash !== "#" ? location.hash : "#compte";
+      try {
+        await H.sendEmailVerification(user, { url: location.origin + location.pathname + "?verif=1" + h });
+      } catch (e) {
+        if (/continue-uri|unauthorized|invalid-continue|missing-continue/.test((e && e.code) || "")) await H.sendEmailVerification(user);
+        else throw e;
+      }
+    };
     await new Promise((r) => {
       const u = H.onAuthStateChanged(au, () => {
         u();
@@ -3845,10 +3958,10 @@ async function initFB() {
           await H.updateProfile(c.user, { displayName: nom });
         } catch (e) {}
         try {
-          await H.sendEmailVerification(c.user);
+          await S.setDoc(S.doc(db, "profils", c.user.uid), { nom, tel, t: S.serverTimestamp() });
         } catch (e) {}
         try {
-          await S.setDoc(S.doc(db, "profils", c.user.uid), { nom, tel, t: S.serverTimestamp() });
+          await verifMail(c.user);
         } catch (e) {}
       },
       async login(email, pw) {
@@ -3861,7 +3974,7 @@ async function initFB() {
         await H.sendPasswordResetEmail(au, email);
       },
       async resend() {
-        await H.sendEmailVerification(au.currentUser);
+        await verifMail(au.currentUser);
       },
       async reload() {
         await au.currentUser.reload();
@@ -4712,7 +4825,7 @@ async function cancel(id, det, dejaConfirme) {
 async function ident() {
   const u = api.user(),
     p = (await api.profil()) || {};
-  return { nom: p.nom || (u && u.nom) || "", tel: p.tel || "", email: (u && u.email) || "" };
+  return { nom: p.nom || (u && u.nom) || v("bk-nom"), tel: p.tel || v("bk-tel"), email: (u && u.email) || "" };
 }
 function payHint() {
   const t = {
@@ -4731,9 +4844,325 @@ function withTimeout(promise, ms) {
     new Promise((resolve) => setTimeout(() => resolve(undefined), ms)),
   ]);
 }
+/* ===== v31 : le compte se crée avec la demande, l'e-mail est confirmé à la fin ===== */
+const TAB_ID = Math.random().toString(36).slice(2);
+let VERIF = null;
+const BR_KEY = "j2brouillon";
+function brouillonLire() {
+  try {
+    const b = JSON.parse(localStorage.getItem(BR_KEY) || "null");
+    if (b && b.v === 1 && Date.now() - b.t < 7 * 864e5) return b;
+  } catch (e) {}
+  return null;
+}
+function brouillonEffacer() {
+  try {
+    localStorage.removeItem(BR_KEY);
+  } catch (e) {}
+}
+// les infos tapées sont gardées (jamais le mot de passe) : rien à refaire si la page se recharge
+function brouillonSauver(attente) {
+  try {
+    const f = {};
+    ["fpk", "fnb", "fz", "fh", "fsp", "fsp2", "fcat", "feq", "fl", "fpay", "fx", "fj", "bk-nom", "bk-tel", "bk-em"].forEach((id) => {
+      const el = $(id);
+      if (el) f[id] = el.value;
+    });
+    f.fnp = $("fnp").checked;
+    f.joueurs = [...$("fjs").querySelectorAll("input")].map((i) => i.value);
+    const rempli = pd || ["feq", "fl", "fx", "fj", "bk-nom", "bk-tel", "bk-em"].some((id) => (f[id] || "").trim()) || f.joueurs.some((x) => x.trim());
+    if (!rempli) return;
+    const prev = brouillonLire(),
+      u = live ? api.user() : null;
+    const b = { v: 1, t: Date.now(), pd, f };
+    if (attente === true && u) {
+      b.attente = true;
+      b.uid = u.uid;
+    } else if (prev && prev.attente && u && prev.uid === u.uid) {
+      b.attente = true;
+      b.uid = prev.uid;
+    }
+    localStorage.setItem(BR_KEY, JSON.stringify(b));
+  } catch (e) {}
+}
+function brouillonRestaurer() {
+  const b = brouillonLire();
+  if (!b) return null;
+  const f = b.f || {};
+  if (b.pd && /^\d{4}-\d{2}-\d{2}$/.test(b.pd) && canCancel(b.pd)) {
+    pd = b.pd;
+    const [y, m, j] = pd.split("-").map(Number);
+    Y = y;
+    M = m - 1;
+    autoMonth = false;
+    plab = new Date(y, m - 1, j).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    $("lab").textContent = "Date : " + plab;
+  }
+  const put = (id) => {
+    const el = $(id),
+      val = f[id];
+    if (!el || val == null || val === "") return;
+    if (el.tagName === "SELECT") {
+      if ([...el.options].some((o) => o.value === val && !o.disabled)) el.value = val;
+    } else el.value = val;
+  };
+  setPresta();
+  put("fpk");
+  put("fz");
+  upPrix();
+  put("fnb");
+  upPrix();
+  (f.joueurs || []).forEach((val, i) => {
+    const inp = $("fj" + (i + 1));
+    if (inp && val) inp.value = val;
+  });
+  ["fh", "fsp", "fsp2", "fcat", "feq", "fl", "fpay", "fx", "fj", "bk-nom", "bk-tel", "bk-em"].forEach(put);
+  $("fnp").checked = !!f.fnp;
+  {
+    const autre = $("fsp").value === "autre",
+      x = $("fsp2");
+    x.hidden = !autre;
+    x.disabled = !autre;
+    x.required = autre;
+  }
+  payHint();
+  updateResume();
+  return b;
+}
+function brouillonDemarrer() {
+  let t = 0;
+  const plan = () => {
+    clearTimeout(t);
+    t = setTimeout(() => brouillonSauver(), 400);
+  };
+  $("fm").addEventListener("input", plan);
+  $("fm").addEventListener("change", plan);
+  $("cg").addEventListener("click", plan);
+  addEventListener("pagehide", () => brouillonSauver());
+  const b = brouillonRestaurer();
+  if (b && !b.attente) {
+    $("reprise-m").textContent = "On a gardé ce que tu avais commencé à remplir.";
+    $("reprise-m").hidden = false;
+  }
+  // la demande est partie depuis une autre page (autre onglet)
+  addEventListener("storage", (e) => {
+    if (e.key !== "j2envoye" || !e.newValue) return;
+    if (VERIF) finVerif();
+    $("dt").textContent = "Ta demande a bien été envoyée ✅ Tu la retrouves dans « Mes réservations ».";
+    $("done").hidden = false;
+    pd = null;
+    $("lab").textContent = "Aucune date sélectionnée";
+    upPrix();
+    if (live) {
+      load();
+      renderMine();
+    }
+  });
+}
+function signalEnvoye() {
+  try {
+    localStorage.setItem("j2envoye", JSON.stringify({ t: Date.now(), id: TAB_ID }));
+  } catch (e) {}
+}
+// un seul onglet envoie à la fois
+function prendreVerrou() {
+  try {
+    const l = JSON.parse(localStorage.getItem("j2lock") || "null");
+    if (l && l.id !== TAB_ID && Date.now() - l.t < 15000) return false;
+    localStorage.setItem("j2lock", JSON.stringify({ id: TAB_ID, t: Date.now() }));
+  } catch (e) {}
+  return true;
+}
+function rendreVerrou() {
+  try {
+    const l = JSON.parse(localStorage.getItem("j2lock") || "null");
+    if (l && l.id === TAB_ID) localStorage.removeItem("j2lock");
+  } catch (e) {}
+}
+// crée le compte avec les coordonnées du formulaire (ou se connecte si l'adresse a déjà un compte)
+async function compteDepuisForm() {
+  const nom = v("bk-nom"),
+    tel = v("bk-tel"),
+    em = v("bk-em"),
+    pw = $("bk-pw").value;
+  if (!nom) return "Écris ton nom et ton prénom dans « Tes coordonnées ».";
+  if (!/^[0-9+ .\-]{9,18}$/.test(tel)) return "Vérifie ton numéro de téléphone.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return "Vérifie ton adresse e-mail.";
+  if (pw.length < 8) return "Choisis un mot de passe d’au moins 8 caractères.";
+  $("bk-oubli").hidden = true;
+  $("bk-m").textContent = "";
+  try {
+    await api.signup(nom, em, pw, tel);
+  } catch (x) {
+    if (!String((x && x.code) || "").includes("email-already")) return errAuth(x);
+    try {
+      await api.login(em, pw);
+    } catch (y) {
+      $("bk-oubli").hidden = false;
+      return String((y && y.code) || "").includes("too-many")
+        ? errAuth(y)
+        : "Cette adresse e-mail a déjà un compte J2pics_, mais le mot de passe ne correspond pas. Corrige-le, ou clique sur « Mot de passe oublié ? ».";
+    }
+    try {
+      const p = (await api.profil()) || {};
+      if (!p.nom || !p.tel) await api.saveProfil({ nom: p.nom || nom, tel: p.tel || tel });
+    } catch (e) {}
+  }
+  $("bk-pw").value = "";
+  authChanged();
+  return true;
+}
+async function oubliBk() {
+  const m = $("bk-m"),
+    em = v("bk-em");
+  m.style.color = "";
+  if (!em) {
+    m.textContent = "Écris d’abord ton e-mail.";
+    return;
+  }
+  try {
+    await api.reset(em);
+    m.style.color = "var(--acc)";
+    m.textContent = "E-mail envoyé à " + em + " pour choisir un nouveau mot de passe (regarde aussi les spams).";
+  } catch (x) {
+    m.textContent = errAuth(x);
+  }
+}
+// le « petit message » : on attend que le lien reçu par e-mail soit ouvert, puis la demande part toute seule
+function attendreVerif(email) {
+  const box = $("verif");
+  $("verif-em").textContent = email || "";
+  box.classList.remove("ok");
+  $("verif-st").textContent = "En attente de ta confirmation…";
+  $("verif-m").textContent = "";
+  box.hidden = false;
+  brouillonSauver(true);
+  setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+  if (VERIF) return;
+  VERIF = { t0: Date.now(), to: 0 };
+  VERIF.to = setTimeout(verifTick, 3000);
+}
+async function verifTick() {
+  const st = VERIF;
+  if (!st) return;
+  clearTimeout(st.to);
+  if (document.visibilityState === "visible" && !st.busy) {
+    st.busy = true;
+    try {
+      await api.reload();
+    } catch (e) {}
+    st.busy = false;
+    if (VERIF !== st) return;
+    const u = live ? api.user() : null;
+    if (!u) return finVerif();
+    if (u.verified) return verifOK();
+  }
+  if (Date.now() - st.t0 > 30 * 60e3) {
+    $("verif-st").textContent = "Tu as confirmé ? Clique sur « Réserver cette date ».";
+    return;
+  }
+  st.to = setTimeout(verifTick, 3000);
+}
+function verifOK() {
+  if (VERIF) clearTimeout(VERIF.to);
+  VERIF = null;
+  $("verif").hidden = false;
+  $("verif").classList.add("ok");
+  $("verif-st").textContent = "E-mail confirmé ✅ J’envoie ta demande…";
+  authChanged();
+  setTimeout(() => send(null, true), 300);
+}
+function finVerif() {
+  if (VERIF) clearTimeout(VERIF.to);
+  VERIF = null;
+  $("verif").hidden = true;
+  $("verif").classList.remove("ok");
+}
+document.addEventListener("visibilitychange", () => {
+  if (VERIF && document.visibilityState === "visible") {
+    clearTimeout(VERIF.to);
+    VERIF.to = setTimeout(verifTick, 150);
+  }
+});
+addEventListener("focus", () => {
+  if (VERIF) {
+    clearTimeout(VERIF.to);
+    VERIF.to = setTimeout(verifTick, 150);
+  }
+});
+async function renvoyerVerif() {
+  const m = $("verif-m");
+  m.style.color = "";
+  if (renvoyerVerif.t && Date.now() - renvoyerVerif.t < 30e3) {
+    m.textContent = "Attends quelques secondes avant de le renvoyer.";
+    return;
+  }
+  try {
+    await api.resend();
+    renvoyerVerif.t = Date.now();
+    m.style.color = "var(--acc)";
+    m.textContent = "E-mail renvoyé ✅ Regarde aussi dans les spams.";
+  } catch (x) {
+    m.textContent = errAuth(x);
+  }
+}
+async function corrigerEmail() {
+  const m = $("verif-m");
+  m.style.color = "";
+  if (!confirm("Corriger ton adresse e-mail ? Le compte qui vient d’être créé avec cette adresse sera supprimé (tes infos restent dans le formulaire).")) return;
+  try {
+    await api.del();
+  } catch (x) {
+    m.textContent = errAuth(x);
+    return;
+  }
+  finVerif();
+  brouillonSauver();
+  setTimeout(() => {
+    const em = $("bk-em");
+    if (em && !em.disabled) {
+      em.focus();
+      em.select();
+    }
+  }, 700);
+}
+// au chargement : demande en attente de confirmation, ou retour depuis le lien reçu par e-mail
+async function verifReprise() {
+  const q = new URLSearchParams(location.search),
+    vu = q.get("verif") === "1";
+  if (vu) {
+    q.delete("verif");
+    const r = q.toString();
+    history.replaceState(null, "", location.pathname + (r ? "?" + r : "") + location.hash);
+  }
+  if (!live) return;
+  const b = brouillonLire();
+  let u = api.user();
+  const enCours = !!(b && b.attente && u && b.uid === u.uid);
+  if (u && !u.verified && (vu || enCours)) {
+    try {
+      await api.reload();
+    } catch (e) {}
+    u = api.user();
+    authChanged();
+  }
+  if (enCours && u) {
+    if (location.hash.slice(1) !== "booking") go("booking");
+    $("verif-em").textContent = u.email;
+    if (u.verified) verifOK();
+    else attendreVerif(u.email);
+    return;
+  }
+  if (vu)
+    toastJ2(
+      u && u.verified
+        ? "E-mail confirmé ✅ Ton compte J2pics_ est prêt."
+        : "E-mail confirmé ✅ Retourne sur la page où tu as rempli ta demande : elle part toute seule.",
+    );
+}
 let sending = false;
-async function send(e) {
-  e.preventDefault();
+async function send(e, auto) {
+  if (e && e.preventDefault) e.preventDefault();
   if (sending) return;
   sending = true;
   const btn = document.querySelector("#fm button[type=submit]");
@@ -4750,10 +5179,19 @@ async function send(e) {
   $("err").textContent = "";
   setBusy(true);
   try {
-    const u = live ? api.user() : null;
-    if (live && (!u || !u.verified)) {
-      updateGate();
-      return fail("Crée un compte ou connecte-toi avec un compte vérifié pour réserver.");
+    if (!live)
+      return fail(fbFini ? "Les comptes ne sont pas disponibles pour le moment. Recharge la page ou réessaie dans un instant." : "Connexion en cours… Réessaie dans un instant.");
+    if (auto) {
+      await updateGate();
+      if (api.user())
+        ["bk-em", "bk-pw"].forEach((id) => {
+          $(id).disabled = true;
+          $(id).required = false;
+        });
+    }
+    if (auto && !$("fm").checkValidity()) {
+      $("fm").reportValidity();
+      return fail("Il manque une info dans le formulaire : complète-la, puis clique sur « Réserver cette date ».");
     }
     if (!pd) return fail("Choisis une date dans le calendrier.");
     if (!canCancel(pd)) return fail("Il faut réserver au moins 2 jours à l’avance.");
@@ -4773,11 +5211,65 @@ async function send(e) {
       const vides = [...$("fjs").querySelectorAll("input")].filter((i) => !i.value.trim()).length;
       if (vides || nbJoueurs() < 1) return fail("Écris le nom de chaque joueur.");
     } else if (!v("fj")) return fail("Écris les noms des joueurs (ou du groupe).");
+    // ===== le compte : il se crée avec la demande =====
+    let u = api.user();
+    if (!u) {
+      const r = await compteDepuisForm();
+      if (r !== true) return fail(r);
+      u = api.user();
+      if (!u) return fail("Une erreur est survenue. Réessaie dans un instant.");
+    } else if (!$("bk-moi").hidden) {
+      const nom = v("bk-nom"),
+        tel = v("bk-tel");
+      if (!nom || !/^[0-9+ .\-]{9,18}$/.test(tel)) return fail("Vérifie ton nom et ton téléphone.");
+      try {
+        await api.saveProfil({ nom, tel });
+      } catch (x) {
+        return fail("Tes infos n’ont pas pu être enregistrées. Réessaie.");
+      }
+      updateGate();
+    }
+    // ===== l'e-mail doit être confirmé pour envoyer la demande =====
+    if (!u.verified) {
+      try {
+        await api.reload();
+      } catch (x) {}
+      u = api.user() || u;
+    }
+    if (!u.verified) {
+      attendreVerif(u.email);
+      return;
+    }
+    if (VERIF) {
+      clearTimeout(VERIF.to);
+      VERIF = null;
+    }
+    if (!prendreVerrou()) {
+      setTimeout(() => send(null, true), 4000);
+      return;
+    }
+    let mesR = null;
     try {
-      const td = new Date(), tk = key(td.getFullYear(), td.getMonth(), td.getDate());
-      if ((await api.mine()).filter((r) => r.date >= tk && r.statut !== "expiree").length >= 2)
-        return fail("Tu as déjà 2 réservations à venir sur ton compte.");
+      mesR = await api.mine();
     } catch (_) {}
+    if (mesR) {
+      // déjà envoyée (depuis un autre onglet) : rien à refaire
+      if (mesR.some((r) => r.date === pd && r.statut !== "expiree" && r.statut !== "refusee")) {
+        brouillonEffacer();
+        $("verif").hidden = true;
+        $("dt").textContent = "Ta demande pour cette date est bien envoyée ✅ Tu la retrouves dans « Mes réservations ».";
+        $("done").hidden = false;
+        pd = null;
+        $("lab").textContent = "Aucune date sélectionnée";
+        upPrix();
+        await load();
+        renderMine();
+        return;
+      }
+      const td = new Date(),
+        tk = key(td.getFullYear(), td.getMonth(), td.getDate());
+      if (mesR.filter((r) => r.date >= tk && r.statut !== "expiree").length >= 2) return fail("Tu as déjà 2 réservations à venir sur ton compte.");
+    }
     const id = await ident();
     if (!id.tel || !id.nom) return fail("Complète ton nom et ton téléphone dans « Mes infos » de ton compte.");
     const pay = $("fpay").value, p = prixCalc();
@@ -4823,6 +5315,9 @@ async function send(e) {
     if (ok === "limite") return fail("Tu as déjà 2 réservations à venir sur ton compte.");
     if (ok === "refus") return fail("La réservation a été refusée. Vérifie la date, le pack et les infos, puis réessaie.");
     if (ok !== true) return fail("Connexion impossible, réessaie dans un instant.");
+    brouillonEffacer();
+    signalEnvoye();
+    $("verif").hidden = true;
     try {
       const uu = api.user();
       if (uu && uu.uid)
@@ -4872,7 +5367,12 @@ async function send(e) {
     fail("Une erreur est survenue. Réessaie dans un instant ou écris-moi si ça continue.");
   } finally {
     sending = false;
+    rendreVerrou();
     setBusy(false);
+    if (!VERIF) {
+      $("verif").hidden = true;
+      $("verif").classList.remove("ok");
+    }
   }
 }
 
@@ -4938,13 +5438,16 @@ addEventListener("scroll", () => document.querySelector("header").classList.togg
   passive: true,
 });
 upPrix();
+brouillonDemarrer();
 $("abimg").src = document.querySelector(".pfp img").src;
 initMailLinks();
 extras();
 drawStars();
 renderAvis();
 initFB().then(() => {
+  fbFini = true;
   authChanged();
+  verifReprise();
   load();
   renderAvis();
   renderPortfolio();
@@ -4992,14 +5495,14 @@ function renderOffre() {
     el.hidden = false;
     const date = st === "bientot" ? "À partir du 11 décembre" : "Jusqu’au 14 janvier";
     const tag = st === "bientot" ? "Bientôt" : "Offre exclusive";
-    const cta = st === "active"
-      ? '<button class="btn" type="button" onclick="go(\'compte\');tab(\'up\')">Créer mon compte</button>'
+    const cta = st === "active" && !el.closest("#p-booking")
+      ? '<button class="btn" type="button" onclick="go(\'booking\')">Réserver</button>'
       : "";
     el.innerHTML =
       '<span class="promo-tag">' + tag + '</span>' +
       '<div class="promo-big"><span class="promo-num">-5 €</span><span class="promo-txt">sur Solo,<br>Duo et Équipe</span></div>' +
       '<p class="promo-date">' + date + '</p>' +
-      '<p class="promo-desc">Crée ton compte entre le 11 décembre et le 14 janvier : -5 € sur ta première réservation (Solo ou Duo), ou -5 € par joueur en Équipe, pour une séance jusqu’au 14 janvier. Pas valable pour la séance d’entraînement.</p>' +
+      '<p class="promo-desc">Crée ton compte entre le 11 décembre et le 14 janvier (il se crée tout seul quand tu réserves) : -5 € sur ta première réservation (Solo ou Duo), ou -5 € par joueur en Équipe, pour une séance jusqu’au 14 janvier. Pas valable pour la séance d’entraînement.</p>' +
       cta;
   });
   renderPrix();
@@ -5008,7 +5511,12 @@ async function remiseOffre(prix) {
   if (!prix || offreStatut() !== "active" || !live) return 0;
   if ($("fpk").value === "entrainement") return 0;
   const u = api.user();
-  if (!u || !u.verified) return 0;
+  if (!u) {
+    // pas encore de compte : il se crée avec la demande, donc pendant l'offre (1re réservation)
+    if (!pd || pd < OFFRE.debut || pd > OFFRE.fin) return 0;
+    const nb0 = $("fpk").value === "equipe" ? (+$("fnb").value || 0) : 1;
+    return Math.min(OFFRE.montant * Math.max(1, nb0), prix);
+  }
   try {
     const p = (await api.profil()) || {};
     // date de création mise par le serveur (Timestamp Firestore)
@@ -7021,6 +7529,543 @@ async function activerNotifs() {
       if (first.id === "p-portfolio" && J2M.safety) J2M.safety();
     }
   }
+})();
+</script>
+<script id="d3-js">
+/* ===== v31 : 3D — voyage dans les photos (portfolio) + cartes des cours en relief =====
+   - Portfolio : une scène 3D (CSS 3D) entre le haut de page et « Sélection terrain ». Au défilement, la caméra
+     avance dans la brume au milieu des photos du portfolio (les mêmes que la galerie), avec le nom de chaque
+     match en capitales, comme les sites « immersifs ». Toucher une photo l'ouvre en grand.
+   - Cours : cartes qui s'inclinent sous la souris (relief + reflet), courbe 3D au défilement sur téléphone,
+     cartes des appareils qui se redressent en arrivant, boîtier qui tourne sur la page de réglages.
+   - Désactivé si « réduire les animations » (J2M.motion, posé par la couche v30). */
+(function () {
+  "use strict";
+  var D = document,
+    H = D.documentElement,
+    W = window;
+  if (!(W.J2M && W.J2M.motion)) return;
+  var sup = function (p, v) {
+    try {
+      return W.CSS && CSS.supports(p, v);
+    } catch (e) {
+      return false;
+    }
+  };
+  if (!sup("transform-style", "preserve-3d") || !sup("rotate", "1 0 0 1deg") || !sup("translate", "1px 1px 1px")) return;
+  H.classList.add("d3");
+  var FINE = false;
+  try {
+    FINE = W.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  } catch (e) {}
+  var clamp = function (x, a, b) {
+    return x < a ? a : x > b ? b : x;
+  };
+  var lerp = function (a, b, t) {
+    return a + (b - a) * t;
+  };
+  var pad = function (n) {
+    return (n < 10 ? "0" : "") + n;
+  };
+  // pseudo-hasard stable (même mise en scène à chaque passage)
+  var rnd = function (i, k) {
+    var x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+    return (x - Math.floor(x)) * 2 - 1;
+  };
+  var $$ = function (sel, root) {
+    return [].slice.call((root || D).querySelectorAll(sel));
+  };
+
+  /* =================================================================== PORTFOLIO : VOYAGE 3D */
+  function initJourney() {
+    var page = D.getElementById("p-portfolio"),
+      shots = D.getElementById("shots"),
+      gal = page && page.querySelector(".gal");
+    if (!page || !shots || !gal || !sup("overflow", "clip") || typeof IntersectionObserver !== "function") return;
+    if ($$(".ph", gal).length < 3) return;
+    var sec = D.createElement("section");
+    sec.className = "j3d";
+    sec.setAttribute("aria-hidden", "true");
+    sec.innerHTML =
+      '<div class="j3d-stage"><div class="j3d-sky"></div><div class="j3d-world"></div>' +
+      '<div class="j3d-hud"><span class="j3d-n"></span><span class="j3d-c"></span><i class="j3d-bar"><b></b></i></div>' +
+      '<p class="j3d-hint">Défile pour entrer dans le jeu</p><p class="j3d-fin"></p></div>';
+    page.insertBefore(sec, shots);
+    H.classList.add("d3-port");
+    var stage = sec.querySelector(".j3d-stage"),
+      world = sec.querySelector(".j3d-world"),
+      hudN = sec.querySelector(".j3d-n"),
+      hudC = sec.querySelector(".j3d-c"),
+      bar = sec.querySelector(".j3d-bar b"),
+      hint = sec.querySelector(".j3d-hint"),
+      fin = sec.querySelector(".j3d-fin");
+    // à la fin du voyage on arrive au rond central : « Au cœur du jeu » (le titre de la page)
+    fin.textContent = ((page.querySelector(".hero h1") || {}).textContent || "").trim();
+    var cards = [],
+      mists = [],
+      N = Math.min(10, $$(".ph", gal).length),
+      built = false;
+    var P = 1000,
+      GAP = 760,
+      START = 600,
+      TRAVEL = 1,
+      stickTop = 80;
+    var cam = 0,
+      mx = 0,
+      my = 0,
+      tmx = 0,
+      tmy = 0,
+      raf = 0,
+      active = false,
+      lastNear = -2;
+
+    function small(img) {
+      var ss = (img.getAttribute("srcset") || "").split(",")[0];
+      return (ss && ss.trim().split(/\s+/)[0]) || img.currentSrc || img.src;
+    }
+    function open(t) {
+      if (t.classList.contains("off")) {
+        var all = D.querySelector('#p-portfolio .flt:not(.m-act) > .chip[data-f="all"]');
+        if (all) all.click();
+      }
+      if (typeof W.zoom === "function") W.zoom(t);
+    }
+    // hauteur de l'en-tête et de la barre d'onglets : la scène tient dans l'écran visible
+    function measure() {
+      var hd = D.querySelector("header"),
+        tb = D.querySelector(".tabbar"),
+        top = (hd ? hd.getBoundingClientRect().height : 70) + 10,
+        bot = 16;
+      if (tb && getComputedStyle(tb).display !== "none") bot = tb.getBoundingClientRect().height + 10;
+      sec.style.setProperty("--j3top", Math.round(top) + "px");
+      sec.style.setProperty("--j3bot", Math.round(bot) + "px");
+      stickTop = Math.round(top);
+    }
+    var lines = [],
+      sides = [],
+      circle = null,
+      FLOOR = 300;
+    function layout() {
+      measure();
+      var w = stage.clientWidth,
+        h = stage.clientHeight,
+        phone = w < 700;
+      if (!w || !h) return; // page cachée : on recalcule quand elle s'affiche
+      P = phone ? 640 : 1000;
+      GAP = phone ? 520 : 660;
+      START = phone ? 340 : 500;
+      TRAVEL = START + (N - 1) * GAP + P * 0.55;
+      FLOOR = h * (phone ? 0.34 : 0.38);
+      stage.style.perspective = P + "px";
+      sec.style.height = Math.round(h + N * h * (phone ? 0.36 : 0.38) + h * 0.12) + "px";
+      var cw = phone ? w * 0.64 : clamp(w * 0.31, 300, 500);
+      cards.forEach(function (c, i) {
+        c.z = -(START + i * GAP);
+        c.bx = c.side * w * (phone ? 0.2 + 0.07 * Math.abs(c.jx) : 0.25 + 0.08 * Math.abs(c.jx));
+        c.by = c.jy * h * (phone ? 0.08 : 0.11) - h * 0.04;
+        c.ry = -c.side * (phone ? 9 : 10 + 6 * Math.abs(c.jy));
+        c.rz = c.jx * 2;
+        c.dx = -1;
+        c.el.style.width = Math.round(cw) + "px";
+        place(c, 0);
+      });
+      mists.forEach(function (m, k) {
+        m.z = -(START * 0.4 + ((k + 0.6) * (TRAVEL - START * 0.4)) / mists.length);
+        m.el.style.transform =
+          "translate(-50%,-50%) translate3d(" + (m.jx * w * 0.36).toFixed(1) + "px," + (m.jy * h * 0.2 - h * 0.08).toFixed(1) + "px," + m.z.toFixed(0) + "px) scale(" + m.s.toFixed(2) + ")";
+      });
+      // le terrain : lignes au sol qui filent sous la caméra, jusqu'au rond central (« au cœur du jeu »)
+      var LS = phone ? 460 : 600,
+        far = TRAVEL + P * 4.6,
+        nl = Math.ceil((far + P) / LS);
+      while (lines.length < nl) {
+        var ln = D.createElement("i");
+        ln.className = "j3d-ln";
+        world.insertBefore(ln, world.firstChild);
+        lines.push({ el: ln, z: 0, op: -1 });
+      }
+      lines.forEach(function (l, k) {
+        l.z = P * 0.6 - k * LS;
+        l.el.style.width = Math.round(w * 2.8) + "px";
+        l.el.style.transform = "translate(-50%,-50%) translate3d(0px," + FLOOR.toFixed(1) + "px," + l.z.toFixed(0) + "px)";
+        l.el.hidden = k >= nl;
+      });
+      var SEG = 1200,
+        ns = Math.ceil((far + P) / SEG);
+      while (sides.length < ns * 2) {
+        var sd = D.createElement("i");
+        sd.className = "j3d-side";
+        world.insertBefore(sd, world.firstChild);
+        sides.push({ el: sd, z: 0, op: -1 });
+      }
+      sides.forEach(function (sd, k) {
+        var j = k >> 1,
+          sx = (k & 1 ? 1 : -1) * w * (phone ? 0.78 : 0.68);
+        sd.z = P * 0.6 - j * SEG;
+        sd.el.style.height = SEG + 2 + "px";
+        sd.el.style.transform = "translate3d(" + sx.toFixed(1) + "px," + FLOOR.toFixed(1) + "px," + sd.z.toFixed(0) + "px) rotateX(-90deg)";
+        sd.el.hidden = j >= ns;
+      });
+      if (!circle) {
+        circle = { el: D.createElement("i"), z: 0, op: -1 };
+        circle.el.className = "j3d-circle";
+        world.insertBefore(circle.el, world.firstChild);
+      }
+      var R = w * (phone ? 0.55 : 0.36);
+      circle.z = -(TRAVEL + P * 0.95);
+      circle.el.style.width = circle.el.style.height = Math.round(R * 2) + "px";
+      circle.el.style.transform = "translate(-50%,-50%) translate3d(0px," + FLOOR.toFixed(1) + "px," + circle.z.toFixed(0) + "px) rotateX(90deg)";
+    }
+    function build() {
+      if (built) return true;
+      var tiles = $$(".ph", gal).slice(0, 10);
+      if (tiles.length < 3) return false;
+      built = true;
+      N = tiles.length;
+      tiles.forEach(function (t, i) {
+        var ti = t.querySelector("img");
+        if (!ti) return;
+        var cat = ((t.querySelector("i") || {}).textContent || "").trim(),
+          cap = ((t.querySelector("span") || {}).textContent || "").trim();
+        var c = D.createElement("button");
+        c.type = "button";
+        c.className = "j3d-card";
+        c.tabIndex = -1;
+        c.style.setProperty("--ar", ((+ti.getAttribute("width") || 3) / (+ti.getAttribute("height") || 4)).toFixed(4));
+        c.innerHTML = '<img alt="" decoding="async" draggable="false"><span class="j3d-cap"></span><i class="j3d-fog"></i>';
+        c.querySelector("img").src = small(ti);
+        c.querySelector(".j3d-cap").textContent = "[ " + pad(i + 1) + " ] " + cat + (cap ? " — " + cap : "");
+        c.addEventListener("click", function () {
+          open(t);
+        });
+        world.appendChild(c);
+        cards.push({ el: c, fog: c.querySelector(".j3d-fog"), side: i % 2 ? 1 : -1, jx: rnd(i, 1), jy: rnd(i, 2), cat: cat, cap: cap, z: 0, op: -1, fg: -1 });
+      });
+      N = cards.length;
+      for (var k = 0; k < Math.max(4, Math.round(N * 0.7)); k++) {
+        var m = D.createElement("i");
+        m.className = "j3d-mist";
+        world.appendChild(m);
+        mists.push({ el: m, jx: rnd(k, 3), jy: rnd(k, 4), s: 0.85 + Math.abs(rnd(k, 5)) * 0.6, z: 0, op: -1 });
+      }
+      layout();
+      return true;
+    }
+    // position d'une photo ; « dx » = écart en plus quand elle passe à côté de la caméra
+    function place(c, dx) {
+      if (Math.abs(dx - c.dx) < 0.5) return;
+      c.dx = dx;
+      c.el.style.transform =
+        "translate(-50%,-50%) translate3d(" + (c.bx + dx).toFixed(1) + "px," + c.by.toFixed(1) + "px," + c.z + "px) rotateY(" + c.ry.toFixed(2) + "deg) rotateZ(" + c.rz.toFixed(2) + "deg)";
+    }
+    function setOp(o, op) {
+      if (Math.abs(op - o.op) <= 0.004) return;
+      o.op = op;
+      o.el.style.opacity = op.toFixed(3);
+      o.el.style.visibility = op < 0.005 ? "hidden" : "visible";
+    }
+    function frame() {
+      raf = 0;
+      if (!built) return;
+      var r = sec.getBoundingClientRect(),
+        sh = stage.offsetHeight;
+      var prog = clamp((stickTop - r.top) / Math.max(1, r.height - sh), 0, 1),
+        target = prog * TRAVEL;
+      cam = Math.abs(target - cam) < 0.6 ? target : lerp(cam, target, 0.14);
+      mx = lerp(mx, tmx, 0.08);
+      my = lerp(my, tmy, 0.08);
+      var w = stage.clientWidth,
+        sway = Math.sin(cam / 1700) * w * 0.03,
+        bob = Math.cos(cam / 2300) * 10;
+      world.style.transform = "translate3d(" + (-sway).toFixed(1) + "px," + bob.toFixed(1) + "px," + cam.toFixed(1) + "px)";
+      stage.style.perspectiveOrigin = (50 + mx * 7).toFixed(2) + "% " + (44 + my * 5).toFixed(2) + "%";
+      var near = -1,
+        nearD = 1e9;
+      cards.forEach(function (c, i) {
+        var ez = c.z + cam,
+          dist = -ez;
+        var fog = clamp((dist - 500) / (P * 4.2), 0, 1);
+        // en approchant, la photo file sur le côté (elle sort du cadre au lieu de grossir au milieu)
+        var e = clamp((ez + P * 0.4) / (P * 0.55), 0, 1.6);
+        place(c, c.side * w * 0.75 * e * e);
+        var op = ez > P * 0.14 ? clamp(1 - (ez - P * 0.14) / (P * 0.18), 0, 1) : 1;
+        if (dist > P * 6.5) op = 0;
+        setOp(c, op);
+        c.el.style.pointerEvents = op > 0.6 ? "auto" : "none";
+        if (Math.abs(fog - c.fg) > 0.004) {
+          c.fg = fog;
+          c.fog.style.opacity = fog.toFixed(3);
+        }
+        if (dist > -P * 0.15 && dist < nearD) {
+          nearD = dist;
+          near = i;
+        }
+      });
+      mists.forEach(function (m) {
+        var ez = m.z + cam;
+        var op = ez > -260 ? clamp(1 - (ez + 260) / (P * 0.55), 0, 1) : clamp(1 - (-ez - 700) / (P * 4.5), 0, 1);
+        setOp(m, op * 0.9);
+      });
+      // sol : brume au loin, rien derrière la caméra
+      var floorOp = function (z) {
+        var ez = z + cam;
+        return ez > P * 0.9 ? 0 : 1 - clamp((-ez - 200) / (P * 4.4), 0, 1);
+      };
+      lines.forEach(function (l) {
+        if (!l.el.hidden) setOp(l, floorOp(l.z));
+      });
+      sides.forEach(function (sd) {
+        if (!sd.el.hidden) setOp(sd, Math.max(floorOp(sd.z), floorOp(sd.z - 1200)) * 0.9);
+      });
+      if (circle) setOp(circle, floorOp(circle.z));
+      if (near !== lastNear) {
+        lastNear = near;
+        if (near >= 0) {
+          hudN.textContent = "[ " + pad(near + 1) + " / " + pad(N) + " ]";
+          hudC.textContent = cards[near].cat + (cards[near].cap ? " — " + cards[near].cap : "");
+          if (hudC.animate) hudC.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.23,1,.32,1)" });
+        } else {
+          hudC.textContent = "";
+        }
+      }
+      bar.style.transform = "scaleX(" + prog.toFixed(4) + ")";
+      hint.style.opacity = clamp(1 - prog * 22, 0, 1).toFixed(3);
+      // le titre arrive une fois la dernière photo passée
+      var fo = N ? clamp((cards[N - 1].z + cam - P * 0.12) / (P * 0.3), 0, 1) : 0;
+      fin.style.opacity = fo.toFixed(3);
+      fin.style.transform = "translateY(" + ((1 - fo) * 24).toFixed(1) + "px)";
+      if (active && (Math.abs(target - cam) > 0.6 || Math.abs(tmx - mx) > 0.002 || Math.abs(tmy - my) > 0.002)) raf = requestAnimationFrame(frame);
+    }
+    function kick() {
+      if (active && !raf) raf = requestAnimationFrame(frame);
+    }
+    new IntersectionObserver(
+      function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting && !built) build();
+          active = e.isIntersecting && built;
+          if (active) {
+            cam = clamp((stickTop - sec.getBoundingClientRect().top) / Math.max(1, sec.offsetHeight - stage.offsetHeight), 0, 1) * TRAVEL;
+            kick();
+          }
+        });
+      },
+      { rootMargin: "700px 0px 700px 0px" },
+    ).observe(sec);
+    addEventListener("scroll", kick, { passive: true });
+    // la hauteur de la scène est fixée tout de suite (le bouton « Explorer » et le lien #shots tombent juste)
+    layout();
+    var rz = 0,
+      relayout = function () {
+        clearTimeout(rz);
+        rz = setTimeout(function () {
+          layout();
+          kick();
+        }, 60);
+      };
+    if (typeof ResizeObserver === "function") new ResizeObserver(relayout).observe(stage);
+    addEventListener("resize", relayout);
+    if (FINE) {
+      stage.addEventListener("pointermove", function (e) {
+        var r = stage.getBoundingClientRect();
+        tmx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+        tmy = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+        kick();
+      });
+      stage.addEventListener("pointerleave", function () {
+        tmx = tmy = 0;
+        kick();
+      });
+    }
+    W.J2M.journey = {
+      sec: sec,
+      state: function () {
+        return { built: built, n: N, cam: cam, travel: TRAVEL, active: active };
+      },
+    };
+  }
+
+  /* =================================================================== COURS : RELIEF */
+  var items = [],
+    loopRaf = 0;
+  function reg(el, o) {
+    if (!el || el._d3) return;
+    var it = { el: el, o: o, ax: 0, ay: 0, tx: 0, ty: 0, px: 0, py: 0, hover: false, gl: null, area: o.area ? o.area(el) : el };
+    el._d3 = it;
+    if (o.glare && FINE) {
+      it.gl = D.createElement("i");
+      it.gl.className = "d3-gl";
+      it.gl.setAttribute("aria-hidden", "true");
+      el.appendChild(it.gl);
+    }
+    if (FINE && o.tilt) {
+      it.area.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "mouse") return;
+        var r = it.area.getBoundingClientRect();
+        it.px = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+        it.py = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+        it.hover = true;
+        if (it.gl) {
+          el.style.setProperty("--gx", ((it.px + 1) * 50).toFixed(1) + "%");
+          el.style.setProperty("--gy", ((it.py + 1) * 50).toFixed(1) + "%");
+          el.style.setProperty("--go", "1");
+        }
+        loop();
+      });
+      it.area.addEventListener("pointerleave", function () {
+        it.hover = false;
+        it.px = it.py = 0;
+        if (it.gl) el.style.setProperty("--go", "0");
+        loop();
+      });
+      it.area.addEventListener("pointerdown", function () {
+        it.px = it.py = 0;
+        loop();
+      });
+    }
+    items.push(it);
+  }
+  function step() {
+    loopRaf = 0;
+    var vh = innerHeight,
+      moving = false;
+    items.forEach(function (it) {
+      var el = it.el;
+      if (!el.offsetParent && !el.getClientRects().length) return;
+      var r = el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      var o = it.o,
+        ax = 0,
+        ay = 0,
+        tx = 0,
+        ty = 0;
+      var p = clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2), -1, 1);
+      if (o.rise) {
+        var e = clamp((vh - r.top) / (vh * 0.42), 0, 1);
+        var ee = 1 - Math.pow(1 - e, 3);
+        ax += (1 - ee) * o.rise;
+        it.lift = (1 - ee);
+      }
+      if (FINE && o.tilt) {
+        ax += -it.py * o.tilt;
+        ay += it.px * o.tilt;
+        tx = it.px;
+        ty = it.py;
+      } else if (o.curve) {
+        ax += -p * o.curve;
+        ty = p;
+      }
+      if (o.turn) {
+        // le boîtier tourne en descendant la page (téléphone) ; à la souris, il suit le pointeur
+        if (FINE) ay += it.px * o.turn;
+        else ay += -o.turn + clamp(-r.top / (r.height || 1), 0, 1) * o.turn * 2;
+        if (FINE) ax += -it.py * o.turn * 0.5;
+      }
+      if (o.book) ay += -o.book + (FINE ? (it.hover ? o.book * 0.75 + it.px * 6 : 0) : (1 - Math.abs(p)) * o.book * 0.7);
+      var k = it.started ? 0.16 : 1;
+      it.started = true;
+      it.ax = lerp(it.ax, ax, k);
+      it.ay = lerp(it.ay, ay, k);
+      it.tx = lerp(it.tx, tx, k);
+      it.ty = lerp(it.ty, ty, k);
+      if (Math.abs(it.ax - ax) > 0.02 || Math.abs(it.ay - ay) > 0.02 || Math.abs(it.tx - tx) > 0.002 || Math.abs(it.ty - ty) > 0.002) moving = true;
+      var ang = Math.sqrt(it.ax * it.ax + it.ay * it.ay);
+      el.style.rotate = ang < 0.01 ? "" : it.ax.toFixed(3) + " " + it.ay.toFixed(3) + " 0 " + ang.toFixed(3) + "deg";
+      if (o.rise) {
+        var l = it.lift || 0;
+        el.style.translate = l < 0.002 ? "" : "0 " + (l * 34).toFixed(1) + "px " + (l * -120).toFixed(1) + "px";
+      }
+      if (o.vars) {
+        el.style.setProperty("--tx", it.tx.toFixed(3));
+        el.style.setProperty("--ty", it.ty.toFixed(3));
+      }
+    });
+    if (moving) loop();
+  }
+  function loop() {
+    if (!loopRaf) loopRaf = requestAnimationFrame(step);
+  }
+  function initCours() {
+    $$("#p-courses .crs-c").forEach(function (el) {
+      reg(el, { tilt: 7, curve: 7, vars: true, glare: true });
+    });
+    $$("#p-cours-photo .cam-card").forEach(function (el) {
+      reg(el, { tilt: 9, curve: 6, rise: 24, vars: true, glare: false });
+    });
+    $$("#p-presets .pre-grid figure").forEach(function (el) {
+      reg(el, { tilt: 8, curve: 6, rise: 20 });
+    });
+    $$(".cam-hero-img img").forEach(function (el) {
+      reg(el, {
+        turn: 14,
+        tilt: 0,
+        area: function (x) {
+          return x.parentElement;
+        },
+      });
+      if (FINE) {
+        // le boîtier suit la souris dans son cadre
+        var it = el._d3,
+          box = el.parentElement;
+        box.addEventListener("pointermove", function (e) {
+          if (e.pointerType !== "mouse") return;
+          var r = box.getBoundingClientRect();
+          it.px = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+          it.py = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+          loop();
+        });
+        box.addEventListener("pointerleave", function () {
+          it.px = it.py = 0;
+          loop();
+        });
+      }
+    });
+    $$(".crs-eb-img img").forEach(function (el) {
+      reg(el, {
+        book: 16,
+        tilt: 0,
+        area: function (x) {
+          return x.parentElement;
+        },
+      });
+      if (FINE) {
+        var it = el._d3,
+          box = el.closest(".crs-eb") || el.parentElement;
+        box.addEventListener("pointermove", function (e) {
+          if (e.pointerType !== "mouse") return;
+          var r = box.getBoundingClientRect();
+          it.px = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+          it.hover = true;
+          loop();
+        });
+        box.addEventListener("pointerleave", function () {
+          it.hover = false;
+          it.px = 0;
+          loop();
+        });
+      }
+    });
+    addEventListener("scroll", loop, { passive: true });
+    addEventListener("resize", loop);
+    // changement de page : on recalcule tout de suite (les cartes arrivent couchées puis se redressent)
+    var mo = new MutationObserver(function () {
+      items.forEach(function (it) {
+        it.started = false;
+      });
+      loop();
+    });
+    $$(".page").forEach(function (pg) {
+      mo.observe(pg, { attributes: true, attributeFilter: ["class"] });
+    });
+    loop();
+  }
+
+  try {
+    initJourney();
+  } catch (e) {}
+  try {
+    initCours();
+  } catch (e) {}
 })();
 </script>
 </body>
