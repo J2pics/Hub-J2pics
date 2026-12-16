@@ -1752,33 +1752,28 @@ html.m30 #lb .ln:active{transform:translateY(-50%) scale(.92)}
 .verif-m:empty{display:none}
 @keyframes v31pulse{50%{opacity:.25;transform:scale(.7)}}
 @media (prefers-reduced-motion:reduce){.verif-dot{animation:none}}
-/* ===== v32 : 3D — le portfolio est le voyage (plein écran, fondu dans le site) + cartes des cours en relief =====
-   Inspiré des sites « immersifs » (caméra qui avance dans un décor 3D au défilement, brume, textes en capitales).
-   Tout est en CSS 3D (perspective + translateZ) : léger, sans bibliothèque. Désactivé si « réduire les animations ». */
+/* ===== v33 : 3D — le portfolio est le voyage (WebGL plein écran, fondu dans le site) + cartes des cours en relief =====
+   La scène est dessinée dans un seul <canvas> (léger, fluide) ; ici : la mise en page, le texte et les boutons.
+   Désactivé si « réduire les animations ». */
 
 /* --- portfolio : la scène commence en haut de la page, d'un bord à l'autre de l'écran, sans cadre --- */
 .j3d{display:none}
-html.d3-port .j3d{display:block;position:relative}
+html.d3-port .j3d{display:block;position:relative;--j3per:50vh;height:calc(100vh - var(--j3top,70px) - var(--j3bot,0px) + var(--j3n,10) * var(--j3per) * 1.163)}
+@supports (height:100svh){html.d3-port .j3d{--j3per:50svh;height:calc(100svh - var(--j3top,70px) - var(--j3bot,0px) + var(--j3n,10) * var(--j3per) * 1.163)}}
 html.d3-port #p-portfolio{overflow:visible}
-.j3d-stage{position:sticky;top:var(--j3top,70px);height:calc(100vh - var(--j3top,70px) - var(--j3bot,0px));height:calc(100svh - var(--j3top,70px) - var(--j3bot,0px));overflow:hidden;perspective:1000px;perspective-origin:50% 42%;isolation:isolate;contain:layout paint;user-select:none;-webkit-user-select:none}
+.j3d-stage{position:sticky;top:var(--j3top,70px);height:calc(100vh - var(--j3top,70px) - var(--j3bot,0px));height:calc(100svh - var(--j3top,70px) - var(--j3bot,0px));overflow:hidden;isolation:isolate;contain:layout paint;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .j3d-sky{position:absolute;inset:0;z-index:-1;background:radial-gradient(62% 52% at 50% 40%,rgba(255,255,255,.85),rgba(255,255,255,0) 72%)}
 .j3d-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(104deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 58%),linear-gradient(76deg,transparent 54%,rgba(255,255,255,.3) 63%,transparent 72%);opacity:.6}
-.j3d-world{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
-.j3d-card{position:absolute;left:50%;top:50%;margin:0;padding:0;border:0;background:none;cursor:pointer;will-change:transform,opacity;-webkit-tap-highlight-color:transparent}
-.j3d-card img{display:block;width:100%;height:auto;aspect-ratio:var(--ar,.75);object-fit:cover;border-radius:18px;box-shadow:0 46px 80px -34px rgba(32,24,12,.45),0 2px 8px rgba(0,0,0,.05);-webkit-user-drag:none}
-.j3d-cap{display:block;margin-top:12px;font:500 .7rem/1.35 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.j3d-fog{position:absolute;inset:-3px;border-radius:21px;background:var(--bg);opacity:0;pointer-events:none}
-.j3d-far{position:absolute;left:50%;top:50%;display:block;pointer-events:none;will-change:opacity}
-.j3d-far img{display:block;width:100%;height:auto;aspect-ratio:var(--ar,.75);object-fit:cover;border-radius:18px}
-.j3d-mist{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:2/1;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,255,255,.5) 42%,rgba(255,255,255,0));will-change:transform,opacity}
-.j3d-ln{position:absolute;left:50%;top:50%;height:2px;background:linear-gradient(90deg,transparent,rgba(16,16,16,.13) 24%,rgba(16,16,16,.13) 76%,transparent);pointer-events:none}
-.j3d-side{position:absolute;left:50%;top:50%;width:2px;margin-left:-1px;transform-origin:50% 0;background:rgba(16,16,16,.11);pointer-events:none}
+.j3d-gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.j3d-stage.is-hot{cursor:pointer}
 .j3d-hud{position:absolute;inset:0;pointer-events:none;z-index:2;font:500 .72rem/1.3 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);transition:opacity .3s}
-.j3d-n{position:absolute;left:var(--j3pl,24px);top:20px}
+.j3d-n,.j3d-skip{background:rgba(244,242,238,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:99px}
+.j3d-n{position:absolute;left:calc(var(--j3pl,24px) - 10px);top:14px;padding:6px 10px}
+.j3d-c{display:none}
 .j3d-c{position:absolute;left:var(--j3pl,24px);right:calc(var(--j3pr,24px) + 70px);bottom:34px;font-size:clamp(.78rem,1.4vw,.98rem);letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .j3d-bar{position:absolute;left:var(--j3pl,24px);right:var(--j3pr,24px);bottom:20px;height:2px;border-radius:2px;background:rgba(16,16,16,.1);overflow:hidden}
 .j3d-bar b{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
-.j3d-skip{position:absolute;right:var(--j3pr,24px);top:12px;z-index:3;margin:0;padding:8px 0;border:0;background:none;color:var(--ink);font:500 .72rem/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:opacity .3s}
+.j3d-skip{position:absolute;right:calc(var(--j3pr,24px) - 10px);top:10px;z-index:3;margin:0;padding:8px 10px;border:0;background:none;color:var(--ink);font:500 .72rem/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:opacity .3s}
 .j3d-skip:hover{text-decoration:underline;text-underline-offset:4px}
 .j3d-hint{position:absolute;left:50%;bottom:78px;translate:-50% 0;margin:0;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;font:500 .72rem/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);pointer-events:none;white-space:nowrap}
 .j3d-hint::after{content:"";width:1px;height:34px;background:linear-gradient(var(--ink),transparent);animation:j3hint 1.6s cubic-bezier(.77,0,.175,1) infinite;transform-origin:50% 0}
@@ -1791,17 +1786,18 @@ html.d3-port #p-portfolio{overflow:visible}
 .j3d-fin .hero .kpi{margin-bottom:0}
 .j3w{display:inline-block}
 @media (max-width:820px){
-  .j3d-n{top:14px}
+  html.d3-port .j3d{--j3per:64vh}
+  .j3d-n{top:10px}
   .j3d-c{right:calc(var(--j3pr,18px) + 62px);bottom:30px}
   .j3d-bar{bottom:16px;right:calc(var(--j3pr,18px) + 52px)}
   .j3d-skip{top:6px}
+  .j3d-bar{right:calc(var(--j3pr,18px))}
   .j3d-hint{bottom:70px}
-  .j3d-cap{font-size:.62rem;margin-top:9px}
-  .j3d-card img{border-radius:14px}
   .j3d-fin .hero h1{margin:6px 0 16px}
   .j3d-fin .hero p:first-of-type{font-size:1.22rem}
   .j3d-fin .hero p{font-size:.95rem;margin-bottom:14px}
 }
+@media (max-width:820px){@supports (height:100svh){html.d3-port .j3d{--j3per:64svh}}}
 @media (max-width:820px) and (max-height:700px){.j3d-fin .hero .kpi{display:none}}
 
 /* --- cours : cartes en relief (inclinaison au survol de la souris, courbe 3D au défilement sur téléphone) --- */
@@ -1819,6 +1815,10 @@ html.d3 .cam-img img{translate:calc(var(--tx,0) * 12px) calc(var(--ty,0) * 10px)
 html.d3 .cam-hero-img img{animation:d3float 6s ease-in-out infinite}
 @keyframes d3float{50%{translate:0 -7px}}
 .d3-gl{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:var(--go,0);transition:opacity .35s;background:radial-gradient(55% 45% at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.2),transparent 70%)}
+</style>
+<style id="v33-css">
+.car-b[aria-disabled="true"]{opacity:.32;cursor:default;box-shadow:none}
+.car-b[aria-disabled="true"]:hover{background:#fff;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -5585,7 +5585,7 @@ setInterval(() => {
 (function(){
 var gal=function(){return [].slice.call(document.querySelectorAll('#p-portfolio .gal .ph:not(.dyn)'));};
 /* clic sur une photo de l'accueil -> visionneuse */
-document.querySelectorAll('[data-open]').forEach(function(a){a.addEventListener('click',function(e){var p=gal()[+a.dataset.open];if(p){e.preventDefault();p.click();}});});
+document.querySelectorAll('[data-open]').forEach(function(a){a.addEventListener('click',function(e){var p=gal()[+a.dataset.open];if(p){e.preventDefault();if(p.classList.contains('off')){var all=document.querySelector('#p-portfolio .flt:not(.m-act) > .chip[data-f="all"]')||document.querySelector('.flt .chip[data-f="all"]');if(all&&typeof filt==='function')filt(all);}p.click();}});});
 /* tarifs en un coup d'œil, lus dans les cartes « Pack » */
 var qp=document.getElementById('qp');
 function fillQP(){if(!qp)return;var cards=[].slice.call(document.querySelectorAll('#p-portfolio .grid:not(#vl)>.card')).slice(0,3);qp.innerHTML='';
@@ -5604,13 +5604,31 @@ if(pi){f();new MutationObserver(f).observe(pi,{childList:true,characterData:true
 })();
 </script><script>
 (function(){var c=document.querySelector('.car');if(!c)return;var n=document.getElementById('car-n'),items=[].slice.call(c.children);
-function idx(){var x=c.scrollLeft,best=0,d=1e9;items.forEach(function(it,i){var dd=Math.abs(it.offsetLeft-c.offsetLeft-x);if(dd<d){d=dd;best=i;}});return best;}
-/* v32 : plusieurs photos visibles à la fois -> on affiche celles qu'on voit (ex. 07–10 / 10) */
-function vis(){var L=c.scrollLeft,R=L+c.clientWidth,o=c.offsetLeft,a=-1,b=-1;items.forEach(function(it,i){var x=it.offsetLeft-o,w=it.offsetWidth||1;if(Math.min(R,x+w)-Math.max(L,x)>=w*0.6){if(a<0)a=i;b=i;}});if(a<0){a=b=idx();}return[a,b];}
+/* v33 : flèches fiables partout (défilement animé par la page, aimantation coupée pendant le trajet),
+   flèche grisée au bout, compteur = dernière photo visible (04 / 10 … 10 / 10 ; une photo par clic) */
+var anim=0,goal=-1,b0=document.querySelector('.car-b[data-d="-1"]'),b1=document.querySelector('.car-b[data-d="1"]');
+function max(){return Math.max(0,c.scrollWidth-c.clientWidth);}
+function minX(){return Math.max(0,Math.min(max(),pos(items[0])));}
+function pos(it){var cs=getComputedStyle(c);return it.getBoundingClientRect().left-c.getBoundingClientRect().left-(parseFloat(cs.borderLeftWidth)||0)+c.scrollLeft-(parseFloat(cs.scrollPaddingLeft)||0);}
+function range(){var r=c.getBoundingClientRect(),a=-1,b=-1;items.forEach(function(it,i){var q=it.getBoundingClientRect(),v=Math.min(r.right,q.right)-Math.max(r.left,q.left);if(q.width&&v>=q.width*0.6){if(a<0)a=i;b=i;}});if(a<0){var x=c.scrollLeft,d=1e9;items.forEach(function(it,i){var dd=Math.abs(pos(it)-x);if(dd<d){d=dd;a=b=i;}});}return[Math.max(a,0),Math.max(b,0)];}
 function p2(i){return String(i+1).padStart(2,'0');}
-function upd(){var v=vis();n.textContent=(v[0]===v[1]?p2(v[0]):p2(v[0])+'–'+p2(v[1]))+' / '+String(items.length).padStart(2,'0');}
+function upd(){var v=range(),t=items.length,x=c.scrollLeft,m=max();n.textContent=p2(v[1])+' / '+String(t).padStart(2,'0');
+ n.setAttribute('aria-label','Photos '+(v[0]+1)+' à '+(v[1]+1)+' sur '+t);
+ if(b0)b0.setAttribute('aria-disabled',x<=minX()+1?'true':'false');if(b1)b1.setAttribute('aria-disabled',x>=m-1?'true':'false');}
+function stop(){if(anim){cancelAnimationFrame(anim);anim=0;goal=-1;c.style.scrollSnapType='';}}
+function glide(to){var from=c.scrollLeft;to=Math.max(0,Math.min(max(),to));if(Math.abs(to-from)<1){goal=-1;upd();return;}
+ cancelAnimationFrame(anim);c.style.scrollSnapType='none';
+ var done=function(){anim=0;goal=-1;c.scrollLeft=to;c.style.scrollSnapType='';upd();};
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){done();return;}
+ var t0=performance.now(),D=Math.min(640,300+Math.abs(to-from)*0.3);
+ anim=requestAnimationFrame(function f(now){var k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,4);c.scrollLeft=from+(to-from)*e;if(k<1)anim=requestAnimationFrame(f);else done();});}
+['wheel','touchstart','pointerdown'].forEach(function(ev){c.addEventListener(ev,stop,{passive:true});});
 c.addEventListener('scroll',function(){cancelAnimationFrame(upd.r);upd.r=requestAnimationFrame(upd);},{passive:true});
-document.querySelectorAll('.car-b').forEach(function(b){b.onclick=function(){var i=Math.max(0,Math.min(items.length-1,idx()+(+b.dataset.d)));c.scrollTo({left:items[i].offsetLeft-c.offsetLeft,behavior:'smooth'});};});
+addEventListener('resize',function(){cancelAnimationFrame(upd.r);upd.r=requestAnimationFrame(upd);});
+addEventListener('load',upd);
+document.querySelectorAll('.car-b').forEach(function(b){b.onclick=function(){if(b.getAttribute('aria-disabled')==='true')return;var d=+b.dataset.d,base=goal>=0?goal:range()[0],i=Math.max(0,Math.min(items.length-1,base+d));
+ if(d>0&&c.scrollLeft>=max()-1)return;goal=i;var to=pos(items[i]),hw=items[i].offsetWidth*0.5;
+ if(max()-to<hw)to=max();if(to-minX()<hw)to=minX();glide(to);};});
 upd();})();
 </script><script>
 /* accueil : la phrase d'accroche s'affiche en étiquettes [ … ] (même texte) */
@@ -7344,7 +7362,11 @@ async function activerNotifs() {
         return;
       }
       if (!track) setupTrack();
-      if (track.off[dir] == null) return springBack();
+      if (track.off[dir] == null) {
+        // v33 : voisine pas prête (taille inconnue) -> on passe quand même à la photo suivante, sans glisser
+        springBack();
+        return step0(dir);
+      }
       var tr = track,
         g = ghosts[dir],
         x0 = fromX || 0,
@@ -7545,15 +7567,15 @@ async function activerNotifs() {
   }
 })();
 </script>
-<script id="d3-js" data-v="32">
-/* ===== v32 : 3D — le portfolio EST le voyage (plein écran, fondu dans le site) + cartes des cours en relief =====
-   - Portfolio : la scène 3D commence tout en haut de la page, d'un bord à l'autre de l'écran, sans cadre :
-     même fond que le site, les photos sortent de la brume couleur du site. Au défilement, la caméra avance au
-     milieu des photos du portfolio. À la fin, le texte du haut de la page (bandeau : « Photographe sportif… »,
-     « Au cœur du jeu », textes, boutons) apparaît dans la scène. Ensuite : « Sélection terrain » (inchangé).
+<script id="d3-js" data-v="33">
+/* ===== v33 : 3D — le portfolio EST le voyage, dessiné en WebGL (fluide sur téléphone) + cartes des cours en relief =====
+   - Portfolio : plein écran, sans cadre, même fond que le site. Au défilement, la caméra avance sur un terrain,
+     dans la brume et la poussière en suspension ; les photos flottent, en relief, avec leur légende et leur numéro.
+     Sur téléphone, on traverse les photos une à une (elles approchent puis se dissolvent). À la fin, le texte du
+     haut de la page (« Photographe sportif… », « Au cœur du jeu », textes, boutons) apparaît. Toucher une photo l'ouvre.
+     Sans WebGL 2 : la page reste comme avant (bandeau en haut).
    - Cours : cartes qui s'inclinent sous la souris (relief + reflet), courbe 3D au défilement sur téléphone.
-     Images (ebook, boîtier) : à plat au repos, inclinées seulement sous la souris (certaines cartes graphiques
-     n'affichent plus une image tournée en 3D quand elle est immobile).
+     Images (ebook, boîtier) : à plat au repos, inclinées seulement sous la souris.
    - Désactivé si « réduire les animations » (J2M.motion, posé par la couche v30) : le site reste comme avant. */
 (function () {
   "use strict";
@@ -7593,7 +7615,138 @@ async function activerNotifs() {
   };
   var EASE = "cubic-bezier(.23,1,.32,1)";
 
-  /* =================================================================== PORTFOLIO : LE VOYAGE */
+  /* =================================================================== PORTFOLIO : LE VOYAGE (WebGL) */
+  // v33 : la scène est dessinée par la carte graphique dans un seul <canvas> (brume, terrain, poussière, photos)
+  // -> beaucoup plus fluide sur téléphone que 40 calques CSS 3D. Sans WebGL 2 : le portfolio reste comme avant.
+  var M4 = {
+    mul: function (a, b) {
+      var o = new Float32Array(16);
+      for (var c = 0; c < 4; c++)
+        for (var r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+      return o;
+    },
+    persp: function (fovy, asp, n, f) {
+      var t = 1 / Math.tan(fovy / 2),
+        o = new Float32Array(16);
+      o[0] = t / asp;
+      o[5] = t;
+      o[10] = (f + n) / (n - f);
+      o[11] = -1;
+      o[14] = (2 * f * n) / (n - f);
+      return o;
+    },
+    // position + rotation (Y puis Z) + échelle
+    trs: function (x, y, z, ry, rz, s) {
+      var cy = Math.cos(ry),
+        sy = Math.sin(ry),
+        cz = Math.cos(rz),
+        sz = Math.sin(rz),
+        o = new Float32Array(16);
+      o[0] = cy * cz * s;
+      o[1] = sz * s;
+      o[2] = -sy * cz * s;
+      o[4] = -cy * sz * s;
+      o[5] = cz * s;
+      o[6] = sy * sz * s;
+      o[8] = sy * s;
+      o[10] = cy * s;
+      o[12] = x;
+      o[13] = y;
+      o[14] = z;
+      o[15] = 1;
+      return o;
+    },
+    tr: function (x, y, z) {
+      var o = new Float32Array(16);
+      o[0] = o[5] = o[10] = o[15] = 1;
+      o[12] = x;
+      o[13] = y;
+      o[14] = z;
+      return o;
+    },
+    // posé à plat sur le sol : x local -> x, y local -> profondeur
+    flat: function (x, y, z) {
+      var o = new Float32Array(16);
+      o[0] = 1;
+      o[6] = -1;
+      o[9] = 1;
+      o[12] = x;
+      o[13] = y;
+      o[14] = z;
+      o[15] = 1;
+      return o;
+    },
+    // posé à plat, dans le sens de la profondeur (lignes de touche)
+    flatZ: function (x, y, z) {
+      var o = new Float32Array(16);
+      o[2] = -1;
+      o[4] = 1;
+      o[9] = 1;
+      o[12] = x;
+      o[13] = y;
+      o[14] = z;
+      o[15] = 1;
+      return o;
+    },
+    // caméra : position + lacet / tangage / roulis (inverse de T * Ry * Rx * Rz)
+    view: function (ex, ey, ez, yaw, pitch, roll) {
+      var cy = Math.cos(yaw),
+        sy = Math.sin(yaw),
+        cx = Math.cos(pitch),
+        sx = Math.sin(pitch),
+        cz = Math.cos(roll),
+        sz = Math.sin(roll);
+      var R = [cy * cz + sy * sx * sz, -cy * sz + sy * sx * cz, sy * cx, cx * sz, cx * cz, -sx, -sy * cz + cy * sx * sz, sy * sz + cy * sx * cz, cy * cx];
+      var o = new Float32Array(16);
+      o[0] = R[0];
+      o[1] = R[1];
+      o[2] = R[2];
+      o[4] = R[3];
+      o[5] = R[4];
+      o[6] = R[5];
+      o[8] = R[6];
+      o[9] = R[7];
+      o[10] = R[8];
+      o[12] = -(R[0] * ex + R[3] * ey + R[6] * ez);
+      o[13] = -(R[1] * ex + R[4] * ey + R[7] * ez);
+      o[14] = -(R[2] * ex + R[5] * ey + R[8] * ez);
+      o[15] = 1;
+      return o;
+    },
+  };
+
+  var VS_Q =
+    "#version 300 es\nlayout(location=0) in vec2 aPos;uniform mat4 uPV;uniform mat4 uV;uniform mat4 uM;uniform vec2 uSize;" +
+    "out vec2 vUv;out vec2 vLoc;out float vDist;" +
+    "void main(){vec4 wp=uM*vec4(aPos*uSize,0.0,1.0);vDist=-(uV*wp).z;vUv=vec2(aPos.x+0.5,0.5-aPos.y);vLoc=aPos*uSize;gl_Position=uPV*wp;}";
+  var FS_Q =
+    "#version 300 es\nprecision highp float;in vec2 vUv;in vec2 vLoc;in float vDist;" +
+    "uniform sampler2D uTex;uniform int uKind;uniform vec2 uSize;uniform vec2 uBox;uniform float uRad;uniform vec4 uCol;" +
+    "uniform float uAlpha;uniform float uLoad;uniform vec2 uFog;uniform vec2 uNear;uniform float uNearK;uniform float uSheen;out vec4 o;" +
+    "float sdr(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.0))+min(max(q.x,q.y),0.0)-r;}" +
+    "void main(){float a=uAlpha*(1.0-smoothstep(uFog.x,uFog.y,vDist))*pow(smoothstep(uNear.x,uNear.y,vDist),uNearK);vec3 c=uCol.rgb;" +
+    // 0 = photo (coins arrondis nets, reflet qui glisse, léger vignettage)
+    "if(uKind==0){float d=sdr(vLoc,uBox,uRad);float w=max(fwidth(d),0.001);a*=1.0-smoothstep(-w,w,d);" +
+    "c=mix(uCol.rgb,texture(uTex,vUv).rgb,uLoad);float b=(vUv.x*0.85+vUv.y*0.4)-uSheen;c+=(1.0-smoothstep(0.0,0.22,abs(b)))*0.055;" +
+    "vec2 q=vUv-0.5;c*=1.0-dot(q,q)*0.2;}" +
+    // 1 = ombre douce
+    "else if(uKind==1){float d=sdr(vLoc,uBox,uRad*0.25);a*=uCol.a*(1.0-smoothstep(-uRad*0.35,uRad,d));}" +
+    // 2 = ligne du terrain (au moins un pixel de large : pas de scintillement au loin)
+    "else if(uKind==2){float d=abs(vLoc.y);float fw=max(fwidth(vLoc.y),0.001);float hw=max(uBox.y,fw*0.75);" +
+    "a*=uCol.a*(uBox.y/hw)*(1.0-smoothstep(hw-fw,hw+fw,d));if(uRad>0.0)a*=1.0-smoothstep(uSize.x*0.5*uRad,uSize.x*0.5,abs(vLoc.x));}" +
+    // 3 = texte (légende, grands numéros)
+    "else{a*=uCol.a*texture(uTex,vUv).a;}" +
+    "if(a<0.002)discard;o=vec4(c*a,a);}";
+  var VS_P =
+    "#version 300 es\nlayout(location=0) in vec3 aP;layout(location=1) in vec2 aS;uniform mat4 uPV;uniform mat4 uV;" +
+    "uniform float uTime;uniform float uFocal;uniform float uPx;uniform vec2 uFog;out float vA;" +
+    "void main(){vec3 p=aP;p.x+=sin(uTime*0.23+aS.y*6.283)*22.0;p.y+=cos(uTime*0.19+aS.y*4.0)*16.0;" +
+    "vec4 vp=uV*vec4(p,1.0);float d=-vp.z;gl_Position=uPV*vec4(p,1.0);" +
+    "gl_PointSize=clamp(aS.x*uFocal/max(d,1.0),0.0,22.0)*uPx;vA=(1.0-smoothstep(uFog.x,uFog.y,d))*smoothstep(30.0,320.0,d);}";
+  var FS_P =
+    "#version 300 es\nprecision highp float;in float vA;uniform vec4 uCol;out vec4 o;" +
+    "void main(){vec2 q=gl_PointCoord-0.5;float a=vA*uCol.a*(1.0-smoothstep(0.18,0.5,length(q)));if(a<0.003)discard;o=vec4(uCol.rgb*a,a);}";
+
   function initJourney() {
     var page = D.getElementById("p-portfolio"),
       shots = D.getElementById("shots"),
@@ -7601,51 +7754,81 @@ async function activerNotifs() {
       hero = page && page.querySelector(".hero");
     if (!page || !shots || !gal || !hero || typeof IntersectionObserver !== "function") return;
     if ($$(".ph", gal).length < 3) return;
+    var canvas = D.createElement("canvas"),
+      gl = null;
+    canvas.className = "j3d-gl";
+    canvas.setAttribute("aria-hidden", "true");
+    try {
+      gl = canvas.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, depth: false, stencil: false, powerPreference: "high-performance" });
+    } catch (e) {}
+    if (!gl) return; // pas de WebGL 2 : le portfolio reste comme avant (bandeau en haut, photos)
+
     var sec = D.createElement("section");
     sec.className = "j3d";
     sec.innerHTML =
-      '<div class="j3d-stage"><div class="j3d-sky" aria-hidden="true"></div><div class="j3d-world" aria-hidden="true"></div>' +
+      '<div class="j3d-stage"><div class="j3d-sky" aria-hidden="true"></div>' +
       '<div class="j3d-hud" aria-hidden="true"><span class="j3d-n"></span><span class="j3d-c"></span><i class="j3d-bar"><b></b></i></div>' +
       '<p class="j3d-hint" aria-hidden="true">Défile pour entrer dans le jeu</p>' +
       '<button type="button" class="j3d-skip" aria-label="Passer l’animation et voir les photos">Passer ↓</button>' +
       '<div class="j3d-fin"></div></div>';
+    var stage = sec.querySelector(".j3d-stage");
+    stage.insertBefore(canvas, stage.querySelector(".j3d-hud"));
     // la scène prend la place du bandeau, et le bandeau devient la fin du voyage
     page.insertBefore(sec, hero);
     var fin = sec.querySelector(".j3d-fin");
     fin.appendChild(hero);
     H.classList.add("d3-port");
-    var stage = sec.querySelector(".j3d-stage"),
-      world = sec.querySelector(".j3d-world"),
-      hudN = sec.querySelector(".j3d-n"),
+    var hudN = sec.querySelector(".j3d-n"),
       hudC = sec.querySelector(".j3d-c"),
       bar = sec.querySelector(".j3d-bar b"),
       hint = sec.querySelector(".j3d-hint"),
       skip = sec.querySelector(".j3d-skip");
+
+    var tiles = $$(".ph", gal)
+        .filter(function (t) {
+          return t.querySelector("img");
+        })
+        .slice(0, 10),
+      N = tiles.length;
+    sec.style.setProperty("--j3n", N);
     var cards = [],
-      mists = [],
       fars = [],
-      lines = [],
-      sides = [],
-      N = Math.min(10, $$(".ph", gal).length),
-      built = false;
-    var P = 1000,
+      dust = null,
+      lines = [];
+    var w = 1,
+      h = 1,
+      phone = false,
+      dpr = 1,
+      P = 1000,
       GAP = 700,
-      START = 520,
+      START = 1500,
       TRAVEL = 1,
       FLOOR = 300,
       HOLD = 0.86, // la caméra s'arrête à 86 % : le texte de fin reste à l'écran un moment
-      stickTop = 80;
+      stickTop = 70,
+      fog = [900, 5000],
+      near = [150, 450];
     var cam = 0,
+      vel = 0,
       mx = 0,
       my = 0,
       tmx = 0,
       tmy = 0,
+      time = 0,
+      lastT = 0,
+      lastDraw = 0,
+      lastMove = 0,
       raf = 0,
       active = false,
+      lost = false,
       lastNear = -2,
       finOn = false,
+      finAmt = 0,
       quick = false,
-      anims = [];
+      hot = -1,
+      anims = [],
+      INK = [0.063, 0.063, 0.063],
+      BASE = [0.86, 0.84, 0.8];
 
     function small(img) {
       var ss = (img.getAttribute("srcset") || "").split(",")[0];
@@ -7658,7 +7841,161 @@ async function activerNotifs() {
       }
       if (typeof W.zoom === "function") W.zoom(t);
     }
-    // en-tête et barre d'onglets ; pleine largeur : la scène va d'un bord à l'autre de l'écran
+    function rgb(s, def) {
+      var m = (s || "").match(/[\d.]+/g);
+      return m && m.length >= 3 ? [m[0] / 255, m[1] / 255, m[2] / 255] : def;
+    }
+
+    /* ---------- WebGL : programmes, géométrie, textures ---------- */
+    var Q, PT, quadVao, dustVao, dustBuf, ANISO, ANISO_MAX, white;
+    function sh(type, src) {
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error("j3d shader", gl.getShaderInfoLog(s));
+      return s;
+    }
+    function prog(vs, fs, names) {
+      var p = gl.createProgram();
+      gl.attachShader(p, sh(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) console.error("j3d link", gl.getProgramInfoLog(p));
+      var u = { p: p };
+      names.forEach(function (n) {
+        u[n] = gl.getUniformLocation(p, n);
+      });
+      return u;
+    }
+    function texFrom(src) {
+      var t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (ANISO) gl.texParameterf(gl.TEXTURE_2D, ANISO.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, ANISO_MAX));
+      return t;
+    }
+    function initGL() {
+      Q = prog(VS_Q, FS_Q, ["uPV", "uV", "uM", "uSize", "uTex", "uKind", "uBox", "uRad", "uCol", "uAlpha", "uLoad", "uFog", "uNear", "uNearK", "uSheen"]);
+      PT = prog(VS_P, FS_P, ["uPV", "uV", "uTime", "uFocal", "uPx", "uFog", "uCol"]);
+      quadVao = gl.createVertexArray();
+      gl.bindVertexArray(quadVao);
+      var qb = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      dustVao = gl.createVertexArray();
+      gl.bindVertexArray(dustVao);
+      dustBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
+      gl.bindVertexArray(null);
+      ANISO = gl.getExtension("EXT_texture_filter_anisotropic");
+      ANISO_MAX = ANISO ? gl.getParameter(ANISO.MAX_TEXTURE_MAX_ANISOTROPY_EXT) : 1;
+      white = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, white);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      // textures déjà chargées (après une perte du contexte)
+      cards.forEach(function (c) {
+        c.tex = c.img ? texFrom(c.img) : null;
+        c.capTex = c.capCv ? texFrom(c.capCv) : null;
+        c.numTex = c.numCv ? texFrom(c.numCv) : null;
+      });
+      if (dust) uploadDust();
+    }
+
+    /* ---------- les photos ---------- */
+    tiles.forEach(function (t, i) {
+      var ti = t.querySelector("img"),
+        ar = (+ti.getAttribute("width") || 3) / (+ti.getAttribute("height") || 4);
+      var c = {
+        tile: t,
+        i: i,
+        side: i % 2 ? 1 : -1,
+        jx: rnd(i, 1),
+        jy: rnd(i, 2),
+        ar: ar > 0.2 && ar < 5 ? ar : 0.75,
+        cat: ((t.querySelector("i") || {}).textContent || "").trim(),
+        cap: ((t.querySelector("span") || {}).textContent || "").trim(),
+        tex: null,
+        img: null,
+        loadT: -1,
+        lift: 0,
+        M: null,
+        vis: 0,
+      };
+      cards.push(c);
+      var im = new Image();
+      im.decoding = "async";
+      im.src = small(ti);
+      (im.decode ? im.decode() : new Promise(function (ok, ko) {
+        im.onload = ok;
+        im.onerror = ko;
+      })).then(
+        function () {
+          if (im.naturalWidth && im.naturalHeight) c.ar = im.naturalWidth / im.naturalHeight;
+          c.img = im;
+          if (!lost) c.tex = texFrom(im);
+          c.loadT = time;
+          layout();
+          kick();
+        },
+        function () {},
+      );
+    });
+    // légendes « [ 01 ] FOOTBALL — … » et grands numéros, écrits dans la police du site
+    function textures() {
+      var mono = getComputedStyle(sec.querySelector(".j3d-hud")).fontFamily || "monospace",
+        big = getComputedStyle(hero.querySelector("h1") || hero).fontFamily || "sans-serif";
+      cards.forEach(function (c) {
+        var cv = D.createElement("canvas");
+        cv.width = 1024;
+        cv.height = 64;
+        var x = cv.getContext("2d");
+        x.font = "500 28px " + mono;
+        try {
+          x.letterSpacing = "4px";
+        } catch (e) {}
+        x.fillStyle = "#fff";
+        x.textBaseline = "middle";
+        var txt = ("[ " + pad(c.i + 1) + " ] " + c.cat + (c.cap ? " — " + c.cap : "")).toUpperCase();
+        while (txt.length > 8 && x.measureText(txt).width > 1010) txt = txt.slice(0, -2).trim() + "…";
+        x.fillText(txt, 2, 33);
+        c.capCv = cv;
+        var nv = D.createElement("canvas");
+        nv.width = 512;
+        nv.height = 320;
+        var y = nv.getContext("2d");
+        y.font = "800 290px " + big;
+        try {
+          y.letterSpacing = "-18px";
+        } catch (e) {}
+        y.fillStyle = "#fff";
+        y.textBaseline = "alphabetic";
+        y.fillText(pad(c.i + 1), 6, 286);
+        c.numCv = nv;
+        if (!lost) {
+          c.capTex = texFrom(cv);
+          c.numTex = texFrom(nv);
+        }
+      });
+      kick();
+    }
+
+    /* ---------- mise en place (dépend de la taille de l'écran) ---------- */
     function measure() {
       var hd = D.querySelector("header"),
         tb = D.querySelector(".tabbar"),
@@ -7681,147 +8018,226 @@ async function activerNotifs() {
       sec.style.setProperty("--j3pr", Math.max(0, Math.round(right)) + "px");
       return true;
     }
+    function uploadDust() {
+      gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, dust.data, gl.STATIC_DRAW);
+    }
     function layout() {
       if (!measure()) return;
-      var w = stage.clientWidth,
-        h = stage.clientHeight,
-        phone = w < 700;
-      if (!w || !h) return; // page cachée : on recalcule quand elle s'affiche
+      var nw = stage.clientWidth,
+        nh = stage.clientHeight;
+      if (!nw || !nh) return; // page cachée : on recalcule quand elle s'affiche
+      w = nw;
+      h = nh;
+      phone = w < 700;
+      dpr = Math.min(W.devicePixelRatio || 1, phone ? 2 : 1.75);
+      var cw = Math.round(w * dpr),
+        ch = Math.round(h * dpr);
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
       P = phone ? 640 : 1000;
-      GAP = phone ? 520 : 680;
-      START = phone ? 340 : 520;
-      TRAVEL = START + (N - 1) * GAP + P * 0.55;
-      FLOOR = h * (phone ? 0.34 : 0.4);
-      stage.style.perspective = P + "px";
-      sec.style.height = Math.round(h + (N * h * (phone ? 0.36 : 0.38)) / HOLD) + "px";
-      var cw = phone ? w * 0.64 : clamp(w * 0.27, 300, 480);
-      cards.forEach(function (c, i) {
-        c.z = -(START + i * GAP);
-        c.bx = c.side * w * (phone ? 0.2 + 0.07 * Math.abs(c.jx) : 0.24 + 0.08 * Math.abs(c.jx));
-        c.by = c.jy * h * (phone ? 0.08 : 0.1) - h * (phone ? 0.02 : 0.05);
-        c.ry = -c.side * (phone ? 9 : 10 + 5 * Math.abs(c.jy));
-        c.rz = c.jx * 2;
-        c.dx = -1;
-        c.el.style.width = Math.round(cw) + "px";
-        place(c, 0);
+      GAP = phone ? P * 0.92 : P * 0.74;
+      START = phone ? P * 1.35 : P * 1.45;
+      TRAVEL = START + (N - 1) * GAP + P * 0.62;
+      FLOOR = h * (phone ? 0.36 : 0.42);
+      fog = phone ? [P * 0.85, P * 4.6] : [P * 0.95, P * 5.4];
+      near = phone ? [P * 0.56, P * 0.92] : [P * 0.12, P * 0.42];
+      var pw = phone ? w * 0.7 : clamp(w * 0.27, 300, 470);
+      cards.forEach(function (c) {
+        c.z = -(START + c.i * GAP);
+        c.w = pw;
+        c.h = pw / c.ar;
+        if (c.h > pw * 1.45) {
+          c.h = pw * 1.45;
+          c.w = c.h * c.ar;
+        }
+        if (phone) {
+          c.x = c.side * w * (0.09 + 0.05 * Math.abs(c.jx));
+          c.y = h * (0.03 + 0.05 * c.jy);
+          c.ry = -c.side * 0.13;
+        } else {
+          c.x = c.side * w * (0.22 + 0.07 * Math.abs(c.jx));
+          c.y = h * (0.04 + 0.09 * c.jy);
+          c.ry = -c.side * (0.16 + 0.07 * Math.abs(c.jy));
+        }
+        c.rz = c.jx * 0.035;
       });
-      // photos du fond : placées pour tomber à droite du texte de fin (taille et position voulues à l'écran)
-      var FX = [0.25, 0.37, 0.44],
-        FY = [0.14, -0.06, 0.32],
-        FW = [0.15, 0.12, 0.1];
-      fars.forEach(function (fc) {
-        var k = fc.k,
-          d = P * (0.9 + 0.55 * k),
-          s = P / (P + d);
-        fc.on = w >= 900;
-        fc.z = -(TRAVEL + d);
-        fc.el.style.width = Math.round((w * FW[k]) / s) + "px";
-        fc.el.style.transform =
-          "translate(-50%,-50%) translate3d(" + ((w * FX[k]) / s).toFixed(1) + "px," + ((h * FY[k]) / s - h * 0.08).toFixed(1) + "px," + fc.z.toFixed(0) + "px) rotateY(-7deg)";
-      });
-      mists.forEach(function (m, k) {
-        m.z = -(START * 0.4 + ((k + 0.6) * (TRAVEL - START * 0.4)) / mists.length);
-        m.el.style.transform =
-          "translate(-50%,-50%) translate3d(" + (m.jx * w * 0.38).toFixed(1) + "px," + (m.jy * h * 0.2 - h * 0.08).toFixed(1) + "px," + m.z.toFixed(0) + "px) scale(" + m.s.toFixed(2) + ")";
-      });
-      // le terrain : de fines lignes au sol qui filent sous la caméra
-      var LS = phone ? 460 : 600,
-        far = TRAVEL + P * 4.6,
-        nl = Math.ceil((far + P) / LS);
-      while (lines.length < nl) {
-        var ln = D.createElement("i");
-        ln.className = "j3d-ln";
-        world.insertBefore(ln, world.firstChild);
-        lines.push({ el: ln, z: 0, op: -1 });
+      // trois photos tout au fond, à droite : on les voit arriver, puis elles restent derrière le texte de fin (ordinateur)
+      fars = [];
+      if (!phone && w >= 900 && N >= 4) {
+        var FX = [0.25, 0.37, 0.44],
+          FY = [-0.14, 0.06, -0.32],
+          FW = [0.15, 0.12, 0.1];
+        for (var k = 0; k < 3; k++) {
+          var src = cards[(k * 3 + 1) % N],
+            d = P * (1.6 + 0.6 * k),
+            s = P / d;
+          fars.push({ c: src, x: (w * FX[k]) / s, y: (h * FY[k]) / s + h * 0.08, z: -(TRAVEL + d), w: (w * FW[k]) / s, ry: -0.12 });
+        }
       }
-      lines.forEach(function (l, k) {
-        l.z = P * 0.6 - k * LS;
-        l.el.style.width = Math.round(w * 2.6) + "px";
-        l.el.style.transform = "translate(-50%,-50%) translate3d(0px," + FLOOR.toFixed(1) + "px," + l.z.toFixed(0) + "px)";
-        l.el.hidden = k >= nl;
-      });
-      var SEG = 1200,
-        ns = Math.ceil((far + P) / SEG);
-      while (sides.length < ns * 2) {
-        var sd = D.createElement("i");
-        sd.className = "j3d-side";
-        world.insertBefore(sd, world.firstChild);
-        sides.push({ el: sd, z: 0, op: -1 });
+      // poussière dans la lumière : triée de loin à près (dessinée entre les photos, dans le bon ordre)
+      var nd = phone ? 150 : 240,
+        zmin = -(TRAVEL + P * 5),
+        zmax = P * 0.6,
+        pts = [];
+      for (var j = 0; j < nd; j++) {
+        pts.push([rnd(j, 7) * w * 0.95, -FLOOR * 0.9 + (rnd(j, 8) * 0.5 + 0.5) * (FLOOR * 0.9 + h * 0.6), zmin + (rnd(j, 9) * 0.5 + 0.5) * (zmax - zmin), 2.8 + (rnd(j, 10) * 0.5 + 0.5) * 4.4, rnd(j, 11) * 0.5 + 0.5]);
       }
-      sides.forEach(function (sd, k) {
-        var j = k >> 1,
-          sx = (k & 1 ? 1 : -1) * w * (phone ? 0.78 : 0.62);
-        sd.z = P * 0.6 - j * SEG;
-        sd.el.style.height = SEG + 2 + "px";
-        sd.el.style.transform = "translate3d(" + sx.toFixed(1) + "px," + FLOOR.toFixed(1) + "px," + sd.z.toFixed(0) + "px) rotateX(-90deg)";
-        sd.el.hidden = j >= ns;
+      pts.sort(function (a, b) {
+        return a[2] - b[2];
       });
-    }
-    function build() {
-      if (built) return true;
-      var tiles = $$(".ph", gal).slice(0, 10);
-      if (tiles.length < 3) return false;
-      built = true;
-      N = tiles.length;
-      tiles.forEach(function (t, i) {
-        var ti = t.querySelector("img");
-        if (!ti) return;
-        var cat = ((t.querySelector("i") || {}).textContent || "").trim(),
-          cap = ((t.querySelector("span") || {}).textContent || "").trim();
-        var c = D.createElement("button");
-        c.type = "button";
-        c.className = "j3d-card";
-        c.tabIndex = -1;
-        c.style.setProperty("--ar", ((+ti.getAttribute("width") || 3) / (+ti.getAttribute("height") || 4)).toFixed(4));
-        c.innerHTML = '<img alt="" decoding="async" draggable="false"><span class="j3d-cap"></span><i class="j3d-fog"></i>';
-        c.querySelector("img").src = small(ti);
-        c.querySelector(".j3d-cap").textContent = "[ " + pad(i + 1) + " ] " + cat + (cap ? " — " + cap : "");
-        c.addEventListener("click", function () {
-          open(t);
-        });
-        world.appendChild(c);
-        cards.push({ el: c, fog: c.querySelector(".j3d-fog"), side: i % 2 ? 1 : -1, jx: rnd(i, 1), jy: rnd(i, 2), cat: cat, cap: cap, z: 0, op: -1, fg: -1 });
+      var data = new Float32Array(nd * 5);
+      pts.forEach(function (p, j) {
+        data.set(p, j * 5);
       });
-      N = cards.length;
-      // trois photos tout au fond, côté droit : on les voit arriver, puis elles restent derrière le texte de fin
-      for (var f = 0; f < 3 && f < N; f++) {
-        var src = cards[(f * 3 + 1) % N];
-        var fc = D.createElement("i");
-        fc.className = "j3d-far";
-        fc.style.setProperty("--ar", src.el.style.getPropertyValue("--ar"));
-        fc.innerHTML = '<img alt="" decoding="async" draggable="false"><i class="j3d-fog"></i>';
-        fc.querySelector("img").src = src.el.querySelector("img").src;
-        world.insertBefore(fc, world.firstChild);
-        fars.push({ el: fc, fog: fc.querySelector(".j3d-fog"), k: f, z: 0, op: -1, fg: -1 });
+      dust = { data: data, z: pts.map(function (p) {
+        return p[2];
+      }), n: nd };
+      if (!lost) uploadDust();
+      // le terrain : lignes en travers + lignes de touche
+      lines = [];
+      var LS = phone ? 470 : 620;
+      for (var z = P * 0.6; z > zmin; z -= LS) lines.push({ M: M4.flat(0, -FLOOR, z), size: [w * 2.6, 60], half: 1.6, fade: 0.55, a: 0.16 });
+      var sx = w * (phone ? 0.8 : 0.64),
+        len = zmax - zmin,
+        zc = (zmax + zmin) / 2;
+      lines.push({ M: M4.flatZ(-sx, -FLOOR, zc), size: [len, 60], half: 1.6, fade: 0, a: 0.14 });
+      lines.push({ M: M4.flatZ(sx, -FLOOR, zc), size: [len, 60], half: 1.6, fade: 0, a: 0.14 });
+      // la hauteur du voyage suit le nombre de photos (en CSS, en svh : stable quand la barre d'adresse bouge)
+      sec.style.setProperty("--j3n", N);
+    }
+
+    /* ---------- dessin ---------- */
+    var PV, V, PROJ;
+    function quad(kind, M, sw, shh, tex, o) {
+      gl.uniformMatrix4fv(Q.uM, false, M);
+      gl.uniform2f(Q.uSize, sw, shh);
+      gl.uniform1i(Q.uKind, kind);
+      gl.uniform2f(Q.uBox, o.bx || 0, o.by || 0);
+      gl.uniform1f(Q.uRad, o.rad || 0);
+      var c = o.col || INK;
+      gl.uniform4f(Q.uCol, c[0], c[1], c[2], o.ca == null ? 1 : o.ca);
+      gl.uniform1f(Q.uAlpha, o.alpha == null ? 1 : o.alpha);
+      gl.uniform1f(Q.uLoad, o.load || 0);
+      gl.uniform2f(Q.uNear, o.n0 == null ? near[0] : o.n0, o.n1 == null ? near[1] : o.n1);
+      gl.uniform1f(Q.uSheen, o.sheen || 0);
+      gl.bindTexture(gl.TEXTURE_2D, tex || white);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    function drawDust(from, to) {
+      if (to <= from) return;
+      gl.useProgram(PT.p);
+      gl.bindVertexArray(dustVao);
+      gl.drawArrays(gl.POINTS, from, to - from);
+      gl.useProgram(Q.p);
+      gl.bindVertexArray(quadVao);
+    }
+    function drawCard(c, a, sheen) {
+      var M = c.M;
+      // ombre portée douce, juste derrière
+      quad(1, M4.mul(M, M4.tr(0, -c.h * 0.07 - 10, -3)), c.w + 140, c.h + 140, null, { bx: c.w / 2 - 18, by: c.h / 2 - 18, rad: 64, col: [0.13, 0.09, 0.05], ca: 0.3, alpha: a * 0.9 });
+      var ld = c.tex ? clamp((time - c.loadT) / 0.45, 0, 1) : 0;
+      quad(0, M, c.w, c.h, c.tex, { bx: c.w / 2, by: c.h / 2, rad: phone ? 14 : 18, col: BASE, alpha: a, load: ld * ld * (3 - 2 * ld), sheen: sheen });
+      if (c.capTex) {
+        var s = phone ? 0.34 : 0.4,
+          qw = 1024 * s,
+          qh = 64 * s;
+        quad(3, M4.mul(M, M4.tr(-c.w / 2 + qw / 2, -c.h / 2 - 8 - qh / 2, 0)), qw, qh, c.capTex, { col: INK, ca: 0.92, alpha: a });
       }
-      for (var k = 0; k < Math.max(4, Math.round(N * 0.7)); k++) {
-        var m = D.createElement("i");
-        m.className = "j3d-mist";
-        world.appendChild(m);
-        mists.push({ el: m, jx: rnd(k, 3), jy: rnd(k, 4), s: 0.85 + Math.abs(rnd(k, 5)) * 0.6, z: 0, op: -1 });
+    }
+    function render() {
+      if (lost || !Q) return;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      // caméra : avance au défilement, se balance doucement, penche un peu dans la vitesse, suit la souris
+      var sway = Math.sin(cam / 1700 + time * 0.12) * w * 0.02,
+        bob = Math.cos(cam / 2300 + time * 0.1) * 9,
+        roll = clamp(vel * 0.0000105, -0.03, 0.03) + Math.sin(time * 0.31) * 0.004;
+      var ex = sway + mx * w * 0.035,
+        ey = bob - my * h * 0.025,
+        ez = -cam;
+      V = M4.view(ex, ey, ez, -mx * 0.035 + sway / (w * 40), my * 0.02, roll);
+      PROJ = M4.persp(2 * Math.atan(h / 2 / P), w / h, 1, P * 14);
+      PV = M4.mul(PROJ, V);
+      var dim = 1 - finAmt * (phone ? 0.6 : 0.35);
+      gl.useProgram(PT.p);
+      gl.uniformMatrix4fv(PT.uPV, false, PV);
+      gl.uniformMatrix4fv(PT.uV, false, V);
+      gl.uniform1f(PT.uTime, time);
+      gl.uniform1f(PT.uFocal, P);
+      gl.uniform1f(PT.uPx, dpr);
+      gl.uniform2f(PT.uFog, fog[0], fog[1]);
+      gl.uniform4f(PT.uCol, INK[0], INK[1], INK[2], 0.26 * dim);
+      gl.useProgram(Q.p);
+      gl.bindVertexArray(quadVao);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.uniform1i(Q.uTex, 0);
+      gl.uniformMatrix4fv(Q.uPV, false, PV);
+      gl.uniformMatrix4fv(Q.uV, false, V);
+      gl.uniform2f(Q.uFog, fog[0], fog[1]);
+      // sur téléphone, la photo qu'on traverse s'efface vite (pas de double image)
+      gl.uniform1f(Q.uNearK, phone ? 3 : 1);
+      // le sol
+      lines.forEach(function (l) {
+        quad(2, l.M, l.size[0], l.size[1], null, { by: l.half, rad: l.fade, col: INK, ca: l.a, alpha: dim, n0: 10, n1: 60 });
+      });
+      // de loin à près : photos du fond, puis numéros / photos, la poussière glissée entre elles
+      var fo = N ? clamp((P * 1.02 - (START + (N - 1) * GAP - cam)) / (P * 0.3), 0, 1) : 0,
+        keep = clamp(1 - fo * 1.6, 0, 1),
+        di = 0,
+        dz = dust ? dust.z : [];
+      var upTo = function (z) {
+        var j = di;
+        while (j < dz.length && dz[j] < z) j++;
+        drawDust(di, j);
+        di = j;
+      };
+      fars.forEach(function (f) {
+        upTo(f.z);
+        var M = M4.trs(f.x, f.y, f.z, f.ry, 0, 1),
+          c = f.c;
+        var ld = c.tex ? clamp((time - c.loadT) / 0.45, 0, 1) : 0;
+        quad(0, M, f.w, f.w / c.ar, c.tex, { bx: f.w / 2, by: f.w / c.ar / 2, rad: 18 * (f.w / c.w), col: BASE, alpha: 0.95, load: ld, n0: 0, n1: 1 });
+      });
+      for (var i = N - 1; i >= 0; i--) {
+        var c = cards[i],
+          dist = START + i * GAP - cam,
+          hov = c.lift;
+        if (c.numTex) {
+          var nz = c.z - GAP * 0.32;
+          upTo(nz);
+          var nw = c.w * (phone ? 0.78 : 0.9),
+            nh = (nw * 320) / 512;
+          var nM = M4.trs(c.x - c.side * c.w * (phone ? 0.5 : 0.66), c.y + c.h * (phone ? 0.46 : 0.3), nz, c.ry * 0.6, 0, 1);
+          var ndist = START + c.i * GAP + GAP * 0.32 - cam;
+          quad(3, nM, nw, nh, c.numTex, { col: INK, ca: phone ? 0.06 : 0.075, alpha: keep * dim * (1 - smooth(P * 1.9, P * 2.8, ndist)), n0: near[0] * 0.6, n1: near[1] * 0.6 });
+        }
+        upTo(c.z);
+        var fl = Math.sin(time * 0.55 + c.i * 1.7);
+        c.M = M4.trs(c.x, c.y + fl * 6 + hov * 6, c.z + hov * 40, c.ry * (1 - hov * 0.35), c.rz + Math.sin(time * 0.4 + c.i) * 0.006, 1 + hov * 0.035);
+        // à l'écran ? (pour le toucher et la légende)
+        var a = keep * dim;
+        c.vis = dist > near[0] && dist < fog[1] ? a * (1 - smooth(fog[0], fog[1], dist)) * Math.pow(smooth(near[0], near[1], dist), phone ? 3 : 1) : 0;
+        var sheen = 1.4 - ((c.x - ex) / w) * 0.9 - (dist / P) * 0.35;
+        drawCard(c, a, sheen);
       }
-      layout();
-      return true;
+      drawDust(di, dust ? dust.n : 0);
+      gl.bindVertexArray(null);
     }
-    // position d'une photo ; « dx » = écart en plus quand elle passe à côté de la caméra
-    function place(c, dx) {
-      if (Math.abs(dx - c.dx) < 0.5) return;
-      c.dx = dx;
-      c.el.style.transform =
-        "translate(-50%,-50%) translate3d(" + (c.bx + dx).toFixed(1) + "px," + c.by.toFixed(1) + "px," + c.z + "px) rotateY(" + c.ry.toFixed(2) + "deg) rotateZ(" + c.rz.toFixed(2) + "deg)";
+    function smooth(e0, e1, x) {
+      var t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
     }
-    function setOp(o, op) {
-      if (Math.abs(op - o.op) <= 0.004) return;
-      o.op = op;
-      o.el.style.opacity = op.toFixed(3);
-      o.el.style.visibility = op < 0.005 ? "hidden" : "visible";
-    }
-    // fin du voyage : le bandeau du haut apparaît dans la scène (mot par mot pour le titre)
-    function words(h) {
-      if (!h) return [];
-      if (h._j3w) return h._j3w;
+
+    /* ---------- texte de fin : le bandeau du haut, mot par mot (opacité + mouvement seulement) ---------- */
+    function words(el) {
+      if (!el) return [];
+      if (el._j3w) return el._j3w;
       var L = [];
-      [].slice.call(h.childNodes).forEach(function (n) {
+      [].slice.call(el.childNodes).forEach(function (n) {
         if (n.nodeType !== 3) return;
         var f = D.createDocumentFragment();
         n.textContent.split(/(\s+)/).forEach(function (t) {
@@ -7835,10 +8251,10 @@ async function activerNotifs() {
             L.push(s);
           }
         });
-        h.replaceChild(f, n);
+        el.replaceChild(f, n);
       });
-      if (!L.length) return [h];
-      return (h._j3w = L);
+      if (!L.length) return [el];
+      return (el._j3w = L);
     }
     function showFin(on) {
       if (on === finOn) return;
@@ -7855,139 +8271,190 @@ async function activerNotifs() {
         quick = false;
         return;
       }
-      var parts = [hero.querySelector(".tag")].concat(words(hero.querySelector("h1")), $$("p", hero), [hero.querySelector(".row"), hero.querySelector(".kpi")]);
-      parts
+      [hero.querySelector(".tag")]
+        .concat(words(hero.querySelector("h1")), $$("p", hero), [hero.querySelector(".row"), hero.querySelector(".kpi")])
         .filter(Boolean)
         .forEach(function (el, i) {
           var wd = el.classList && el.classList.contains("j3w");
           anims.push(
-            el.animate(
-              [
-                { opacity: 0, transform: wd ? "translate3d(0,.4em,0)" : "translate3d(0,22px,0)", filter: "blur(" + (wd ? 10 : 6) + "px)" },
-                { opacity: 1, transform: "none", filter: "blur(0px)" },
-              ],
-              { duration: wd ? 720 : 620, delay: i * 60, easing: EASE, fill: "backwards" },
-            ),
+            el.animate([{ opacity: 0, transform: wd ? "translate3d(0,.45em,0)" : "translate3d(0,22px,0)" }, { opacity: 1, transform: "none" }], {
+              duration: wd ? 700 : 600,
+              delay: i * 55,
+              easing: EASE,
+              fill: "backwards",
+            }),
           );
         });
     }
-    function frame() {
+
+    /* ---------- boucle ---------- */
+    function frame(now) {
       raf = 0;
-      if (!built) return;
+      if (!active || lost) return;
+      var dt = lastT ? Math.min(0.05, Math.max(0.001, (now - lastT) / 1000)) : 0.016;
+      lastT = now;
+      time += dt;
       var r = sec.getBoundingClientRect(),
-        sh = stage.offsetHeight;
-      var prog = clamp((stickTop - r.top) / Math.max(1, r.height - sh), 0, 1),
+        stH = stage.offsetHeight;
+      var prog = clamp((stickTop - r.top) / Math.max(1, r.height - stH), 0, 1),
         target = clamp(prog / HOLD, 0, 1) * TRAVEL;
-      cam = Math.abs(target - cam) < 0.6 ? target : lerp(cam, target, 0.14);
-      mx = lerp(mx, tmx, 0.08);
-      my = lerp(my, tmy, 0.08);
-      var w = stage.clientWidth,
-        sway = Math.sin(cam / 1700) * w * 0.025,
-        bob = Math.cos(cam / 2300) * 10;
-      world.style.transform = "translate3d(" + (-sway).toFixed(1) + "px," + bob.toFixed(1) + "px," + cam.toFixed(1) + "px)";
-      stage.style.perspectiveOrigin = (50 + mx * 6).toFixed(2) + "% " + (42 + my * 5).toFixed(2) + "%";
-      var near = -1,
-        nearD = 1e9;
-      // le texte de fin arrive une fois la dernière photo passée ; les photos encore là s'effacent devant lui
-      var fo = N ? clamp((cards[N - 1].z + cam + P * 0.22) / (P * 0.3), 0, 1) : 0,
-        keep = clamp(1 - fo * 1.6, 0, 1),
-        soft = finOn ? 0.35 : 1;
-      cards.forEach(function (c, i) {
-        var ez = c.z + cam,
-          dist = -ez;
-        var fog = clamp((dist - 500) / (P * 4.2), 0, 1);
-        // en approchant, la photo file sur le côté (elle sort de l'écran au lieu de grossir au milieu)
-        var e = clamp((ez + P * 0.4) / (P * 0.55), 0, 1.6);
-        place(c, c.side * w * 0.7 * e * e);
-        var op = ez > P * 0.14 ? clamp(1 - (ez - P * 0.14) / (P * 0.18), 0, 1) : 1;
-        if (dist > P * 6.5) op = 0;
-        setOp(c, op * keep);
-        c.el.style.pointerEvents = op > 0.6 && !finOn ? "auto" : "none";
-        if (Math.abs(fog - c.fg) > 0.004) {
-          c.fg = fog;
-          c.fog.style.opacity = fog.toFixed(3);
+      var prev = cam,
+        kk = cam < 0 ? 2.6 : phone ? 10 : 8.5;
+      cam += (target - cam) * (1 - Math.exp(-dt * kk));
+      if (Math.abs(target - cam) < 0.25) cam = target;
+      vel += ((cam - prev) / dt - vel) * (1 - Math.exp(-dt * 6));
+      mx += (tmx - mx) * (1 - Math.exp(-dt * 4));
+      my += (tmy - my) * (1 - Math.exp(-dt * 4));
+      cards.forEach(function (c) {
+        c.lift += ((c.i === hot ? 1 : 0) - c.lift) * (1 - Math.exp(-dt * 10));
+      });
+      var fo = N ? clamp((P * 1.02 - (START + (N - 1) * GAP - cam)) / (P * 0.3), 0, 1) : 0;
+      if (!finOn && fo > 0.5) showFin(true);
+      else if (finOn && fo < 0.25) showFin(false);
+      finAmt += ((finOn ? 1 : 0) - finAmt) * (1 - Math.exp(-dt * 5));
+      // photo qu'on approche -> compteur et légende
+      var nr = -1;
+      for (var i = 0; i < N; i++) {
+        if (START + i * GAP - cam > near[1] * 0.75) {
+          nr = i;
+          break;
         }
-        if (dist > -P * 0.15 && dist < nearD) {
-          nearD = dist;
-          near = i;
-        }
-      });
-      fars.forEach(function (fc) {
-        if (!fc.on) return setOp(fc, 0);
-        var dist = -(fc.z + cam);
-        setOp(fc, dist > P * 6.5 ? 0 : clamp((P * 6.5 - dist) / (P * 1.5), 0, 1));
-        var fog = clamp(0.3 + (dist - P * 0.9) / (P * 5), 0.3, 1);
-        if (Math.abs(fog - fc.fg) > 0.004) {
-          fc.fg = fog;
-          fc.fog.style.opacity = fog.toFixed(3);
-        }
-      });
-      mists.forEach(function (m) {
-        var ez = m.z + cam;
-        var op = ez > -260 ? clamp(1 - (ez + 260) / (P * 0.55), 0, 1) : clamp(1 - (-ez - 700) / (P * 4.5), 0, 1);
-        setOp(m, op * 0.85 * (finOn ? 0.5 : 1));
-      });
-      // sol : brume au loin, rien derrière la caméra
-      var floorOp = function (z) {
-        var ez = z + cam;
-        return ez > P * 0.9 ? 0 : 1 - clamp((-ez - 200) / (P * 4.4), 0, 1);
-      };
-      lines.forEach(function (l) {
-        if (!l.el.hidden) setOp(l, floorOp(l.z) * soft);
-      });
-      sides.forEach(function (sd) {
-        if (!sd.el.hidden) setOp(sd, Math.max(floorOp(sd.z), floorOp(sd.z - 1200)) * 0.9 * soft);
-      });
-      if (near !== lastNear) {
-        lastNear = near;
-        if (near >= 0) {
-          hudN.textContent = "[ " + pad(near + 1) + " / " + pad(N) + " ]";
-          hudC.textContent = cards[near].cat + (cards[near].cap ? " — " + cards[near].cap : "");
+      }
+      if (fo > 0.5) nr = -1;
+      if (nr !== lastNear) {
+        lastNear = nr;
+        if (nr >= 0) {
+          hudN.textContent = "[ " + pad(nr + 1) + " / " + pad(N) + " ]";
+          hudC.textContent = cards[nr].cat + (cards[nr].cap ? " — " + cards[nr].cap : "");
           if (hudC.animate) hudC.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: EASE });
-        } else {
-          hudC.textContent = "";
-        }
+        } else hudC.textContent = "";
       }
       bar.style.transform = "scaleX(" + prog.toFixed(4) + ")";
       hint.style.opacity = clamp(1 - prog * 22, 0, 1).toFixed(3);
-      // (marge entre l'apparition et la disparition pour ne pas clignoter)
-      if (!finOn && fo > 0.5) {
-        showFin(true);
-        raf = requestAnimationFrame(frame);
-      } else if (finOn && fo < 0.25) {
-        showFin(false);
-        raf = requestAnimationFrame(frame);
+      var moving = Math.abs(target - cam) > 0.25 || Math.abs(vel) > 2 || Math.abs(tmx - mx) > 0.002 || Math.abs(tmy - my) > 0.002;
+      if (moving) lastMove = now;
+      // au repos : 30 images/s suffisent pour le flottement (batterie)
+      if (moving || now - lastMove < 1200 || now - lastDraw > 31) {
+        render();
+        lastDraw = now;
       }
-      if (raf) return;
-      if (active && (Math.abs(target - cam) > 0.6 || Math.abs(tmx - mx) > 0.002 || Math.abs(tmy - my) > 0.002)) raf = requestAnimationFrame(frame);
+      raf = requestAnimationFrame(frame);
     }
     function kick() {
-      if (active && !raf) raf = requestAnimationFrame(frame);
+      if (active && !lost && !raf) {
+        lastT = 0;
+        raf = requestAnimationFrame(frame);
+      }
     }
     function progNow() {
       return clamp((stickTop - sec.getBoundingClientRect().top) / Math.max(1, sec.offsetHeight - stage.offsetHeight), 0, 1);
     }
+
+    /* ---------- toucher / clic : ouvrir la photo ---------- */
+    function project(M, x, y) {
+      var m = M4.mul(PV, M),
+        X = m[0] * x + m[4] * y + m[12],
+        Y = m[1] * x + m[5] * y + m[13],
+        Wc = m[3] * x + m[7] * y + m[15];
+      if (Wc <= 1) return null;
+      return [(X / Wc * 0.5 + 0.5) * w, (1 - (Y / Wc * 0.5 + 0.5)) * h];
+    }
+    function pick(px, py) {
+      if (!PV || finOn) return -1;
+      for (var i = 0; i < N; i++) {
+        var c = cards[i];
+        if (!c.M || c.vis < 0.5) continue;
+        var q = [project(c.M, -c.w / 2, c.h / 2), project(c.M, c.w / 2, c.h / 2), project(c.M, c.w / 2, -c.h / 2), project(c.M, -c.w / 2, -c.h / 2)];
+        if (q.some(function (p) {
+          return !p;
+        }))
+          continue;
+        var inside = true,
+          sgn = 0;
+        for (var k = 0; k < 4 && inside; k++) {
+          var a = q[k],
+            b = q[(k + 1) % 4],
+            cr = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]);
+          if (cr !== 0) {
+            if (!sgn) sgn = cr > 0 ? 1 : -1;
+            else if ((cr > 0 ? 1 : -1) !== sgn) inside = false;
+          }
+        }
+        if (inside) return i; // la plus proche d'abord
+      }
+      return -1;
+    }
+    canvas.addEventListener("click", function (e) {
+      var r = canvas.getBoundingClientRect(),
+        i = pick(e.clientX - r.left, e.clientY - r.top);
+      if (i >= 0) open(cards[i].tile);
+    });
+    if (FINE) {
+      stage.addEventListener("pointermove", function (e) {
+        var r = stage.getBoundingClientRect();
+        tmx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+        tmy = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+        hot = pick(e.clientX - r.left, e.clientY - r.top);
+        stage.classList.toggle("is-hot", hot >= 0);
+        kick();
+      });
+      stage.addEventListener("pointerleave", function () {
+        tmx = tmy = 0;
+        hot = -1;
+        stage.classList.remove("is-hot");
+      });
+    }
+
+    /* ---------- vie de la scène ---------- */
+    canvas.addEventListener("webglcontextlost", function (e) {
+      e.preventDefault();
+      lost = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    });
+    canvas.addEventListener("webglcontextrestored", function () {
+      lost = false;
+      initGL();
+      kick();
+    });
+    initGL();
+    var ioOn = false;
     new IntersectionObserver(
       function (es) {
         es.forEach(function (e) {
-          if (e.isIntersecting && !built) build();
           var was = active;
-          active = e.isIntersecting && built;
+          ioOn = e.isIntersecting;
+          active = ioOn && !D.hidden;
           if (active && !was) {
             layout();
             var pg = progNow();
             // en arrivant en haut de la page : la caméra glisse vers les premières photos
-            cam = pg < 0.002 ? -P * 0.9 : clamp(pg / HOLD, 0, 1) * TRAVEL;
+            cam = pg < 0.002 ? -P * 0.8 : clamp(pg / HOLD, 0, 1) * TRAVEL;
             kick();
           }
         });
       },
-      { rootMargin: "700px 0px 700px 0px" },
+      { rootMargin: "300px 0px 300px 0px" },
     ).observe(sec);
-    addEventListener("scroll", kick, { passive: true });
-    // la hauteur de la scène est fixée tout de suite (les liens #shots tombent juste)
+    D.addEventListener("visibilitychange", function () {
+      active = ioOn && !D.hidden;
+      if (active) kick();
+    });
+    var cols = function () {
+      INK = rgb(getComputedStyle(hudN).color, INK);
+      var bg = [D.body, H].map(function (el) {
+        return getComputedStyle(el).backgroundColor;
+      }).filter(function (s) {
+        return s && !/rgba\([^)]*,\s*0\)|transparent/.test(s);
+      })[0];
+      BASE = rgb(bg, [0.95, 0.94, 0.92]).map(function (v) {
+        return v * 0.92;
+      });
+    };
+    cols();
     layout();
     var rz = 0,
+      lastW = 0,
       relayout = function () {
         clearTimeout(rz);
         rz = setTimeout(function () {
@@ -7995,11 +8462,19 @@ async function activerNotifs() {
           kick();
         }, 60);
       };
-    if (typeof ResizeObserver === "function") new ResizeObserver(relayout).observe(page);
-    addEventListener("resize", relayout);
+    // la barre d'adresse du téléphone qui apparaît / disparaît ne relance rien (hauteurs en svh)
+    if (typeof ResizeObserver === "function")
+      new ResizeObserver(function () {
+        if (stage.clientWidth !== lastW || canvas.height !== Math.round(stage.clientHeight * dpr)) {
+          lastW = stage.clientWidth;
+          relayout();
+        }
+      }).observe(stage);
+    else addEventListener("resize", relayout);
     new MutationObserver(function () {
       if (page.classList.contains("on")) relayout();
     }).observe(page, { attributes: true, attributeFilter: ["class"] });
+    (D.fonts && D.fonts.ready ? D.fonts.ready : Promise.resolve()).then(textures, textures);
     // « Passer » : directement à la sélection de photos (au clavier : sans animation)
     skip.addEventListener("click", function (e) {
       shots.scrollIntoView({ behavior: e.detail === 0 ? "auto" : "smooth", block: "start" });
@@ -8013,22 +8488,23 @@ async function activerNotifs() {
       cam = TRAVEL;
       kick();
     });
-    if (FINE) {
-      stage.addEventListener("pointermove", function (e) {
-        var r = stage.getBoundingClientRect();
-        tmx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
-        tmy = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
-        kick();
-      });
-      stage.addEventListener("pointerleave", function () {
-        tmx = tmy = 0;
-        kick();
-      });
-    }
     W.J2M.journey = {
       sec: sec,
+      gl: true,
       state: function () {
-        return { built: built, n: N, cam: cam, travel: TRAVEL, active: active, fin: finOn };
+        return { built: true, n: N, cam: cam, travel: TRAVEL, active: active, fin: finOn, loaded: cards.filter(function (c) {
+          return !!c.tex;
+        }).length };
+      },
+      // pour les tests : centre à l'écran de chaque photo visible
+      spots: function (min) {
+        return cards
+          .map(function (c, i) {
+            if (!c.M || c.vis < (min == null ? 0.6 : min)) return null;
+            var p = project(c.M, 0, 0);
+            return p ? { i: i, x: p[0], y: p[1], vis: c.vis } : null;
+          })
+          .filter(Boolean);
       },
     };
   }
