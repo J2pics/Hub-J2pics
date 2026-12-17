@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="J2pics_ : photographe et créateur visuel dédié au sport à Paris : foot, futsal, basket, handball et tous les autres. Portfolio, shootings joueurs et équipes, réservation en ligne.">
 <meta property="og:type" content="website"><meta property="og:title" content="J2pics_ — Photographe sportif à Paris"><meta property="og:description" content="Portfolio, shootings joueurs et équipes, réservation en ligne."><meta property="og:url" content="https://j2pics.github.io/Hub-J2pics/"><meta property="og:image" content="https://j2pics.github.io/Hub-J2pics/og.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f5f4f0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J2pics_">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="favicon.png" type="image/png">
-    <link rel="apple-touch-icon" href="favicon.png">
+    <link rel="apple-touch-icon" href="app/apple-touch-icon.png">
 <title>J2pics_ — Photographe sportif à Paris</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1826,6 +1831,25 @@ html.d3 .cam-hero-img img{animation:d3float 6s ease-in-out infinite}
 html.m30 .gal .ph::before{content:none!important}
 html.m30 .gal .ph img{animation:none!important}
 </style>
+<style id="app35-css">
+/* ===== v35 : le site en application — bouton « Installer » du menu + fenêtre d'explications (mêmes styles que les fenêtres du site) ===== */
+.drh .ap-pill{margin:0 8px 0 auto;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px 0 6px;border:1px solid var(--line);border-radius:var(--rb);background:var(--surf);color:var(--ink);font:600 .86rem/1 var(--f-body);letter-spacing:0;white-space:nowrap;cursor:pointer;flex:none}
+.drh .ap-pill img{width:26px;height:26px;flex:none;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.drh .ap-pill:hover{background:var(--elev)}
+.drh .ap-pill:active{transform:scale(.97)}
+.ap-box{padding-top:22px}
+.ap-h{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+.ap-h img{width:64px;height:64px;flex:none;border-radius:15px;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+.ap-n{margin:2px 0 0;font-size:1.7rem;font-weight:800;letter-spacing:-.04em;line-height:1.05;color:var(--ink)}
+.ap-d{margin-bottom:14px}
+.ap-st{margin:0 0 18px;padding:0;list-style:none;counter-reset:ap;display:grid;gap:12px}
+.ap-st li{counter-increment:ap;display:flex;gap:12px;align-items:flex-start;font-size:.95rem;line-height:1.45;color:var(--ink)}
+.ap-st li::before{content:counter(ap);flex:none;width:28px;height:28px;margin-top:-2px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:.82rem}
+.ap-st b{font-weight:700}
+.ap-i{display:inline-grid;place-items:center;width:26px;height:26px;margin:-4px 1px 0;vertical-align:middle;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.ap-i svg{width:16px;height:16px;fill:currentColor}
+.ap-ok{width:100%}
+</style>
 </head>
 <body>
 <header><div class="hdr">
@@ -1836,7 +1860,7 @@ html.m30 .gal .ph img{animation:none!important}
 </div></header>
 <div id="dr" class="dr" hidden onclick="if(event.target===this)menu(false)">
   <aside class="drp" aria-label="Menu">
-    <div class="drh"><div class="logo" onclick="go('hub')"><span class="mk"><img src="logo-j2-gris.png" alt="" width="597" height="545" loading="lazy" decoding="async"></span><span class="lw"><span class="ff">J2pics_</span></span></div><button type="button" class="x" onclick="menu(false)" aria-label="Fermer le menu">✕</button></div>
+    <div class="drh"><div class="logo" onclick="go('hub')"><span class="mk"><img src="logo-j2-gris.png" alt="" width="597" height="545" loading="lazy" decoding="async"></span><span class="lw"><span class="ff">J2pics_</span></span></div><button type="button" class="ap-pill" id="dr-app" hidden onclick="J2app.install()" aria-label="Installer l’appli J2pics_"><img src="app/icon-192.png" alt="" width="26" height="26" loading="lazy" decoding="async"><span>Installer</span></button><button type="button" class="x" onclick="menu(false)" aria-label="Fermer le menu">✕</button></div>
     <button type="button" class="nb on" data-p="hub" onclick="go('hub')">Accueil</button>
     <button type="button" class="nb" data-p="portfolio" onclick="go('portfolio')">Portfolio</button>
     <button type="button" class="nb" data-p="avis" onclick="go('avis')">Avis</button>
@@ -8935,6 +8959,200 @@ async function activerNotifs() {
     },
     { passive: true, capture: true },
   );
+})();
+</script>
+<script id="app35-js">
+/* ===== v35 : le site en application =====
+   - enregistre le petit service worker (sw.js) : le site s'installe comme une appli (Android, ordinateur) ;
+   - menu : bouton « Installer » (à côté de la croix) quand c'est possible et pas déjà dans l'appli :
+       Android / ordinateur (Chrome, Edge…) : la fenêtre d'installation du navigateur ;
+       iPhone / iPad : les 3 gestes à faire dans Safari (Apple ne permet pas de bouton direct) ;
+       navigateur d'Instagram / TikTok… : d'abord ouvrir le site dans le vrai navigateur.
+   Dans l'appli (écran d'accueil) : <html class="en-appli">, et le bouton reste caché. */
+(function () {
+  "use strict";
+  var D = document,
+    W = window,
+    H = D.documentElement,
+    N = navigator,
+    J = (W.J2app = W.J2app || {});
+
+  /* ---------- service worker ---------- */
+  if ("serviceWorker" in N && /^https?:$/.test(location.protocol)) {
+    var reg = function () {
+      N.serviceWorker.register("sw.js").catch(function () {});
+    };
+    if (D.readyState === "complete") reg();
+    else W.addEventListener("load", reg, { once: true });
+  }
+
+  /* ---------- où est-on ? ---------- */
+  var mq = function (q) {
+    try {
+      return W.matchMedia(q).matches;
+    } catch (e) {
+      return false;
+    }
+  };
+  var ua = N.userAgent || "";
+  var standalone = function () {
+    return N.standalone === true || mq("(display-mode: standalone)") || mq("(display-mode: fullscreen)") || mq("(display-mode: minimal-ui)") || mq("(display-mode: window-controls-overlay)");
+  };
+  var ios = /iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && N.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var inApp = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|Bytedance|Snapchat|LinkedInApp|Pinterest|Line\//i.test(ua);
+  var macSafari = !ios && /Macintosh/.test(ua) && /Version\/(1[7-9]|[2-9]\d)\./.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox/.test(ua);
+  var chromium = "onbeforeinstallprompt" in W;
+  var ev = null; // fenêtre d'installation proposée par le navigateur (Chrome, Edge…)
+  var installed = false;
+
+  if (standalone()) H.classList.add("en-appli");
+
+  var btn = function () {
+    return D.getElementById("dr-app");
+  };
+  var possible = function () {
+    return !installed && !standalone() && !!(ev || ios || inApp || chromium || macSafari);
+  };
+  var maj = function () {
+    var b = btn();
+    if (b) b.hidden = !possible();
+  };
+  maj();
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", maj);
+
+  W.addEventListener("beforeinstallprompt", function (e) {
+    ev = e;
+    maj();
+  });
+  W.addEventListener("appinstalled", function () {
+    ev = null;
+    installed = true;
+    maj();
+    fermer();
+    if (typeof W.toastJ2 === "function") W.toastJ2("Appli installée ✅ Tu la retrouves sur ton écran d’accueil.");
+  });
+
+  /* ---------- la fenêtre d'explications ---------- */
+  var ICO = {
+    partage:
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    points: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+    pointsV: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+  };
+  var etapes = function () {
+    var i = function (k) {
+      return '<span class="ap-i">' + ICO[k] + "</span>";
+    };
+    if (inApp && ios)
+      return {
+        d: "Tu es dans le navigateur d’une appli (Instagram, TikTok…). Il faut d’abord ouvrir le site dans Safari.",
+        l: ["Touche " + i("points") + " (en haut ou en bas), puis <b>« Ouvrir dans Safari »</b>.", "Dans Safari, touche " + i("partage") + " <b>Partager</b>.", "Choisis <b>« Sur l’écran d’accueil »</b> " + i("plus") + ", puis <b>Ajouter</b>."],
+      };
+    if (inApp)
+      return {
+        d: "Tu es dans le navigateur d’une appli (Instagram, TikTok…). Il faut d’abord ouvrir le site dans ton navigateur.",
+        l: ["Touche " + i("pointsV") + " en haut à droite, puis <b>« Ouvrir dans Chrome »</b> (ou « dans le navigateur »).", "Dans Chrome, touche " + i("pointsV") + " puis <b>« Ajouter à l’écran d’accueil »</b>.", "Choisis <b>« Installer »</b>."],
+      };
+    if (ios)
+      return {
+        d: "Apple ne permet pas de l’installer d’un seul bouton\u00a0: 3 gestes dans Safari.",
+        l: ["Touche " + i("partage") + " <b>Partager</b> (sur les iPhone récents, il est dans le menu " + i("points") + " en bas).", "Fais défiler et choisis <b>« Sur l’écran d’accueil »</b> " + i("plus") + ".", "Touche <b>Ajouter</b>. L’icône J2pics_ arrive sur ton écran d’accueil."],
+      };
+    if (macSafari)
+      return {
+        d: "Safari peut le mettre dans le Dock, comme une appli.",
+        l: ["En haut de l’écran, ouvre le menu <b>Fichier</b>.", "Choisis <b>« Ajouter au Dock »</b>.", "Clique sur <b>Ajouter</b>."],
+      };
+    if (android)
+      return {
+        d: "Ton navigateur ne l’a pas encore proposé tout seul : ça se fait depuis son menu.",
+        l: ["Touche " + i("pointsV") + " en haut à droite de Chrome.", "Choisis <b>« Ajouter à l’écran d’accueil »</b> (ou « Installer l’application »).", "Touche <b>Installer</b>."],
+      };
+    return {
+      d: "Ton navigateur ne l’a pas encore proposé tout seul : ça se fait depuis la barre d’adresse ou son menu.",
+      l: ["Clique sur l’icône d’installation " + i("plus") + " à droite de la barre d’adresse,", "ou ouvre le menu " + i("pointsV") + " du navigateur et choisis <b>« Installer J2pics_ »</b> (« Applications » dans Edge).", "Valide avec <b>Installer</b>."],
+    };
+  };
+
+  var box = null,
+    avant = null;
+  function fermer() {
+    if (!box) return;
+    box.remove();
+    box = null;
+    H.classList.remove("pm-open");
+    D.removeEventListener("keydown", clavier, true);
+    if (avant && avant.focus) avant.focus();
+  }
+  function clavier(e) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      fermer();
+    }
+  }
+  function fenetre() {
+    fermer();
+    var t = etapes();
+    avant = D.activeElement;
+    box = D.createElement("div");
+    box.className = "pm ap";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Installer l’appli J2pics_");
+    box.innerHTML =
+      '<div class="pm-box ap-box"><button type="button" class="pm-x" aria-label="Fermer">×</button>' +
+      '<div class="ap-h"><img src="app/icon-192.png" alt="" width="64" height="64"><div><p class="pm-k">L’appli</p><p class="ap-n">J2pics_</p></div></div>' +
+      '<p class="pm-d ap-d"></p><ol class="ap-st">' +
+      t.l
+        .map(function (x) {
+          return "<li><span>" + x + "</span></li>";
+        })
+        .join("") +
+      '</ol><button type="button" class="btn ap-ok">J’ai compris</button></div>';
+    box.querySelector(".ap-d").textContent = "Le site sur ton écran d’accueil, comme une vraie appli. " + t.d;
+    box.querySelector(".pm-x").onclick = fermer;
+    box.querySelector(".ap-ok").onclick = fermer;
+    box.addEventListener("click", function (e) {
+      if (e.target === box) fermer();
+    });
+    D.body.appendChild(box);
+    H.classList.add("pm-open");
+    D.addEventListener("keydown", clavier, true);
+    box.querySelector(".pm-x").focus();
+  }
+
+  /* ---------- le bouton du menu ---------- */
+  J.install = function () {
+    try {
+      if (typeof W.menu === "function") W.menu(false);
+    } catch (e) {}
+    if (ev) {
+      var e = ev;
+      ev = null;
+      try {
+        var p = e.prompt();
+        Promise.resolve(p)
+          .then(function () {
+            return e.userChoice;
+          })
+          .then(function (c) {
+            if (c && c.outcome === "accepted") {
+              installed = true;
+              maj();
+            }
+          })
+          .catch(function () {});
+        return;
+      } catch (err) {}
+    }
+    fenetre();
+  };
+  J.fermer = fermer;
+  J.etat = function () {
+    return { possible: possible(), standalone: standalone(), ios: ios, android: android, inApp: inApp, macSafari: macSafari, chromium: chromium, prompt: !!ev, installed: installed, ouvert: !!box };
+  };
 })();
 </script>
 </body>
