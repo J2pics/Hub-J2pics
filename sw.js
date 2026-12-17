@@ -3,7 +3,8 @@
    - la page vient toujours d'internet (jamais une vieille version du site) ; on en garde une copie ;
    - sans connexion : la dernière page vue (ou un petit message) au lieu de la page d'erreur du navigateur ;
    - rien d'autre n'est touché : photos, Firebase, paiements passent comme avant, sans ce fichier. */
-var CACHE = "j2pics-appli-1";
+// changer ce numéro quand l'icône change : le nouveau service worker remplace l'ancienne copie
+var CACHE = "j2pics-appli-2"; // 2 = icône crème
 var HOME = new URL("./", self.registration.scope).pathname; // « /Hub-J2pics/ » en ligne
 
 var HORS_LIGNE =
@@ -23,7 +24,7 @@ self.addEventListener("install", function (e) {
     caches
       .open(CACHE)
       .then(function (c) {
-        return c.add(HOME + "app/icon-192.png");
+        return c.add(new Request(HOME + "app/icon-192.png", { cache: "reload" })); // jamais l'ancienne gardée par le navigateur
       })
       .catch(function () {})
       .then(function () {
