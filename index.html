@@ -1984,13 +1984,9 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
       <ul class="l" style="margin-top:12px"><li>• Prix par joueur, de 3 à 14 joueurs</li><li>• Le nom de chaque joueur dans la réservation</li><li>• Livraison sous 72 h maximum</li></ul>
       <button type="button" class="btn" style="width:100%" onclick="go('booking')">Réserver ce pack</button></div>
     <div class="card"><h3>Séance d’entraînement</h3><div class="price" style="margin-bottom:6px">20 €</div>
-      <div class="zp"><span>Paris (75) uniquement</span><b>20 €</b></div>
-      <ul class="l" style="margin-top:12px"><li>• Lundi 18h–20h, mardi 17h–20h, jeudi 19h–20h, vendredi 15h–20h</li><li>• Prix fixe (l’offre ne s’applique pas)</li><li>• Livraison sous 72 h maximum</li><li>• Paiement en ligne en réservant, ou en espèces</li></ul>
+      <div class="zp"><span>Paris (75) uniquement</span><b>20 €</b></div><div class="zp"><span>Option vidéo</span><b>+15 €</b></div>
+      <ul class="l" style="margin-top:12px"><li>• Lundi 18h–20h, mardi 17h–20h, jeudi 19h–20h, vendredi 15h–20h</li><li>• Prix fixe (l’offre ne s’applique pas)</li><li>• Option vidéo&nbsp;: un montage + les vidéos brutes</li><li>• Livraison sous 72 h maximum</li><li>• Paiement en ligne en réservant, ou en espèces</li></ul>
       <button type="button" class="btn" style="width:100%" onclick="go('booking')">Réserver une séance</button></div>
-    <div class="card vid-card"><h3>Option vidéo</h3><div class="price" style="margin-bottom:6px">+15 €</div>
-      <div class="zp"><span>Avec n’importe quel pack ou la séance d’entraînement</span><b>+15 €</b></div>
-      <ul class="l" style="margin-top:12px"><li>• Un montage de ton match ou de ta séance</li><li>• Toutes les vidéos brutes en plus</li><li>• Tu la coches en réservant</li><li>• Payée avec ta réservation, en ligne ou en espèces</li></ul>
-      <button type="button" class="btn" style="width:100%" onclick="reserverVideo()">Réserver avec la vidéo</button></div>
   </div>
   <p class="dim" style="font-size:.84rem;margin:-18px 0 38px">Horaires : lundi 18h–20h, mardi 17h–20h, mercredi 16h–20h, jeudi 19h–20h, vendredi 15h–20h, samedi et dimanche 10h–17h. Lundi, mardi, jeudi et vendredi : séances d’entraînement à Paris (20 €). Mercredi et week-end : Solo, Duo et Équipe.</p>
   <div id="vids" hidden><h2 class="bt">Vidéos</h2><div class="grid" id="vl"></div></div>
@@ -2023,7 +2019,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
         <div id="jwrap"><label id="jlab" for="fj1"><span id="jl">Nom du joueur</span> <em class="req">obligatoire</em></label><div id="fjs" class="fjs"></div><textarea id="fj" rows="2" maxlength="300" placeholder="Prénom Nom, Prénom Nom…" aria-labelledby="jl" hidden disabled></textarea></div>
         <div id="zwrap"><label for="fz">Zone du lieu <em class="req">obligatoire</em></label>
         <select id="fz" onchange="upPrix()"><option value="paris">Paris (75)</option><option value="banlieue">Banlieue (92, 93, 94, 95)</option></select></div>
-        <label class="vopt" id="fvwrap"><input type="checkbox" id="fvid" onchange="upPrix()"><span class="vopt-t"><b>Option vidéo <em class="req opt">facultatif</em></b><small>Un montage + les vidéos brutes de ton match ou de ta séance</small></span><b class="vopt-p">+15&nbsp;€</b></label>
+        <label class="vopt" id="fvwrap" hidden><input type="checkbox" id="fvid" onchange="upPrix()" disabled><span class="vopt-t"><b>Option vidéo <em class="req opt">facultatif</em></b><small>Un montage + les vidéos brutes de ta séance</small></span><b class="vopt-p">+15&nbsp;€</b></label>
         <div id="prix" class="prix"></div>
         <label for="fh">Heure du match / shooting <em class="req">obligatoire</em></label><select id="fh" required><option value="" disabled selected>Choisis d’abord une date</option></select>
         <div id="fhint" class="dim" style="font-size:.78rem;margin-top:4px"></div>
@@ -2115,7 +2111,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   <h1 class="bt" style="font-size:1.9rem;margin-bottom:20px">Questions fréquentes</h1>
   <details><summary>Comment réserver ?</summary><p>Choisis une date, puis remplis le formulaire : ton pack, l’heure, ton sport, la catégorie, le nom de chaque joueur, l’équipe, le lieu et tes coordonnées. Ton compte se crée en même temps. Pour finir, tu confirmes ton e-mail avec le lien reçu, et ta demande part toute seule. Il faut réserver au moins 2 jours à l’avance.</p></details>
   <details><summary>Ma réservation est-elle confirmée tout de suite ?</summary><p>La date est bloquée tout de suite, mais je dois accepter ta réservation selon ma disponibilité. Si je ne l’ai pas acceptée avant la veille du shooting, elle est annulée automatiquement et tu es prévenu par e-mail. Si tu l’avais payée en ligne, tu es remboursé en totalité.</p></details>
-  <details><summary>Combien coûte un shooting ?</summary><p>Pack Solo : 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo : 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe, de 3 à 14 joueurs : 10 € par joueur à Paris (75), 15 € par joueur en banlieue. Séance d’entraînement (lundi, mardi, jeudi et vendredi, à Paris uniquement) : 20 €, prix fixe. Option vidéo (un montage + les vidéos brutes)&nbsp;: +15 €, avec n’importe quel pack ou la séance d’entraînement.</p></details><details><summary>Tu fais aussi des vidéos ?</summary><p>Oui, avec l’option vidéo (+15 €)&nbsp;: tu reçois un montage de ton match ou de ta séance et toutes les vidéos brutes, avec tes photos. Tu la coches en réservant, avec n’importe quel pack ou la séance d’entraînement. Elle se paie avec ta réservation (en ligne ou en espèces) et l’offre −5 € ne s’applique pas à la vidéo.</p></details>
+  <details><summary>Combien coûte un shooting ?</summary><p>Pack Solo : 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo : 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe, de 3 à 14 joueurs : 10 € par joueur à Paris (75), 15 € par joueur en banlieue. Séance d’entraînement (lundi, mardi, jeudi et vendredi, à Paris uniquement) : 20 €, prix fixe. Option vidéo pour la séance d’entraînement (un montage + les vidéos brutes)&nbsp;: +15 €.</p></details><details><summary>Tu fais aussi des vidéos ?</summary><p>Oui, pour les séances d’entraînement&nbsp;: avec l’option vidéo (+15 €), tu reçois un montage de ta séance et toutes les vidéos brutes, avec tes photos. Tu la coches en réservant ta séance, et elle se paie avec ta réservation (en ligne ou en espèces). Pour les matchs (Solo, Duo, Équipe), c’est photos uniquement.</p></details>
   <details><summary>Comment contacter J2pics_ au sujet de ma réservation ?</summary><p>Dans « Mon compte », sous ta réservation, touche « 💬 Écrire à J2pics_ » : ton message arrive tout de suite, et je te réponds au même endroit. Tu reçois aussi ma réponse par e-mail.</p></details>
   <details><summary>Quels jours et à quelle heure puis-je réserver ?</summary><p>Lundi de 18h à 20h, mardi de 17h à 20h, jeudi de 19h à 20h et vendredi de 15h à 20h : séances d’entraînement, à Paris uniquement (20 €). Mercredi de 16h à 20h, samedi et dimanche de 10h à 17h : packs Solo, Duo et Équipe. Tu choisis ton heure dans la liste du formulaire.</p></details>
   <details><summary>Comment se passe le paiement ?</summary><p>Au choix : en ligne sur le site au moment de la réservation (carte, Apple Pay, Google Pay, Klarna, Revolut Pay ou Amazon Pay, paiement sécurisé par Stripe), ou en espèces, en main propre après le shooting. L’envoi des photos se fait lorsque le paiement a été reçu : le lien de tes photos apparaît alors dans ton compte.</p></details>
@@ -2173,7 +2169,7 @@ function set(img,p){img.src='photos/web/'+p.s+'-s.jpg';img.srcset='photos/web/'+
   <p><strong>Tes droits.</strong> Tu peux demander l’accès, la correction ou la suppression de tes données, ou t’opposer à leur usage, en écrivant à <a class="js-mail js-show" href="#contact">J2pics_ (page Contact)</a>. Tu peux aussi saisir la CNIL (cnil.fr).</p>
   <h2 id="cgv">Conditions de réservation</h2>
   <ul>
-    <li><strong>Tarifs :</strong> Pack Solo 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe de 3 à 14 joueurs : 10 € par joueur à Paris (75), 15 € par joueur en banlieue. Séance d’entraînement le lundi, mardi, jeudi et vendredi, à Paris uniquement : 20 €, prix fixe, sans offre. Option vidéo (un montage + les vidéos brutes)&nbsp;: +15 € par réservation, avec n’importe quel pack ou la séance d’entraînement, sans offre.</li>
+    <li><strong>Tarifs :</strong> Pack Solo 15 € à Paris (75), 20 € en banlieue (92, 93, 94, 95) (20 à 30 photos). Pack Duo 20 € à Paris (75), 30 € en banlieue (92, 93, 94, 95) (40 à 50 photos). Pack Équipe de 3 à 14 joueurs : 10 € par joueur à Paris (75), 15 € par joueur en banlieue. Séance d’entraînement le lundi, mardi, jeudi et vendredi, à Paris uniquement : 20 €, prix fixe, sans offre. Option vidéo pour la séance d’entraînement (un montage + les vidéos brutes)&nbsp;: +15 €. Pas d’option vidéo pour les packs Solo, Duo et Équipe.</li>
     <li><strong>Réservation :</strong> un seul rendez-vous par jour. Heures de réservation : lundi 18h–20h, mardi 17h–20h, mercredi 16h–20h, jeudi 19h–20h, vendredi 15h–20h, samedi et dimanche 10h–17h. Il faut un compte avec une adresse e-mail vérifiée. La réservation demande le pack, l’heure, la catégorie, les joueurs, l’équipe, le lieu et le mode de paiement.</li>
     <li><strong>Délai :</strong> les réservations se font au moins 2 jours avant la date du shooting.</li>
     <li><strong>Acceptation :</strong> la date est bloquée dès la réservation, mais elle doit être acceptée par J2pics_ selon sa disponibilité. Une réservation qui n’est pas acceptée avant la veille du shooting est annulée automatiquement, et un message d’excuse est envoyé par e-mail. Si elle a été payée en ligne, elle est remboursée en totalité.</li>
@@ -2662,20 +2658,12 @@ const PACKS = {
 };
 /* Séance d'entraînement : prix fixe, à Paris uniquement, sans l'offre */
 const PRIX_ENTRAINEMENT = 20;
-/* v38 : option vidéo (un montage + les vidéos brutes) : +15 € par réservation, avec tous les packs et la séance
-   d'entraînement, payée avec la réservation, jamais réduite par l'offre (même calcul que les règles Firestore) */
+/* option vidéo (un montage + les vidéos brutes) : +15 €, payée avec la réservation, SEULEMENT avec la séance
+   d'entraînement (v39 : pas de vidéo pour les matchs) ; même calcul que les règles Firestore */
 const PRIX_VIDEO = 15;
 function videoPrix() {
   const c = $("fvid");
-  return c && c.checked ? PRIX_VIDEO : 0;
-}
-function reserverVideo() {
-  go("booking");
-  const c = $("fvid");
-  if (c && !c.checked) {
-    c.checked = true;
-    upPrix();
-  }
+  return c && c.checked && $("fpk").value === "entrainement" ? PRIX_VIDEO : 0;
 }
 function prixFixe(r) {
   if (r && r.packK === "entrainement" && !(r.montant > 0)) r.montant = PRIX_ENTRAINEMENT;
@@ -2811,6 +2799,9 @@ function upPrix() {
   $("fnb").disabled = $("nbwrap").hidden;
   $("fnb").required = !$("nbwrap").hidden;
   if (k === "entrainement") $("fz").value = "paris";
+  // v39 : option vidéo seulement avec la séance d'entraînement (pas pour les matchs : Solo, Duo, Équipe)
+  $("fvwrap").hidden = k !== "entrainement";
+  $("fvid").disabled = $("fvwrap").hidden;
   majJoueurs();
   const p = prixCalc();
   let t;
@@ -5613,7 +5604,7 @@ function renderOffre() {
       '<span class="promo-tag">' + tag + '</span>' +
       '<div class="promo-big"><span class="promo-num">-5 €</span><span class="promo-txt">sur Solo,<br>Duo et Équipe</span></div>' +
       '<p class="promo-date">' + date + '</p>' +
-      '<p class="promo-desc">Crée ton compte entre le 11 décembre et le 14 janvier (il se crée tout seul quand tu réserves) : -5 € sur ta première réservation (Solo ou Duo), ou -5 € par joueur en Équipe, pour une séance jusqu’au 14 janvier. Pas valable pour la séance d’entraînement ni pour l’option vidéo.</p>' +
+      '<p class="promo-desc">Crée ton compte entre le 11 décembre et le 14 janvier (il se crée tout seul quand tu réserves) : -5 € sur ta première réservation (Solo ou Duo), ou -5 € par joueur en Équipe, pour une séance jusqu’au 14 janvier. Pas valable pour la séance d’entraînement.</p>' +
       cta;
   });
   renderPrix();
